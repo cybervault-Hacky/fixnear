@@ -12,7 +12,7 @@ export function ServiceFaq({ serviceName, questions }: ServiceFaqProps) {
     <section id="faq" aria-labelledby="faq-heading" className="bg-white py-16 sm:py-20 lg:py-24">
       <div className="mx-auto grid w-full max-w-[1240px] gap-10 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16 lg:px-10">
         <div>
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-midnight/55">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted">
             Useful answers
           </p>
           <h2
@@ -35,7 +35,7 @@ export function ServiceFaq({ serviceName, questions }: ServiceFaqProps) {
                 <ChevronDown
                   aria-hidden="true"
                   size={18}
-                  className="shrink-0 text-midnight/55 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+                  className="shrink-0 text-muted transition-transform group-open:rotate-180 motion-reduce:transition-none"
                 />
               </summary>
               <p className="max-w-2xl pt-3 pr-8 text-sm leading-6 text-midnight/70">{answer}</p>

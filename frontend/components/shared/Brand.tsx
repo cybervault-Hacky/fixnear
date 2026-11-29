@@ -16,7 +16,7 @@ export function Brand({ tone = 'dark' }: BrandProps) {
         <House aria-hidden="true" size={21} strokeWidth={2.25} />
       </span>
       <span className="text-[1.3rem] font-semibold tracking-[-0.055em]">
-        Fix<span className={tone === 'light' ? 'text-white/65' : 'text-midnight/55'}>Near</span>
+        Fix<span className={tone === 'light' ? 'text-white/65' : 'text-muted'}>Near</span>
       </span>
     </Link>
   );

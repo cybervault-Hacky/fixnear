@@ -1,0 +1,61 @@
+# Preparation only: no published ports, TLS gateway, hosted services or deployment.
+# An approved TLS ingress must join this network and isolate the API from bypasses.
+name: fixnear-staging
+x-backend: &backend
+  image: fixnear-backend:${FIXNEAR_IMAGE_TAG:?set a reviewed artifact tag}
+  build:
+    context: ../..
+    dockerfile: deploy/staging/backend.Dockerfile
+  env_file:
+    - ${FIXNEAR_BACKEND_ENV_FILE:?set an absolute private env file path}
+  volumes:
+    - type: bind
+      source: ${FIXNEAR_DB_CA_FILE:?set an absolute approved PostgreSQL CA file path}
+      target: /run/secrets/db-ca.pem
+      read_only: true
+  init: true
+  read_only: true
+  tmpfs:
+    - /tmp:mode=1777,size=64m
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+
+services:
+  migrate:
+    <<: *backend
+    profiles: [release]
+    env_file:
+      - ${FIXNEAR_MIGRATION_ENV_FILE:?set a separate private migration-role env file path}
+    command: [python, -m, alembic, upgrade, head]
+    restart: 'no'
+  backend:
+    <<: *backend
+    expose: ['8000']
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, python, /app/healthcheck.py]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+  frontend:
+    image: fixnear-frontend:${FIXNEAR_IMAGE_TAG:?set a reviewed artifact tag}
+    build:
+      context: ../..
+      dockerfile: deploy/staging/frontend.Dockerfile
+      args:
+        FIXNEAR_ALLOWED_HOSTS: ${FIXNEAR_BUILD_ALLOWED_HOSTS:?set exact staging authorities}
+    env_file:
+      - ${FIXNEAR_FRONTEND_ENV_FILE:?set an absolute private env file path}
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777,size=64m
+      - /app/.next/cache:mode=1777,size=64m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    expose: ['3000']
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy

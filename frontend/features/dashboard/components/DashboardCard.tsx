@@ -24,10 +24,7 @@ export function DashboardCard({
   const headingId = useId();
 
   return (
-    <section
-      aria-labelledby={headingId}
-      className={`rounded-2xl border border-midnight/10 bg-white shadow-[0_8px_30px_rgba(16,24,39,0.035)] ${className}`}
-    >
+    <section aria-labelledby={headingId} className={`ui-card ${className}`}>
       <header className="flex flex-col gap-3 border-b border-midnight/8 px-5 py-4 sm:flex-row sm:items-start sm:justify-between sm:px-6">
         <div className="flex min-w-0 items-start gap-3">
           {Icon ? (

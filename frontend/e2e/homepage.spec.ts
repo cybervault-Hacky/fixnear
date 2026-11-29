@@ -91,24 +91,19 @@ test('search filters local service categories without implying live availability
   );
 });
 
-test('preview actions explain that account and technician registration are not active', async ({
-  page,
-}) => {
+test('account and technician calls to action lead to the real account flows', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/');
-
-  await page
-    .getByRole('button', { name: /Log in/ })
-    .first()
-    .click();
-  await expect(
-    page
-      .getByRole('status')
-      .filter({ hasText: 'Customer accounts are not available in this preview.' }),
-  ).toBeVisible();
-
-  await page.getByRole('button', { name: /Join as a technician/ }).click();
-  await expect(
-    page.getByRole('status').filter({ hasText: 'Technician sign-up is not open in this preview.' }),
-  ).toBeVisible();
+  const login = page.getByRole('link', { name: 'Log in', exact: true });
+  await expect(login).toHaveAttribute('href', '/login');
+  await login.click();
+  await expect(page.getByRole('heading', { name: 'Sign in to your account' })).toBeVisible();
+  await expect(page.getByLabel('Email address')).toHaveAttribute('required', '');
+  await expect(page.getByLabel('Password', { exact: true })).toHaveAttribute('type', 'password');
+  await page.goto('/');
+  const apply = page.getByRole('link', { name: /Join as a technician/ });
+  await expect(apply).toHaveAttribute('href', '/signup/technician');
+  await apply.click();
+  await expect(page).toHaveURL(/\/signup\/technician$/);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });

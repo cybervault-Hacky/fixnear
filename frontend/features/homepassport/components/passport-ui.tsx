@@ -211,7 +211,6 @@ export function ToggleField({
   );
 }
 
-export const inputClass =
-  'min-h-11 w-full rounded-xl border border-midnight/15 bg-white px-3 text-sm text-midnight placeholder:text-midnight/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-midnight';
+export const inputClass = 'ui-field';
 export const labelClass = 'text-xs font-semibold text-midnight/70';
 export const selectClass = inputClass;

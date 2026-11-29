@@ -46,7 +46,7 @@ export function ServiceCard({
           <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#f1f5ed] text-midnight transition-colors group-hover:bg-lime motion-reduce:transition-none">
             <Icon aria-hidden="true" size={21} strokeWidth={1.8} />
           </span>
-          <span className="rounded-full border border-midnight/10 px-2.5 py-1 text-[0.62rem] font-semibold text-midnight/55">
+          <span className="rounded-full border border-midnight/10 px-2.5 py-1 text-[0.62rem] font-semibold text-muted">
             {service.group}
           </span>
         </div>
@@ -60,7 +60,7 @@ export function ServiceCard({
 
         {!compact && (
           <div className="mt-5 border-t border-midnight/8 pt-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.1em] text-midnight/50">
+            <p className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">
               Common issues
             </p>
             <ul className="mt-2 grid gap-1.5">

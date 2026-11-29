@@ -320,3 +320,239 @@ test('backend BFF rejects non-HTTPS production endpoints, invalid paths, and ove
   assert.equal(traversal.status, 400);
   assert.equal(oversized.status, 413);
 });
+
+const MEDIA_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+function mediaHeaders() {
+  const names = getAuthCookieNames();
+  return {
+    origin: 'https://fixnear.example',
+    'sec-fetch-site': 'same-origin',
+    'content-type': 'application/octet-stream',
+    'x-csrf-token': CSRF,
+    'x-upload-token': 'u'.repeat(43),
+    cookie: cookieHeader({ [names.access]: 'aaa.bbb.ccc', [names.csrf]: CSRF }),
+  };
+}
+
+test('private-media BFF accepts bounded binary only at the controlled upload path', async (t) => {
+  setEnvironment(t);
+  let observed;
+  mockFetch(t, async (_url, init) => {
+    observed = init;
+    return Response.json({ status: 'uploaded' });
+  });
+  const bytes = new Uint8Array(1_000_001);
+  const response = await proxyBackendRequest(
+    apiRequest(`media/documents/${MEDIA_ID}/content`, {
+      method: 'PUT',
+      headers: mediaHeaders(),
+      body: bytes,
+    }),
+    routeContext('media', 'documents', MEDIA_ID, 'content'),
+  );
+  assert.equal(response.status, 200);
+  assert.equal(observed.body.byteLength, bytes.length);
+  assert.equal(observed.headers.get('x-upload-token'), 'u'.repeat(43));
+  assert.equal(observed.headers.get('authorization'), 'Bearer aaa.bbb.ccc');
+  assert.equal(observed.headers.get('cookie'), null);
+});
+
+test('private-media BFF still enforces Origin and CSRF on byte uploads', async (t) => {
+  setEnvironment(t);
+  mockFetch(t, async () => {
+    throw new Error('Must not reach upstream');
+  });
+  for (const invalid of [
+    { origin: 'https://evil.invalid' },
+    { 'x-csrf-token': 'wrong' },
+    { 'sec-fetch-site': 'cross-site' },
+  ]) {
+    const response = await proxyBackendRequest(
+      apiRequest(`media/documents/${MEDIA_ID}/content`, {
+        method: 'PUT',
+        headers: { ...mediaHeaders(), ...invalid },
+        body: 'bytes',
+      }),
+      routeContext('media', 'documents', MEDIA_ID, 'content'),
+    );
+    assert.equal(response.status, 403);
+  }
+});
+
+test('private-media BFF refuses oversized bodies before upstream', async (t) => {
+  setEnvironment(t);
+  mockFetch(t, async () => {
+    throw new Error('Must not reach upstream');
+  });
+  const response = await proxyBackendRequest(
+    apiRequest(`media/documents/${MEDIA_ID}/content`, {
+      method: 'PUT',
+      headers: { ...mediaHeaders(), 'content-length': String(10 * 1024 * 1024 + 1) },
+      body: 'bytes',
+    }),
+    routeContext('media', 'documents', MEDIA_ID, 'content'),
+  );
+  assert.equal(response.status, 413);
+});
+
+test('private-media BFF does not enable binary on arbitrary routes', async (t) => {
+  setEnvironment(t);
+  mockFetch(t, async () => {
+    throw new Error('Must not reach upstream');
+  });
+  const response = await proxyBackendRequest(
+    apiRequest('customer/profile', { method: 'PUT', headers: mediaHeaders(), body: 'bytes' }),
+    routeContext('customer', 'profile'),
+  );
+  assert.equal(response.status, 415);
+});
+
+test('private downloads preserve attachment sandbox headers and only forward scoped grant', async (t) => {
+  setEnvironment(t);
+  mockFetch(t, async (_url, init) => {
+    assert.equal(init.headers.get('x-download-token'), 'scoped-grant');
+    assert.equal(init.headers.get('authorization'), 'Bearer aaa.bbb.ccc');
+    return new Response('%PDF-1.4\n%%EOF', {
+      headers: {
+        'Content-Type': 'application/pdf',
+        'Content-Disposition': 'attachment; filename="safe.pdf"',
+        'Set-Cookie': 'must-not-forward=1',
+      },
+    });
+  });
+  const response = await proxyBackendRequest(
+    apiRequest(`media/documents/${MEDIA_ID}/content`, {
+      headers: { ...mediaHeaders(), 'x-download-token': 'scoped-grant' },
+    }),
+    routeContext('media', 'documents', MEDIA_ID, 'content'),
+  );
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('cache-control'), /no-store/);
+  assert.match(response.headers.get('content-security-policy'), /sandbox/);
+  assert.equal(response.headers.get('content-disposition'), 'attachment; filename="safe.pdf"');
+  assert.equal(response.headers.get('set-cookie'), null);
+});
+
+test('private download BFF rejects executable or inline provider responses', async (t) => {
+  setEnvironment(t);
+  for (const headers of [
+    { 'Content-Type': 'text/html' },
+    { 'Content-Type': 'application/pdf', 'Content-Disposition': 'inline' },
+  ]) {
+    mockFetch(t, async () => new Response('unsafe', { headers }));
+    const response = await proxyBackendRequest(
+      apiRequest(`media/documents/${MEDIA_ID}/content`),
+      routeContext('media', 'documents', MEDIA_ID, 'content'),
+    );
+    assert.equal(response.status, 502);
+  }
+});
+
+test('private media cannot substitute browser bearer credentials for a session', async (t) => {
+  setEnvironment(t);
+  mockFetch(t, async (_url, init) => {
+    assert.equal(init.headers.get('authorization'), null);
+    return Response.json({ detail: { code: 'unauthenticated' } }, { status: 401 });
+  });
+  const response = await proxyBackendRequest(
+    apiRequest(`media/documents/${MEDIA_ID}/content`, {
+      headers: { authorization: 'Bearer attacker-token', 'x-download-token': 'not-a-session' },
+    }),
+    routeContext('media', 'documents', MEDIA_ID, 'content'),
+  );
+  assert.equal(response.status, 401);
+});
+
+test('marketplace mutation preserves idempotency and uses session credentials only', async (t) => {
+  setEnvironment(t);
+  const headers = {
+    ...mediaHeaders(),
+    'content-type': 'application/json',
+    'idempotency-key': MEDIA_ID,
+    authorization: 'Bearer attacker-supplied',
+  };
+  mockFetch(t, async (url, init) => {
+    assert.equal(
+      String(url),
+      `https://api.fixnear.mock/api/v1/admin/marketplace/bookings/${MEDIA_ID}/notes`,
+    );
+    assert.equal(init.headers.get('authorization'), 'Bearer aaa.bbb.ccc');
+    assert.equal(init.headers.get('idempotency-key'), MEDIA_ID);
+    assert.equal(init.headers.get('x-upload-token'), null);
+    return Response.json({ id: MEDIA_ID }, { status: 201 });
+  });
+  const response = await proxyBackendRequest(
+    apiRequest(`admin/marketplace/bookings/${MEDIA_ID}/notes`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ reason: 'Operational review note.' }),
+    }),
+    routeContext('admin', 'marketplace', 'bookings', MEDIA_ID, 'notes'),
+  );
+  assert.equal(response.status, 201);
+});
+
+test('marketplace administrative requests remain CSRF protected', async (t) => {
+  setEnvironment(t);
+  mockFetch(t, async () => {
+    throw new Error('Must not reach backend');
+  });
+  const headers = {
+    ...mediaHeaders(),
+    origin: 'https://attacker.invalid',
+    'content-type': 'application/json',
+  };
+  const response = await proxyBackendRequest(
+    apiRequest(`admin/marketplace/bookings/${MEDIA_ID}/refund-requests`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ reason: 'Operational review note.' }),
+    }),
+    routeContext('admin', 'marketplace', 'bookings', MEDIA_ID, 'refund-requests'),
+  );
+  assert.equal(response.status, 403);
+});
+
+test('backend BFF preserves only bounded API correlation and retry metadata', async (t) => {
+  setEnvironment(t);
+  const id = 'a'.repeat(32);
+  mockFetch(t, async () =>
+    Response.json(
+      { detail: 'Busy' },
+      {
+        status: 429,
+        headers: {
+          'x-request-id': id,
+          'retry-after': '60',
+          'x-private-marker': 'do-not-forward',
+        },
+      },
+    ),
+  );
+  const response = await proxyBackendRequest(
+    apiRequest('services', {
+      headers: {
+        'x-request-id': 'attacker-value',
+      },
+    }),
+    routeContext('services'),
+  );
+  assert.equal(response.headers.get('x-request-id'), id);
+  assert.equal(response.headers.get('retry-after'), '60');
+  assert.equal(response.headers.get('x-private-marker'), null);
+});
+
+test('backend BFF drops arbitrary upstream request IDs and retry text', async (t) => {
+  setEnvironment(t);
+  mockFetch(t, async () =>
+    Response.json([], {
+      headers: {
+        'x-request-id': 'private-marker',
+        'retry-after': 'https://private-marker.invalid',
+      },
+    }),
+  );
+  const response = await proxyBackendRequest(apiRequest('services'), routeContext('services'));
+  assert.equal(response.headers.get('x-request-id'), null);
+  assert.equal(response.headers.get('retry-after'), null);
+});

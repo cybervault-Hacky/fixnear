@@ -1,0 +1,12 @@
+# Optional external blackbox-exporter configuration; no monitor is deployed by this file.
+modules:
+  fixnear_https:
+    prober: http
+    timeout: 5s
+    http:
+      method: GET
+      valid_status_codes: [200]
+      follow_redirects: false
+      fail_if_not_ssl: true
+      tls_config:
+        insecure_skip_verify: false

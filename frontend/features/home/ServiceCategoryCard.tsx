@@ -27,7 +27,7 @@ export function ServiceCategoryCard({ category, onSelect }: ServiceCategoryCardP
         <ArrowUpRight
           aria-hidden="true"
           size={16}
-          className="shrink-0 text-midnight/45 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 motion-reduce:group-hover:translate-x-0"
+          className="shrink-0 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 motion-reduce:group-hover:translate-x-0"
         />
       </span>
       <span className="mt-1 text-xs leading-5 text-midnight/60">{category.description}</span>

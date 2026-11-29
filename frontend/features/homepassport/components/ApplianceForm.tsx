@@ -179,7 +179,7 @@ export function ApplianceForm({
         </div>
         <div className="grid gap-1.5">
           <label className={labelClass} htmlFor="appliance-serial">
-            Serial number <span className="font-normal text-midnight/45">(optional)</span>
+            Serial number <span className="font-normal text-muted">(optional)</span>
           </label>
           <input
             id="appliance-serial"
@@ -212,7 +212,7 @@ export function ApplianceForm({
         </div>
         <div className="grid gap-1.5">
           <label className={labelClass} htmlFor="appliance-purchase-date">
-            Purchase date <span className="font-normal text-midnight/45">(optional)</span>
+            Purchase date <span className="font-normal text-muted">(optional)</span>
           </label>
           <input
             id="appliance-purchase-date"
@@ -224,7 +224,7 @@ export function ApplianceForm({
         </div>
         <div className="grid gap-1.5">
           <label className={labelClass} htmlFor="appliance-install-date">
-            Installation date <span className="font-normal text-midnight/45">(optional)</span>
+            Installation date <span className="font-normal text-muted">(optional)</span>
           </label>
           <input
             id="appliance-install-date"
@@ -236,7 +236,7 @@ export function ApplianceForm({
         </div>
         <div className="grid gap-1.5 sm:col-span-2">
           <label className={labelClass} htmlFor="appliance-seller">
-            Seller / store <span className="font-normal text-midnight/45">(optional)</span>
+            Seller / store <span className="font-normal text-muted">(optional)</span>
           </label>
           <input
             id="appliance-seller"
@@ -249,7 +249,7 @@ export function ApplianceForm({
         </div>
         <div className="grid gap-1.5 sm:col-span-2">
           <label className={labelClass} htmlFor="appliance-notes">
-            Notes <span className="font-normal text-midnight/45">(optional)</span>
+            Notes <span className="font-normal text-muted">(optional)</span>
           </label>
           <textarea
             id="appliance-notes"

@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 
 from sqlalchemy import or_, select
 
+from app.core.config import get_settings
 from app.db.session import get_session_factory
 from app.models import NotificationDelivery
 from app.services.notification_delivery import (
@@ -17,6 +18,10 @@ from app.services.notification_delivery import (
 
 
 def run_once(limit: int = 100) -> int:
+    if get_settings().app_env not in {"development", "test"}:
+        raise RuntimeError(
+            "Simulation worker is disabled outside development/test, including production"
+        )
     if not 1 <= limit <= 100:
         raise ValueError("Batch size must be between 1 and 100")
     with get_session_factory()() as session:

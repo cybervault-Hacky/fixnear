@@ -41,7 +41,7 @@ export function ServiceIllustration({ service }: ServiceIllustrationProps) {
               <Icon aria-hidden="true" size={21} strokeWidth={1.8} />
             </span>
             <div className="min-w-0">
-              <p className="text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-midnight/50">
+              <p className="text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-muted">
                 Service guide
               </p>
               <p className="mt-1 truncate text-sm font-semibold text-midnight">{service.title}</p>
@@ -72,15 +72,11 @@ export function ServiceIllustration({ service }: ServiceIllustrationProps) {
               Extra work is presented for approval before it proceeds.
             </p>
           </div>
-          <ArrowDownRight
-            aria-hidden="true"
-            size={16}
-            className="ml-auto shrink-0 text-midnight/55"
-          />
+          <ArrowDownRight aria-hidden="true" size={16} className="ml-auto shrink-0 text-muted" />
         </div>
       </div>
 
-      <p className="relative z-10 mt-4 text-center text-xs text-white/55">
+      <p className="relative z-10 mt-4 text-center text-xs text-white/70">
         Product concept only · no live provider or price information
       </p>
     </figure>

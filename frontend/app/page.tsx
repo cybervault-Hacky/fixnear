@@ -1,3 +1,4 @@
+import { FaqSection } from '@/features/home/FaqSection';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/navigation/Navbar';
 import { FinalCtaSection } from '@/features/home/FinalCtaSection';
@@ -22,6 +23,7 @@ export default function HomePage() {
         <HomePassportSection />
         <HowItWorksSection />
         <TechnicianSection />
+        <FaqSection />
         <FinalCtaSection />
       </main>
       <Footer />

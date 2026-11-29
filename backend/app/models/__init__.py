@@ -30,6 +30,7 @@ from app.models.homepassport import (
     WarrantyClaimHistory,
     WarrantyRecord,
 )
+from app.models.marketplace import RefundReviewRequest
 from app.models.mock_webhook import MockWebhookEvent
 from app.models.notification_delivery import (
     NotificationDelivery,
@@ -103,6 +104,7 @@ __all__ = [
     "NotificationDeliveryAttempt",
     'NotificationPreference',
     'OperationsAuditEvent',
+    "RefundReviewRequest",
     'ReplacedPart',
     'Review',
     'ReviewReport',

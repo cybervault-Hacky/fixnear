@@ -8,6 +8,20 @@
   --fixnear-lime: #b8e986;
   --fixnear-slate: #8995a7;
   --fixnear-paper: #f8faf7;
+  --fixnear-muted: #536174;
+  --fixnear-danger: #943329;
+  --fixnear-danger-soft: #fff3f1;
+  --fixnear-border: #d9dfe4;
+  --fixnear-radius-control: 0.75rem;
+  --fixnear-radius-card: 1rem;
+  --fixnear-radius-dialog: 1.5rem;
+  --fixnear-shadow-card: 0 2px 8px rgb(16 24 39 / 0.035);
+  --fixnear-shadow-popover: 0 16px 48px rgb(16 24 39 / 0.12);
+  --fixnear-space-unit: 0.25rem;
+  --fixnear-duration-fast: 180ms;
+  --fixnear-duration-base: 240ms;
+  --fixnear-duration-reveal: 480ms;
+  --fixnear-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme inline {
@@ -15,6 +29,13 @@
   --color-lime: var(--fixnear-lime);
   --color-slate: var(--fixnear-slate);
   --color-paper: var(--fixnear-paper);
+  --color-muted: var(--fixnear-muted);
+  --color-danger: var(--fixnear-danger);
+  --color-danger-soft: var(--fixnear-danger-soft);
+  --shadow-card: var(--fixnear-shadow-card);
+  --shadow-popover: var(--fixnear-shadow-popover);
+  --text-page: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem);
+  --text-section: clamp(1.75rem, 1.3rem + 1.7vw, 2.75rem);
   --font-sans: var(--font-geist-sans);
 }
 
@@ -24,7 +45,7 @@
 
 html {
   min-width: 320px;
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   background: var(--fixnear-white);
 }
 
@@ -41,8 +62,10 @@ body {
 }
 
 button,
-input {
-  font: inherit;
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 
 ::selection {
@@ -148,5 +171,143 @@ input {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Shared UI contracts. Native select/details provide platform keyboard behavior. */
+@layer components {
+  .ui-card {
+    min-width: 0;
+    border: 1px solid var(--fixnear-border);
+    border-radius: var(--fixnear-radius-card);
+    background: var(--fixnear-white);
+    box-shadow: var(--fixnear-shadow-card);
+  }
+  .ui-field {
+    min-height: 3rem;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    border: 1px solid var(--fixnear-slate);
+    border-radius: var(--fixnear-radius-control);
+    background: white;
+    padding: 0.625rem 0.875rem;
+    color: var(--fixnear-midnight);
+    font-size: 1rem;
+    line-height: 1.5;
+    transition:
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+  .ui-field::placeholder {
+    color: var(--fixnear-muted);
+  }
+  .ui-field:focus-visible {
+    outline: 2px solid var(--fixnear-midnight);
+    outline-offset: 2px;
+  }
+  .ui-field[aria-invalid='true'] {
+    border-color: var(--fixnear-danger);
+  }
+  .ui-field:disabled {
+    background: #f1f3f5;
+    cursor: not-allowed;
+  }
+  .workspace {
+    overflow-wrap: anywhere;
+  }
+  .workspace
+    :where(input:not([type='checkbox']):not([type='radio']):not([type='file']), select, textarea) {
+    max-width: 100%;
+    min-width: 0;
+    font-size: 1rem;
+  }
+  .workspace :where(textarea) {
+    min-height: 6rem;
+  }
+  .workspace :where(button[aria-pressed='true']) {
+    background: var(--fixnear-midnight);
+    color: white;
+    border-color: var(--fixnear-midnight);
+  }
+  .workspace :where(button, a) {
+    -webkit-tap-highlight-color: transparent;
+  }
+  .workspace :where(button:disabled) {
+    cursor: not-allowed;
+  }
+  .workspace :where(th) {
+    background: var(--fixnear-paper);
+    font-weight: 600;
+    text-align: left;
+  }
+  .workspace :where(th, td) {
+    padding: 0.875rem 1rem;
+    vertical-align: top;
+  }
+  .workspace :where(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+  .ui-dialog {
+    width: min(34rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    margin: auto;
+    padding: 1.5rem;
+    border: 1px solid var(--fixnear-border);
+    border-radius: var(--fixnear-radius-dialog);
+    background: white;
+    color: var(--fixnear-midnight);
+    box-shadow: var(--fixnear-shadow-popover);
+  }
+  .ui-dialog::backdrop {
+    background: rgb(16 24 39 / 0.48);
+  }
+  .ui-dialog[open] {
+    animation: surface-enter 200ms ease-out;
+  }
+  .ui-skeleton {
+    animation: skeleton-fade 1.4s ease-in-out infinite alternate;
+  }
+  .ui-feedback {
+    animation: surface-enter 200ms ease-out;
+  }
+}
+@keyframes surface-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes skeleton-fade {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 0.85;
+  }
+}
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+  }
+  .ui-field,
+  .ui-card,
+  button {
+    border-color: ButtonText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Stable SSR attributes; visibility never waits for hydration or scroll. */
+  .motion-surface {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

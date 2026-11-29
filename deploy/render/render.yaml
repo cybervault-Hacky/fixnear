@@ -1,0 +1,116 @@
+# PREPARATION ONLY. Creating a Blueprint can immediately create/deploy services.
+# Do not apply until the account owner explicitly authorizes publication + resources
+# + deployment, supplies private configuration and reviews PHASE23_FINAL_REPORT.md.
+# This branch is not currently published; do not deploy the old main/HEAD snapshot.
+# Free compute is for synthetic staging only, not always-on/pilot service.
+# Auto-deploy OFF does NOT prevent the initial Blueprint deploy or manual deploys.
+services:
+  - type: web
+    name: fixnear-staging-api
+    runtime: python
+    repo: https://github.com/cybervault-Hacky/fixnear
+    branch: arena/ba4a3330-fixnear
+    rootDir: backend
+    region: singapore
+    plan: free
+    autoDeployTrigger: 'off'
+    buildCommand: python -m pip install --disable-pip-version-check -r requirements.txt
+    # Reuse the existing fail-closed guard. Never migrate in a web worker.
+    startCommand: >-
+      sh ../deploy/staging/backend-entrypoint.sh
+      python -m uvicorn app.main:app --host 0.0.0.0 --port "$PORT"
+      --no-proxy-headers --no-access-log
+    healthCheckPath: /api/v1/ready
+    envVars:
+      # Owner selects a fully qualified, reviewed Python 3.11 security patch.
+      - key: PYTHON_VERSION
+        sync: false
+      - key: APP_ENV
+        value: production
+      - key: FRONTEND_URL
+        sync: false
+      - key: BACKEND_URL
+        sync: false
+      - key: BACKEND_ALLOWED_HOSTS
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      # Runtime role only: direct Neon endpoint, verify-full, trusted system CA.
+      # No ALEMBIC_DATABASE_URL or DDL-role credential in this service.
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_POOL_SIZE
+        value: '2'
+      - key: DATABASE_MAX_OVERFLOW
+        value: '0'
+      - key: DATABASE_POOL_TIMEOUT_SECONDS
+        value: '5'
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_JWT_ISSUER
+        sync: false
+      - key: SUPABASE_JWKS_URL
+        sync: false
+      - key: SUPABASE_JWT_AUDIENCE
+        value: authenticated
+      - key: RATE_LIMIT_ENABLED
+        value: 'true'
+      # Native TLS Redis TCP URL, NOT the Upstash REST URL/token.
+      - key: RATE_LIMIT_REDIS_URL
+        sync: false
+      # Do not trust arbitrary forwarded headers/CIDRs to fake per-client limits.
+      - key: RATE_LIMIT_TRUSTED_PROXIES
+        value: '[]'
+      - key: LOG_LEVEL
+        value: INFO
+      - key: STORAGE_PROVIDER
+        value: disabled
+      - key: STORAGE_SCANNER_MODE
+        value: disabled
+      - key: STORAGE_CLEANUP_ENABLED
+        value: 'false'
+
+  - type: web
+    name: fixnear-staging-web
+    runtime: node
+    repo: https://github.com/cybervault-Hacky/fixnear
+    branch: arena/ba4a3330-fixnear
+    rootDir: frontend
+    region: singapore
+    plan: free
+    autoDeployTrigger: 'off'
+    # Includes TS/Next build dependencies even when NODE_ENV=production.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: >-
+      sh ../deploy/staging/frontend-entrypoint.sh
+      node node_modules/next/dist/bin/next start --hostname 0.0.0.0 --port "$PORT"
+    healthCheckPath: /
+    envVars:
+      # Owner selects an exact reviewed Node 22 patch (>=22.13).
+      - key: NODE_VERSION
+        sync: false
+      - key: NODE_ENV
+        value: production
+      - key: NEXT_TELEMETRY_DISABLED
+        value: '1'
+      - key: FRONTEND_URL
+        sync: false
+      # Server-side HTTPS API origin, no /api/v1 suffix and no internal HTTP URL.
+      - key: FIXNEAR_API_BASE_URL
+        sync: false
+      # Required at build AND runtime. Exact assigned frontend authority, no wildcard.
+      - key: FIXNEAR_ALLOWED_HOSTS
+        sync: false
+      # Keep false pending actual HTTPS effective-origin/header-overwrite acceptance.
+      # If BFF mutations see HTTP and fail CSRF, STOP; never disable CSRF.
+      - key: FIXNEAR_TRUST_PROXY_HEADERS
+        value: 'false'
+      - key: SUPABASE_URL
+        sync: false
+      # Public anon/publishable key only; never service-role or sb_secret_.
+      - key: SUPABASE_ANON_KEY
+        sync: false
+# No database, Redis, bucket, worker, paid plan, preview environment or billing
+# resource is created by this file beyond the two explicitly listed web services.
+# Their initial creation/deploy STILL needs owner authorization. No preDeployCommand:
+# free web services do not support it; use a separate approved migration session.

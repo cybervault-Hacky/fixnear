@@ -469,13 +469,13 @@ def test_support_ticket_full_staff_flow_with_privacy(passport_api) -> None:
 
     resolved = client.post(
         f"/api/v1/admin/support/tickets/{ticket_id}/status",
-        json={"status": "resolved"},
+        json={"status": "resolved", "reason": "Customer concern reviewed and resolution recorded."},
     )
     assert resolved.status_code == 200
 
     closed = client.post(
         f"/api/v1/admin/support/tickets/{ticket_id}/status",
-        json={"status": "closed"},
+        json={"status": "closed", "reason": "Resolution confirmed and support thread closed."},
     )
     assert closed.status_code == 200
     closed_again = client.post(
@@ -491,7 +491,8 @@ def test_support_ticket_full_staff_flow_with_privacy(passport_api) -> None:
     assert "Do not refund yet" not in customer_text
     assert "internal_notes" not in customer_view.json()
     messages = customer_view.json()["messages"]
-    assert [m["author_kind"] for m in messages] == ["staff"]
+    assert [m["author_kind"] for m in messages] == ["staff", "staff", "staff"]
+    assert "resolution" in messages[1]["body"].lower()
 
 
 def test_support_ticket_state_machine_and_waiting_flow(passport_api) -> None:
@@ -504,7 +505,7 @@ def test_support_ticket_state_machine_and_waiting_flow(passport_api) -> None:
     _set_actor(identity_holder, admin)
     invalid = client.post(
         f"/api/v1/admin/support/tickets/{ticket['id']}/status",
-        json={"status": "closed"},
+        json={"status": "closed", "reason": "Resolution confirmed and support thread closed."},
     )
     assert invalid.status_code == 422
     assert invalid.json()["detail"]["code"] == "invalid_ticket_transition"
@@ -539,7 +540,7 @@ def test_support_ticket_closed_rejects_customer_reply(passport_api) -> None:
     for target in ("in_progress", "resolved", "closed"):
         response = client.post(
             f"/api/v1/admin/support/tickets/{ticket['id']}/status",
-            json={"status": target},
+            json={"status": target, "reason": "Operational concern reviewed with customer."},
         )
         assert response.status_code == 200, response.text
     _set_actor(identity_holder, customer)
@@ -722,7 +723,7 @@ def test_suspended_technician_is_not_assignable(passport_api) -> None:
     _set_actor(identity_holder, admin)
     assignment = client.post(
         f"/api/v1/admin/bookings/{booking_id}/assign",
-        json={"technician_user_id": str(technician.id)},
+        json={"technician_user_id": str(technician.id), "note": "Eligible technician selected after operational review."},
         headers={"Idempotency-Key": str(uuid4())},
     )
     assert assignment.status_code != 200

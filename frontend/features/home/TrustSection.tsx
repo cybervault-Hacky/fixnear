@@ -31,9 +31,7 @@ export function TrustSection() {
                     <span className="grid size-11 place-items-center rounded-xl bg-[#eef7e5] text-midnight">
                       <Icon aria-hidden="true" size={20} strokeWidth={1.8} />
                     </span>
-                    <span className="text-xs font-semibold tabular-nums text-midnight/40">
-                      {number}
-                    </span>
+                    <span className="text-xs font-semibold tabular-nums text-muted">{number}</span>
                   </div>
                   <h3 className="mt-6 text-base font-semibold leading-6 text-midnight">{title}</h3>
                   <p className="mt-2 text-sm leading-6 text-midnight/65">{description}</p>

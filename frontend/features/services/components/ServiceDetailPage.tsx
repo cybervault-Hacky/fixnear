@@ -73,7 +73,7 @@ export function ServiceDetailPage({
         <section aria-labelledby="service-title" className="overflow-hidden bg-[#f8faf7]">
           <Container className="grid items-center gap-12 py-12 sm:py-16 lg:grid-cols-[0.98fr_1.02fr] lg:gap-12 lg:py-20">
             <Reveal>
-              <nav aria-label="Breadcrumb" className="mb-7 text-sm text-midnight/55">
+              <nav aria-label="Breadcrumb" className="mb-7 text-sm text-muted">
                 <ol className="flex flex-wrap items-center gap-2">
                   <li>
                     <Link
@@ -132,12 +132,12 @@ export function ServiceDetailPage({
                   All service guides
                 </Button>
               </div>
-              <p className="mt-4 max-w-xl text-xs leading-5 text-midnight/55">
+              <p className="mt-4 max-w-xl text-xs leading-5 text-muted">
                 {catalogSource === 'api'
                   ? 'Guide content is served from the FixNear service catalog.'
                   : 'Illustrative local guide · database catalog not connected.'}
               </p>
-              <p className="mt-2 max-w-xl text-xs leading-5 text-midnight/55">
+              <p className="mt-2 max-w-xl text-xs leading-5 text-muted">
                 General information only. No diagnosis, provider availability, appointment or price
                 is confirmed on this page.
               </p>
@@ -231,7 +231,7 @@ export function ServiceDetailPage({
                 </Reveal>
               ))}
             </ol>
-            <p className="mt-6 text-xs leading-5 text-white/50">
+            <p className="mt-6 text-xs leading-5 text-white/70">
               Requests for active catalog services are recorded through the FixNear API. Preferred
               windows are not confirmed appointments, and there is no automatic technician matching.
             </p>
@@ -269,7 +269,7 @@ export function ServiceDetailPage({
                   </li>
                 ))}
               </ul>
-              <p className="mt-4 rounded-xl border border-midnight/10 bg-white px-4 py-3 text-xs leading-5 text-midnight/55">
+              <p className="mt-4 rounded-xl border border-midnight/10 bg-white px-4 py-3 text-xs leading-5 text-muted">
                 Any applicable charges should be disclosed before work begins. This guide contains
                 no live quote or provider-specific price.
               </p>
@@ -303,7 +303,7 @@ export function ServiceDetailPage({
                     should be explained first. The customer should approve it before that extra work
                     proceeds. No additional work is assumed by this guide.
                   </p>
-                  <p className="mt-4 max-w-3xl text-xs leading-5 text-white/50">
+                  <p className="mt-4 max-w-3xl text-xs leading-5 text-white/70">
                     In the database-backed booking flow, paid repair work is gated on approval of
                     the current PriceLock quote. This frontend does not process payments.
                   </p>

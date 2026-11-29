@@ -172,12 +172,12 @@ export function AdminAuditPage() {
 
       {data && !loading && !error ? (
         data.items.length === 0 ? (
-          <p className="text-sm text-midnight/55">No audit entries match these filters.</p>
+          <p className="text-sm text-muted">No audit entries match these filters.</p>
         ) : (
           <>
             <div className="overflow-x-auto rounded-2xl border border-midnight/10 bg-white">
               <table className="w-full min-w-[720px] text-left text-xs">
-                <thead className="border-b border-midnight/10 bg-[#f8faf7] text-[0.65rem] uppercase tracking-wide text-midnight/50">
+                <thead className="border-b border-midnight/10 bg-[#f8faf7] text-[0.65rem] uppercase tracking-wide text-muted">
                   <tr>
                     <th scope="col" className="px-4 py-3">
                       When

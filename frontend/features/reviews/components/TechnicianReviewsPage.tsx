@@ -88,13 +88,13 @@ export function TechnicianReviewsPage() {
               <p className="text-3xl font-semibold tracking-tight text-midnight">
                 {averageRating === null ? '—' : averageRating.toFixed(1)}
               </p>
-              <p className="mt-1 text-xs text-midnight/55">Average rating</p>
+              <p className="mt-1 text-xs text-muted">Average rating</p>
             </div>
             <div className="rounded-2xl border border-midnight/10 bg-white p-4 text-center">
               <p className="text-3xl font-semibold tracking-tight text-midnight">
                 {publishedCount}
               </p>
-              <p className="mt-1 text-xs text-midnight/55">Published reviews</p>
+              <p className="mt-1 text-xs text-muted">Published reviews</p>
             </div>
           </div>
 
@@ -105,7 +105,7 @@ export function TechnicianReviewsPage() {
             className="mt-5"
           >
             {visible.length === 0 ? (
-              <p className="text-sm text-midnight/55">
+              <p className="text-sm text-muted">
                 No published reviews yet. They appear here after customers rate completed jobs.
               </p>
             ) : (
@@ -117,7 +117,7 @@ export function TechnicianReviewsPage() {
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <Stars rating={review.rating} />
-                      <span className="text-[0.7rem] tabular-nums text-midnight/50">
+                      <span className="text-[0.7rem] tabular-nums text-muted">
                         {new Date(review.created_at).toLocaleDateString('en-IN', {
                           day: 'numeric',
                           month: 'short',
@@ -126,7 +126,7 @@ export function TechnicianReviewsPage() {
                       </span>
                     </div>
                     <p className="mt-2 text-sm leading-6 text-midnight/85">{review.feedback}</p>
-                    <p className="mt-2 text-[0.65rem] uppercase tracking-wide text-midnight/45">
+                    <p className="mt-2 text-[0.65rem] uppercase tracking-wide text-muted">
                       {review.customer_label} ·{' '}
                       {review.service_slug?.replaceAll('-', ' ') ?? 'Service'}
                     </p>

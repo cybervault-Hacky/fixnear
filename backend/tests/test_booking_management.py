@@ -263,7 +263,7 @@ def _admin_assign(
 ):
     return client.post(
         f"/api/v1/admin/bookings/{booking_id}/assign",
-        json={"technician_user_id": str(tech.id)},
+        json={"technician_user_id": str(tech.id), "note": "Eligible technician selected after operational review."},
         headers={"Idempotency-Key": str(key or uuid4())},
     )
 

@@ -204,7 +204,7 @@ def change_status(
     session: DatabaseSession,
 ):
     payload = service.update_ticket_status(
-        session, actor, ticket_id=ticket_id, new_status=request.status
+        session, actor, ticket_id=ticket_id, new_status=request.status, reason=request.reason
     )
     session.commit()
     return AdminTicketDetailResponse.model_validate(payload)

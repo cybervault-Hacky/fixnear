@@ -85,6 +85,7 @@ function emptyWeeklyAvailability(): WeeklyAvailability {
 
 function asCoverageDraft(areas: TechnicianCoverageArea[]): CoverageDraft[] {
   return areas.map((area) => ({
+    is_active: area.is_active ?? true,
     area_name: area.area_name,
     city: area.city,
     state: area.state,
@@ -370,6 +371,7 @@ export function TechnicianApiManagementPage() {
     void withAction('coverage', async () => {
       const result = await updateTechnicianCoverage({
         areas: normalizedCoverage.map((area) => ({
+          is_active: area.is_active ?? true,
           area_name: area.area_name.trim(),
           city: area.city.trim(),
           state: area.state.trim(),
@@ -488,11 +490,7 @@ export function TechnicianApiManagementPage() {
           icon={Database}
         >
           <div className="flex items-start gap-3 rounded-xl border border-midnight/10 bg-[#f8faf7] p-4">
-            <AlertCircle
-              aria-hidden="true"
-              className="mt-0.5 shrink-0 text-midnight/55"
-              size={18}
-            />
+            <AlertCircle aria-hidden="true" className="mt-0.5 shrink-0 text-muted" size={18} />
             <p className="text-sm leading-6 text-midnight/70">
               No technician profile, contact details, availability or verification status are
               displayed.
@@ -702,9 +700,23 @@ export function TechnicianApiManagementPage() {
                 key={`coverage-${index}`}
                 className="grid gap-3 rounded-xl border border-midnight/10 p-4 sm:grid-cols-2"
               >
-                <legend className="px-1 text-xs font-semibold text-midnight/55">
+                <legend className="px-1 text-xs font-semibold text-muted">
                   Service area {index + 1}
                 </legend>
+                <label className="flex min-h-11 items-center gap-2 text-sm sm:col-span-2">
+                  <input
+                    type="checkbox"
+                    checked={area.is_active ?? true}
+                    onChange={(event) =>
+                      setCoverageDraft((current) =>
+                        current.map((item, at) =>
+                          at === index ? { ...item, is_active: event.target.checked } : item,
+                        ),
+                      )
+                    }
+                  />
+                  Active approximate coverage (changes may require review)
+                </label>
                 {(['area_name', 'city', 'state', 'postal_code'] as const).map((field) => (
                   <TechnicianInput
                     key={field}
@@ -724,7 +736,7 @@ export function TechnicianApiManagementPage() {
                   />
                 ))}
                 <div className="grid gap-2 sm:col-span-2">
-                  <p className="text-xs leading-5 text-midnight/55">
+                  <p className="text-xs leading-5 text-muted">
                     Optional approximate map center · leave both blank if no reliable coordinates
                     are known. Never enter a home or current-live location.
                   </p>
@@ -884,7 +896,7 @@ export function TechnicianApiManagementPage() {
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="rounded-xl border border-midnight/10 bg-[#f8faf7] p-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-midnight/50">
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
                 Onboarding
               </p>
               <p className="mt-2 text-sm font-semibold text-midnight">
@@ -901,21 +913,21 @@ export function TechnicianApiManagementPage() {
               ) : null}
             </div>
             <div className="rounded-xl border border-midnight/10 bg-white p-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-midnight/50">
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
                 Verification status
               </p>
               <p className="mt-2 text-sm font-semibold text-midnight">
                 {statusLabel(verificationStatus)}
               </p>
               {page.profile.verification_submitted_at ? (
-                <p className="mt-1 text-xs text-midnight/55">
+                <p className="mt-1 text-xs text-muted">
                   Submitted {new Date(page.profile.verification_submitted_at).toLocaleString()}
                 </p>
               ) : null}
             </div>
           </div>
           <div className="mt-5 flex flex-col gap-3 border-t border-midnight/8 pt-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="max-w-2xl text-xs leading-5 text-midnight/55">
+            <p className="max-w-2xl text-xs leading-5 text-muted">
               {canSubmit
                 ? 'Your current profile can be submitted for a review. Only an authorized admin can approve or reject it.'
                 : page.onboarding.onboarding_status !== 'complete'
@@ -934,7 +946,7 @@ export function TechnicianApiManagementPage() {
           </div>
         </DashboardCard>
 
-        <p className="flex items-start gap-2 text-xs leading-5 text-midnight/50">
+        <p className="flex items-start gap-2 text-xs leading-5 text-muted">
           <Database aria-hidden="true" className="mt-0.5 shrink-0" size={14} />
           This page reads and writes database-backed account data. The API derives ownership from
           your authenticated identity; client-supplied user IDs and roles are not accepted.

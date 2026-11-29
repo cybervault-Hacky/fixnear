@@ -65,8 +65,7 @@ export function RecoveryForm({ mode }: { mode: 'request' | 'reset' }) {
       setBusy(false);
     }
   }
-  const field =
-    'mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal outline-none focus:ring-2 focus:ring-[#588333]';
+  const field = 'ui-field';
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#f6f8f4] px-4 py-12 text-[#101827]">
       <section className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-7 shadow-xl sm:p-10">

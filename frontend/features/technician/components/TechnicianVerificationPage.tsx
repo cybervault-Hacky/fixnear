@@ -52,7 +52,7 @@ export function TechnicianVerificationPage() {
               >
                 <span
                   aria-hidden="true"
-                  className={`grid size-11 shrink-0 place-items-center rounded-xl ${isDemoInformation ? 'bg-[#edf6e4] text-midnight' : 'bg-[#f1f3f5] text-midnight/55'}`}
+                  className={`grid size-11 shrink-0 place-items-center rounded-xl ${isDemoInformation ? 'bg-[#edf6e4] text-midnight' : 'bg-[#f1f3f5] text-muted'}`}
                 >
                   <Icon size={19} strokeWidth={1.8} />
                 </span>
@@ -69,7 +69,7 @@ export function TechnicianVerificationPage() {
                     {stage.summary}
                   </p>
                 </div>
-                <span className="hidden shrink-0 text-xs font-semibold tabular-nums text-midnight/35 sm:block">
+                <span className="hidden shrink-0 text-xs font-semibold tabular-nums text-muted sm:block">
                   {String(index + 1).padStart(2, '0')}
                 </span>
               </li>

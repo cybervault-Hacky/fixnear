@@ -87,6 +87,7 @@ export function AdminSupportDeskPage() {
   const [detailError, setDetailError] = useState('');
   const [assignees, setAssignees] = useState<TicketAssignee[]>([]);
   const [assignTo, setAssignTo] = useState('');
+  const [resolutionReason, setResolutionReason] = useState('');
   const [staffMessage, setStaffMessage] = useState('');
   const [internalNote, setInternalNote] = useState('');
   const [escalateReason, setEscalateReason] = useState('');
@@ -253,7 +254,7 @@ export function AdminSupportDeskPage() {
               <Search
                 size={15}
                 aria-hidden="true"
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-midnight/40"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
               />
               <input
                 type="search"
@@ -285,7 +286,7 @@ export function AdminSupportDeskPage() {
 
           {!loading && !error ? (
             items.length === 0 ? (
-              <p className="mt-4 text-sm text-midnight/55">No tickets in this queue.</p>
+              <p className="mt-4 text-sm text-muted">No tickets in this queue.</p>
             ) : (
               <>
                 <ul className="mt-3 divide-y divide-midnight/8 overflow-hidden rounded-2xl border border-midnight/10">
@@ -318,7 +319,7 @@ export function AdminSupportDeskPage() {
                             </span>
                           </span>
                         </span>
-                        <span className="flex flex-wrap items-center justify-between gap-2 text-[0.7rem] text-midnight/55">
+                        <span className="flex flex-wrap items-center justify-between gap-2 text-[0.7rem] text-muted">
                           <span>
                             {ticketCategoryLabels[ticket.category]} ·{' '}
                             {ticket.customer_display_name ?? 'Customer'}
@@ -327,7 +328,7 @@ export function AdminSupportDeskPage() {
                             {formatDateTime(ticket.created_at)}
                           </span>
                         </span>
-                        <span className="text-[0.65rem] uppercase tracking-wide text-midnight/40">
+                        <span className="text-[0.65rem] uppercase tracking-wide text-muted">
                           {ticketStatusLabels[ticket.status]}
                           {ticket.assigned_to_name
                             ? ` · assigned to ${ticket.assigned_to_name}`
@@ -374,9 +375,7 @@ export function AdminSupportDeskPage() {
           description="Staff thread and internal notes stay separate; customers never see internal notes."
           icon={MessageSquare}
         >
-          {!selectedId ? (
-            <p className="text-sm text-midnight/55">Select a ticket to open it.</p>
-          ) : null}
+          {!selectedId ? <p className="text-sm text-muted">Select a ticket to open it.</p> : null}
           {selectedId && detailLoading ? <AdminLoadingState label="Loading ticket…" /> : null}
           {detailError && selectedId ? (
             <AdminErrorState message={detailError} onRetry={() => openTicket(selectedId)} />
@@ -415,7 +414,7 @@ export function AdminSupportDeskPage() {
                   {detail.customer_display_name ?? detail.customer_user_id.slice(0, 8)}
                 </p>
                 <p className="mt-2 text-sm leading-6 text-midnight/85">{detail.description}</p>
-                <p className="mt-2 text-[0.65rem] uppercase tracking-wide text-midnight/45">
+                <p className="mt-2 text-[0.65rem] uppercase tracking-wide text-muted">
                   Status: {ticketStatusLabels[detail.status]}
                   {detail.escalation_status === 'escalated' ? ' · escalated' : ''}
                 </p>
@@ -434,7 +433,7 @@ export function AdminSupportDeskPage() {
                   className="flex items-end gap-2"
                 >
                   <label className="min-w-0 grow">
-                    <span className="text-[0.65rem] font-semibold uppercase tracking-wide text-midnight/50">
+                    <span className="text-[0.65rem] font-semibold uppercase tracking-wide text-muted">
                       Assign to
                     </span>
                     <select
@@ -459,8 +458,17 @@ export function AdminSupportDeskPage() {
                     <UserPlus size={15} aria-hidden="true" />
                   </button>
                 </form>
+                <label className="grid gap-1 text-xs">
+                  Customer-visible resolution / closure reason (min. 10 characters)
+                  <textarea
+                    className="min-h-11 rounded-xl border border-midnight/20 p-2"
+                    value={resolutionReason}
+                    maxLength={1000}
+                    onChange={(event) => setResolutionReason(event.target.value)}
+                  />
+                </label>
                 <label className="block">
-                  <span className="text-[0.65rem] font-semibold uppercase tracking-wide text-midnight/50">
+                  <span className="text-[0.65rem] font-semibold uppercase tracking-wide text-muted">
                     Set status
                   </span>
                   <select
@@ -473,6 +481,7 @@ export function AdminSupportDeskPage() {
                           setTicketStatus(
                             selectedId,
                             event.target.value as SupportTicketStatus,
+                            resolutionReason.trim() || undefined,
                           ).then((result) => setDetail(result)),
                         'Status updated.',
                       )
@@ -489,7 +498,7 @@ export function AdminSupportDeskPage() {
               </div>
 
               <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-midnight/50">
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">
                   Customer conversation
                 </h3>
                 <ol
@@ -513,7 +522,7 @@ export function AdminSupportDeskPage() {
                     </li>
                   ))}
                   {detail.messages.length === 0 ? (
-                    <li className="p-2 text-xs text-midnight/50">No messages yet.</li>
+                    <li className="p-2 text-xs text-muted">No messages yet.</li>
                   ) : null}
                 </ol>
                 <form onSubmit={submitStaffMessage} className="mt-2 flex gap-2">
@@ -551,14 +560,14 @@ export function AdminSupportDeskPage() {
                       key={note.id}
                       className="rounded-lg bg-white px-3 py-2 text-xs leading-5 text-midnight/85"
                     >
-                      <span className="block text-[0.6rem] uppercase tracking-wide text-midnight/40">
+                      <span className="block text-[0.6rem] uppercase tracking-wide text-muted">
                         {formatDateTime(note.created_at)}
                       </span>
                       {note.body}
                     </li>
                   ))}
                   {detail.internal_notes.length === 0 ? (
-                    <li className="text-xs text-midnight/50">No internal notes yet.</li>
+                    <li className="text-xs text-muted">No internal notes yet.</li>
                   ) : null}
                 </ul>
                 <form onSubmit={submitInternalNote} className="mt-2 flex gap-2">

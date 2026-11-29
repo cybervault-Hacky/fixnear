@@ -30,6 +30,7 @@ class BookingAttachmentStorage(Protocol):
 
 
 def get_booking_attachment_storage() -> BookingAttachmentStorage | None:
-    """Return no storage driver until one is explicitly configured and tested."""
+    """Enable only the explicitly configured private development flow."""
+    from app.services.private_media import configured_storage
 
-    return None
+    return configured_storage()

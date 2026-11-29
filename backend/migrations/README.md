@@ -11,3 +11,61 @@ alembic upgrade head
 Run migrations against an isolated development/staging database first. Production migrations must be a controlled one-off deployment step, not an application-startup hook.
 
 Migration `0008_technician_phone` adds a nullable private E.164 technician phone field. Upgrade and downgrade should be reviewed and tested on an isolated database before any controlled deployment.
+
+## Phase 16 private media
+
+`0016_private_media` extends `appliance_documents` and `booking_attachments`; it does not
+create duplicate document records. Adds lifecycle/security metadata, private provider/key
+uniqueness and cleanup indexes. Phase16 originally tested SQLite batch operations and
+PostgreSQL offline SQL only; later local PostgreSQL runtime verification is summarized below.
+Upgrade preserves existing rows as unvalidated, not available.
+Downgrade preserves original rows/keys and maps new lifecycle states to legacy uploaded/failed,
+but removes new security metadata. See `../../docs/PRIVATE_MEDIA.md` for preservation caveats and the
+unchanged historical SQLite services/category FK-check issues. Never use a downgrade as a
+way to bypass file quarantine or resurrect deleted files in an older application.
+
+## Phase19 real PostgreSQL finding — historical evidence
+
+The following paragraph records the original Phase19 outcome before the Phase20 repair;
+it is retained as historical evidence, not the current migration status.
+
+A disposable PostgreSQL 17.6 instance rejects historical `0007_operations` because
+`operations_audit_events.is_internal BOOLEAN DEFAULT 0` uses an integer default.
+Fresh head migration rolls back; an incremental upgrade from 0006 also fails and
+retains 0006. Prefix 0006→0005→0006 was exercised successfully; full head deployment
+and later rollback are NOT verified. Historical revisions have not been edited.
+A new revision cannot repair a failure before it is reached: obtain explicit approval
+for a reviewed compatibility/bootstrap repair and rerun the full chain. Never stamp
+past the failure, disable constraints or deploy via `Base.metadata.create_all()`.
+See `../../docs/DATABASE_BACKUP_AND_RECOVERY.md`. Current-model PostgreSQL concurrency
+tests are separate, opt-in isolated-schema evidence, not migration certification.
+
+## Phase20–22 verified local status — head 0018
+
+Phase20 resolved the fresh-install blocker through the explicitly documented historical
+compatibility exception: only 0007's Boolean default changed from `sa.text("0")` to
+`sa.false()`. Revision IDs/dependencies, column type/nullability and stored true/false
+values are unchanged. Forward revision `0018_operations_boolean_default`, parent 0017,
+normalizes the same default for already-versioned installations; it does not rerun 0007
+or update existing rows. All other original migration files remain unchanged. See
+[the compatibility decision and installation/recovery classes](../../docs/MIGRATION_COMPATIBILITY.md).
+
+Actual disposable local PostgreSQL 17.6 verification covered the full 0001–0018 chain,
+upgrades from 0001/0006/0016/0017 and current head, preserved records/defaults/FKs/indexes,
+failed-DDL rollback/retry, safe 0018 downgrade/reupgrade, an empty disposable whole-chain
+downgrade/reupgrade, and application startup on migrated schemas. Independent-session
+races also ran against genuinely migrated schemas; model-created-schema tests remain
+supplementary evidence. See [Phase20 verification](../../docs/POSTGRESQL_VERIFICATION.md).
+Phase21 completed a real isolated dump/restore drill, and Phase22 reverified migration,
+concurrency and restore coverage in UTC and Asia/Kolkata; see
+[restore evidence](../../docs/BACKUP_RESTORE_VERIFICATION.md) and the
+[Phase22 report](../../PHASE22_FINAL_REPORT.md). No such checks were rerun for this clarification.
+
+These results do not certify a hosted database, production grants/TLS/pooler, backups or
+staging deployment. Before an existing-database upgrade, inspect actual installed
+history/schema drift, obtain a verified backup and qualified-owner approval, and follow
+the compatibility/recovery guidance. Never stamp over failures, disable constraints or
+substitute model creation. 0018 downgrade deliberately retains the valid false default;
+older destructive downgrades are not a routine rollback plan, and 0017 refuses to erase
+populated operational-notification/refund-review history. Preserve the original phase
+reports as historical records rather than retroactively reclassifying their outcomes.

@@ -9,15 +9,21 @@ from starlette import status
 logger = logging.getLogger(__name__)
 
 
-async def handle_unexpected_exception(_request: Request, exc: Exception) -> JSONResponse:
+async def handle_unexpected_exception(
+    _request: Request, exc: Exception
+) -> JSONResponse:
     """Log only safe error metadata; never serialize exception or request contents."""
-    logger.error(
-        'Unhandled application exception',
-        extra={'exception_type': type(exc).__name__},
-    )
+    metadata = {"exception_type": type(exc).__name__}
+    request_id = getattr(_request.state, "request_id", None)
+    if request_id:
+        metadata["request_id"] = request_id
+    logger.error("Unhandled application exception", extra=metadata)
     return JSONResponse(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-        content={'detail': 'Internal server error'},
+        content={"detail": "Internal server error"},
+        headers={"X-Request-ID": _request.state.request_id}
+        if getattr(_request.state, "request_id", None)
+        else None,
     )
 
 

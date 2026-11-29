@@ -21,6 +21,7 @@ function isJsonContentType(contentType: string): boolean {
 
 async function readBoundedBody(
   request: Request,
+  maxBytes = MAX_BODY_BYTES,
 ): Promise<{ body: ArrayBuffer | undefined; tooLarge: boolean }> {
   const reader = request.body?.getReader();
   if (!reader) return { body: undefined, tooLarge: false };
@@ -30,7 +31,7 @@ async function readBoundedBody(
     const { done, value } = await reader.read();
     if (done) break;
     totalBytes += value.byteLength;
-    if (totalBytes > MAX_BODY_BYTES) {
+    if (totalBytes > maxBytes) {
       await reader.cancel();
       return { body: undefined, tooLarge: true };
     }
@@ -172,26 +173,42 @@ export async function proxyBackendRequest(
     headers.set('Authorization', `Bearer ${accessToken}`);
   }
 
+  const mediaContent =
+    path.length === 5 &&
+    path[1] === 'media' &&
+    ['documents', 'attachments'].includes(path[2]) &&
+    /^[0-9a-f-]{36}$/i.test(path[3]) &&
+    path[4] === 'content';
+  const binaryUpload = mediaContent && method === 'PUT';
+  const binaryDownload = mediaContent && method === 'GET';
+  const bodyLimit = binaryUpload ? 10 * 1024 * 1024 : MAX_BODY_BYTES;
+  for (const name of binaryUpload
+    ? ['x-upload-token']
+    : binaryDownload
+      ? ['x-download-token']
+      : []) {
+    const value = request.headers.get(name);
+    if (value && value.length <= 2048) headers.set(name, value);
+  }
   let body: ArrayBuffer | undefined;
   if (!['GET', 'HEAD'].includes(method)) {
     const declaredLength = request.headers.get('content-length');
-    if (
-      declaredLength &&
-      (!/^\d+$/.test(declaredLength) || Number(declaredLength) > MAX_BODY_BYTES)
-    ) {
+    if (declaredLength && (!/^\d+$/.test(declaredLength) || Number(declaredLength) > bodyLimit)) {
       return jsonError(413, 'request_too_large', 'The request is too large.');
     }
-    const boundedBody = await readBoundedBody(request);
+    const boundedBody = await readBoundedBody(request, bodyLimit);
     if (boundedBody.tooLarge) {
       return jsonError(413, 'request_too_large', 'The request is too large.');
     }
     body = boundedBody.body;
     if (body) {
       const contentType = request.headers.get('content-type') ?? '';
-      if (!isJsonContentType(contentType)) {
+      if (
+        binaryUpload ? contentType !== 'application/octet-stream' : !isJsonContentType(contentType)
+      ) {
         return jsonError(415, 'unsupported_media_type', 'Requests must use JSON.');
       }
-      headers.set('Content-Type', 'application/json');
+      headers.set('Content-Type', binaryUpload ? 'application/octet-stream' : 'application/json');
     }
   }
 
@@ -215,10 +232,18 @@ export async function proxyBackendRequest(
     return jsonError(502, 'api_unavailable', 'The FixNear database API could not be reached.');
   }
 
+  // Forward only fixed-shape diagnostics from our API, never arbitrary upstream headers.
+  const safeDiagnostics: Record<string, string> = {};
+  const requestId = upstream.headers.get('x-request-id');
+  const retryAfter = upstream.headers.get('retry-after');
+  if (requestId && /^[0-9a-f]{32}$/.test(requestId)) safeDiagnostics['X-Request-ID'] = requestId;
+  if (retryAfter && /^[0-9]{1,6}$/.test(retryAfter)) safeDiagnostics['Retry-After'] = retryAfter;
+
   if (upstream.status === 204) {
     return new Response(null, {
       status: 204,
       headers: {
+        ...safeDiagnostics,
         'Cache-Control': 'private, no-store, max-age=0',
         Pragma: 'no-cache',
         Vary: 'Cookie',
@@ -227,12 +252,32 @@ export async function proxyBackendRequest(
   }
 
   const contentType = upstream.headers.get('content-type') ?? '';
+  if (binaryDownload && upstream.ok && ['image/png', 'application/pdf'].includes(contentType)) {
+    const disposition = upstream.headers.get('content-disposition') ?? '';
+    if (!/^attachment; filename="[A-Za-z0-9_.-]+"$/.test(disposition)) {
+      return jsonError(502, 'invalid_api_response', 'Invalid private download response.');
+    }
+    return new Response(upstream.body, {
+      status: 200,
+      headers: {
+        ...safeDiagnostics,
+        'Cache-Control': 'private, no-store, max-age=0',
+        'Content-Type': contentType,
+        'Content-Disposition': disposition,
+        'X-Content-Type-Options': 'nosniff',
+        'Content-Security-Policy': "sandbox; default-src 'none'",
+        'Referrer-Policy': 'no-referrer',
+        Vary: 'Cookie',
+      },
+    });
+  }
   if (!isJsonContentType(contentType)) {
     return jsonError(502, 'invalid_api_response', 'The API returned an unexpected response.');
   }
   return new Response(upstream.body, {
     status: upstream.status,
     headers: {
+      ...safeDiagnostics,
       'Cache-Control': 'private, no-store, max-age=0',
       'Content-Type': contentType,
       Pragma: 'no-cache',

@@ -22,6 +22,8 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
+import { useDrawerFocus } from '@/components/navigation/useDrawerFocus';
+import { PageEntrance } from '@/components/shared/PageEntrance';
 import { Brand } from '@/components/shared/Brand';
 import { TechnicianApiNotice } from '@/features/technician/components/TechnicianApiNotice';
 import { TechnicianBookingNotice } from '@/features/bookings/components/TechnicianBookingNotice';
@@ -75,7 +77,7 @@ function TechnicianNavigation({ pathname, label, id, onNavigate }: TechnicianNav
                   aria-hidden="true"
                   size={18}
                   strokeWidth={1.8}
-                  className={active ? 'text-lime' : 'text-midnight/50 group-hover:text-midnight'}
+                  className={active ? 'text-lime' : 'text-muted group-hover:text-midnight'}
                 />
                 {itemLabel}
                 {active ? (
@@ -93,6 +95,8 @@ function TechnicianNavigation({ pathname, label, id, onNavigate }: TechnicianNav
 export function TechnicianDashboardShell({ children }: TechnicianDashboardShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  useDrawerFocus(mobileOpen, panelRef, triggerRef);
   const pathname = usePathname();
   const isBookingTool = pathname.startsWith('/technician/bookings');
   const isApiManagement = pathname === '/technician/manage' || isBookingTool;
@@ -109,22 +113,33 @@ export function TechnicianDashboardShell({ children }: TechnicianDashboardShellP
       }
     };
 
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const closeForDesktop = () => {
+      if (desktop.matches) setMobileOpen(false);
+    };
+    desktop.addEventListener('change', closeForDesktop);
     window.addEventListener('keydown', closeOnEscape);
-    return () => window.removeEventListener('keydown', closeOnEscape);
+    return () => {
+      window.removeEventListener('keydown', closeOnEscape);
+      desktop.removeEventListener('change', closeForDesktop);
+    };
   }, [mobileOpen]);
 
   const closeMobileNavigation = () => setMobileOpen(false);
 
   return (
-    <div className="min-h-screen bg-[#f8faf7] text-midnight">
+    <div className="workspace min-h-screen bg-paper text-midnight">
       <a href="#technician-main" className="skip-link">
         Skip to technician dashboard content
       </a>
-      <div className="min-h-screen lg:grid lg:grid-cols-[258px_minmax(0,1fr)] xl:grid-cols-[278px_minmax(0,1fr)]">
-        <aside className="sticky top-0 hidden h-screen flex-col border-r border-midnight/10 bg-white px-4 py-6 lg:flex xl:px-5">
+      <div
+        inert={mobileOpen}
+        className="min-h-screen lg:grid lg:grid-cols-[258px_minmax(0,1fr)] xl:grid-cols-[278px_minmax(0,1fr)]"
+      >
+        <aside className="sticky top-0 hidden h-dvh overflow-y-auto flex-col border-r border-midnight/10 bg-white px-4 py-6 lg:flex xl:px-5">
           <div className="px-2">
             <Brand />
-            <p className="mt-4 text-[0.65rem] font-semibold uppercase tracking-[0.15em] text-midnight/45">
+            <p className="mt-4 text-[0.65rem] font-semibold uppercase tracking-[0.15em] text-muted">
               Technician workspace
             </p>
           </div>
@@ -132,7 +147,7 @@ export function TechnicianDashboardShell({ children }: TechnicianDashboardShellP
             <TechnicianNavigation pathname={pathname} label="Technician dashboard" />
           </div>
           <div className="mt-auto rounded-2xl border border-midnight/10 bg-[#f8faf7] p-4">
-            <p className="text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-midnight/45">
+            <p className="text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-muted">
               {isApiManagement ? 'Protected technician tools' : 'Sample profile'}
             </p>
             {isApiManagement ? (
@@ -140,7 +155,7 @@ export function TechnicianDashboardShell({ children }: TechnicianDashboardShellP
                 <p className="mt-2 text-sm font-semibold text-midnight">
                   Authenticated technician role required
                 </p>
-                <p className="mt-1 text-xs leading-5 text-midnight/55">
+                <p className="mt-1 text-xs leading-5 text-muted">
                   No sample profile data is shown here.
                 </p>
               </>
@@ -149,7 +164,7 @@ export function TechnicianDashboardShell({ children }: TechnicianDashboardShellP
                 <p className="mt-2 truncate text-sm font-semibold text-midnight">
                   {profile.fullName}
                 </p>
-                <p className="mt-1 text-xs leading-5 text-midnight/55">Fictional · session-only</p>
+                <p className="mt-1 text-xs leading-5 text-muted">Fictional · session-only</p>
               </>
             )}
             <Link
@@ -163,7 +178,7 @@ export function TechnicianDashboardShell({ children }: TechnicianDashboardShellP
         </aside>
 
         <div className="min-w-0">
-          <header className="sticky top-0 z-30 flex min-h-[68px] items-center justify-between gap-3 border-b border-midnight/8 bg-white/95 px-4 backdrop-blur sm:px-6 lg:hidden">
+          <header className="sticky top-0 z-30 flex min-h-[68px] items-center justify-between gap-3 border-b border-midnight/8 bg-white px-4 sm:px-6 lg:hidden">
             <Brand />
             <button
               ref={triggerRef}
@@ -184,7 +199,7 @@ export function TechnicianDashboardShell({ children }: TechnicianDashboardShellP
 
           <header className="hidden min-h-[76px] items-center justify-between border-b border-midnight/8 bg-white px-8 lg:flex xl:px-10">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-midnight/45">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
                 {isApiManagement ? 'Private technician tools' : 'Technician workspace'}
               </p>
               <p className="mt-1 text-sm font-semibold text-midnight">
@@ -221,10 +236,10 @@ export function TechnicianDashboardShell({ children }: TechnicianDashboardShellP
             ) : (
               <TechnicianDemoNotice />
             )}
-            {children}
+            <PageEntrance>{children}</PageEntrance>
           </main>
 
-          <footer className="border-t border-midnight/8 bg-white px-4 py-5 text-center text-xs leading-5 text-midnight/50 sm:px-6 lg:px-8">
+          <footer className="border-t border-midnight/8 bg-white px-4 py-5 text-center text-xs leading-5 text-muted sm:px-6 lg:px-8">
             {isBookingTool
               ? 'FixNear booking tools · assignment is admin-controlled, requested times are not availability, and this interface does not process payments.'
               : isApiManagement
@@ -251,15 +266,19 @@ export function TechnicianDashboardShell({ children }: TechnicianDashboardShellP
               className="absolute inset-0 cursor-default bg-midnight/40"
             />
             <motion.aside
+              ref={panelRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Technician navigation menu"
               initial={reducedMotion ? false : { x: -20, opacity: 0 }}
               animate={{ x: 0, opacity: 1 }}
               exit={{ x: -20, opacity: 0 }}
               transition={{ duration: reducedMotion ? 0 : 0.2, ease: 'easeOut' }}
-              className="relative z-10 flex h-full w-[min(20rem,calc(100vw-2.5rem))] flex-col border-r border-midnight/10 bg-white p-4 shadow-2xl sm:p-5"
+              className="relative z-10 flex h-dvh overflow-y-auto w-[min(20rem,calc(100vw-2.5rem))] flex-col border-r border-midnight/10 bg-white p-4 shadow-2xl sm:p-5"
             >
               <div className="flex items-center justify-between gap-3 border-b border-midnight/8 pb-4">
                 <div>
-                  <p className="text-[0.65rem] font-semibold uppercase tracking-[0.15em] text-midnight/45">
+                  <p className="text-[0.65rem] font-semibold uppercase tracking-[0.15em] text-muted">
                     {isApiManagement ? 'Private technician tools' : 'Technician workspace'}
                   </p>
                   <p className="mt-1 text-sm font-semibold text-midnight">

@@ -60,14 +60,14 @@ export function TechnicianInput({
         required={required}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        className="min-h-12 w-full min-w-0 rounded-xl border border-midnight/15 bg-white px-3.5 text-sm text-midnight outline-none transition placeholder:text-midnight/40 hover:border-midnight/25 focus:border-midnight/50 focus:ring-2 focus:ring-lime/55 disabled:cursor-not-allowed disabled:bg-[#f5f6f6] disabled:text-midnight/45 motion-reduce:transition-none"
+        className="min-h-12 w-full min-w-0 rounded-xl border border-midnight/15 bg-white px-3.5 text-sm text-midnight outline-none transition placeholder:text-muted hover:border-midnight/25 focus:border-midnight/50 focus:ring-2 focus:ring-lime/55 disabled:cursor-not-allowed disabled:bg-[#f5f6f6] disabled:text-muted motion-reduce:transition-none"
       />
       {error ? (
         <p id={`${id}-error`} className="text-xs leading-5 text-[#a3332a]">
           {error}
         </p>
       ) : helperText ? (
-        <p id={`${id}-help`} className="text-xs leading-5 text-midnight/55">
+        <p id={`${id}-help`} className="text-xs leading-5 text-muted">
           {helperText}
         </p>
       ) : null}
@@ -117,14 +117,14 @@ export function TechnicianTextArea({
         rows={rows}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        className="w-full min-w-0 resize-y rounded-xl border border-midnight/15 bg-white px-3.5 py-3 text-sm leading-6 text-midnight outline-none transition placeholder:text-midnight/40 hover:border-midnight/25 focus:border-midnight/50 focus:ring-2 focus:ring-lime/55 motion-reduce:transition-none"
+        className="w-full min-w-0 resize-y rounded-xl border border-midnight/15 bg-white px-3.5 py-3 text-sm leading-6 text-midnight outline-none transition placeholder:text-muted hover:border-midnight/25 focus:border-midnight/50 focus:ring-2 focus:ring-lime/55 motion-reduce:transition-none"
       />
       {error ? (
         <p id={`${id}-error`} className="text-xs leading-5 text-[#a3332a]">
           {error}
         </p>
       ) : helperText ? (
-        <p id={`${id}-help`} className="text-xs leading-5 text-midnight/55">
+        <p id={`${id}-help`} className="text-xs leading-5 text-muted">
           {helperText}
         </p>
       ) : null}

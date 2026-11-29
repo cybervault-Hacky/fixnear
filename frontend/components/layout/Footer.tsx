@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 import { Container } from '@/components/layout/Container';
 import { Brand } from '@/components/shared/Brand';
-import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
+import { Button } from '@/components/ui/Button';
 
 const customerLinks = [
   { label: 'Explore services', href: '/services' },
@@ -29,7 +29,7 @@ export function Footer() {
               A clearer way to plan home repairs, understand proposed work, and keep service records
               in one place.
             </p>
-            <p className="mt-4 text-xs font-medium uppercase tracking-[0.12em] text-white/45">
+            <p className="mt-4 text-xs font-medium uppercase tracking-[0.12em] text-white/70">
               Starting in Pune, India
             </p>
           </div>
@@ -40,30 +40,26 @@ export function Footer() {
           <div>
             <h2 className="text-sm font-semibold text-white">Account & legal</h2>
             <div className="mt-4">
-              <ComingSoonButton
-                variant="light"
-                size="small"
-                message="Customer accounts are not available in this preview."
-              >
+              <Button href="/login" variant="light" size="small">
                 Log in
-              </ComingSoonButton>
+              </Button>
             </div>
             <div className="mt-5 grid gap-2 text-sm text-white/65">
               <Link className="w-fit transition hover:text-white" href="#legal-note">
-                Privacy <span className="text-xs text-white/40">· coming soon</span>
+                Privacy <span className="text-xs text-white/70">· coming soon</span>
               </Link>
               <Link className="w-fit transition hover:text-white" href="#legal-note">
-                Terms <span className="text-xs text-white/40">· coming soon</span>
+                Terms <span className="text-xs text-white/70">· coming soon</span>
               </Link>
             </div>
           </div>
         </div>
 
-        <div className="flex flex-col gap-4 pt-6 text-xs text-white/55 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-4 pt-6 text-xs text-white/70 sm:flex-row sm:items-end sm:justify-between">
           <p>© {new Date().getFullYear()} FixNear. Home repairs. Without the guesswork.</p>
           <p id="legal-note" className="max-w-xl leading-5">
-            Legal pages are not part of this preview. No account, booking, or payment action is
-            completed here.
+            Legal pages are not yet published. Account and booking actions require the configured
+            FixNear service. Payments remain simulated; no real payment is processed.
           </p>
           <Link
             href="/#home"
@@ -92,7 +88,7 @@ function FooterLinkGroup({ title, links }: FooterLinkGroupProps) {
           <li key={`${title}-${href}`}>
             <Link
               href={href}
-              className="inline-flex min-h-7 items-center text-sm text-white/65 transition hover:text-white focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-lime"
+              className="inline-flex min-h-11 items-center text-sm text-white/65 transition hover:text-white focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-lime"
             >
               {label}
             </Link>

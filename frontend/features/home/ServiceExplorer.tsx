@@ -118,6 +118,9 @@ export function ServiceExplorer() {
 
   return (
     <>
+      <noscript>
+        <style>{`#home .hero-critical { opacity: 1 !important; transform: none !important; }`}</style>
+      </noscript>
       <section
         id="home"
         aria-labelledby="hero-title"
@@ -125,10 +128,10 @@ export function ServiceExplorer() {
       >
         <Container className="grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-[1.03fr_0.97fr] lg:gap-10 lg:py-24">
           <motion.div
-            initial={reducedMotion ? false : { opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: reducedMotion ? 0 : 0.65, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10"
+            className="motion-surface hero-critical relative z-10"
           >
             <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-midnight/10 bg-white px-3.5 py-2 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-midnight/70 shadow-sm sm:text-xs">
               <span aria-hidden="true" className="size-2 rounded-full bg-lime" />A clearer way to
@@ -136,11 +139,11 @@ export function ServiceExplorer() {
             </p>
             <h1
               id="hero-title"
-              className="max-w-[660px] text-balance text-[2.7rem] font-semibold leading-[1.04] tracking-[-0.065em] text-midnight sm:text-6xl lg:text-[4.55rem]"
+              className="max-w-[660px] text-balance text-[2.7rem] font-semibold leading-[1.04] tracking-[-0.065em] text-midnight sm:text-6xl lg:text-[4rem]"
             >
               Home repairs.
               <br />
-              Without the <span className="text-slate">guesswork.</span>
+              Without the <span className="text-muted">guesswork.</span>
             </h1>
             <p className="mt-6 max-w-xl text-base leading-7 text-midnight/70 sm:text-lg sm:leading-8">
               FixNear is building a more transparent way to manage home repairs: understand the
@@ -151,12 +154,12 @@ export function ServiceExplorer() {
               id="service-search"
               onSubmit={handleSearch}
               aria-describedby={`${searchNoteId} ${statusId}`}
-              className="mt-8 grid gap-3 rounded-2xl border border-midnight/10 bg-white p-3 shadow-[0_18px_48px_rgba(16,24,39,0.08)] sm:grid-cols-2 sm:items-end sm:p-3.5 xl:grid-cols-[1fr_1fr_auto]"
+              className="mt-8 grid gap-3 rounded-2xl border border-midnight/10 bg-white p-3 shadow-card sm:grid-cols-2 sm:items-end sm:p-3.5 xl:grid-cols-[1fr_1fr_auto]"
             >
               <label htmlFor={serviceInputId} className="grid min-w-0 gap-1.5 px-1 pt-1 sm:px-2">
                 <span className="text-xs font-semibold text-midnight/65">What needs fixing?</span>
                 <span className="flex min-h-11 min-w-0 items-center gap-2.5 border-b border-midnight/10 pb-1.5 focus-within:border-midnight/45">
-                  <Wrench aria-hidden="true" size={17} className="shrink-0 text-midnight/50" />
+                  <Wrench aria-hidden="true" size={17} className="shrink-0 text-muted" />
                   <input
                     id={serviceInputId}
                     name="service"
@@ -166,7 +169,7 @@ export function ServiceExplorer() {
                     placeholder="e.g. AC repair"
                     autoComplete="off"
                     required
-                    className="min-w-0 flex-1 bg-transparent text-sm text-midnight outline-none placeholder:text-midnight/45"
+                    className="min-w-0 flex-1 bg-transparent text-base text-midnight outline-none placeholder:text-muted"
                   />
                 </span>
               </label>
@@ -174,7 +177,7 @@ export function ServiceExplorer() {
               <label htmlFor={locationInputId} className="grid min-w-0 gap-1.5 px-1 pt-1 sm:px-2">
                 <span className="text-xs font-semibold text-midnight/65">Your area</span>
                 <span className="flex min-h-11 min-w-0 items-center gap-2.5 border-b border-midnight/10 pb-1.5 focus-within:border-midnight/45">
-                  <MapPin aria-hidden="true" size={17} className="shrink-0 text-midnight/50" />
+                  <MapPin aria-hidden="true" size={17} className="shrink-0 text-muted" />
                   <input
                     id={locationInputId}
                     name="location"
@@ -184,7 +187,7 @@ export function ServiceExplorer() {
                     placeholder="Pune area or PIN code"
                     autoComplete="address-level2"
                     required
-                    className="min-w-0 flex-1 bg-transparent text-sm text-midnight outline-none placeholder:text-midnight/45"
+                    className="min-w-0 flex-1 bg-transparent text-base text-midnight outline-none placeholder:text-muted"
                   />
                 </span>
               </label>
@@ -197,7 +200,7 @@ export function ServiceExplorer() {
                 Search
               </button>
             </form>
-            <p id={searchNoteId} className="mt-3 text-xs leading-5 text-midnight/55">
+            <p id={searchNoteId} className="mt-3 text-xs leading-5 text-muted">
               {catalogSource === 'api'
                 ? 'Search uses active database service guides.'
                 : catalogSource === 'loading'

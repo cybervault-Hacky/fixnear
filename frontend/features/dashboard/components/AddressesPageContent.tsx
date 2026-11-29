@@ -304,7 +304,7 @@ export function AddressesPageContent() {
         </div>
       )}
 
-      <p className="mt-5 text-xs leading-5 text-midnight/50">
+      <p className="mt-5 text-xs leading-5 text-muted">
         Address validation checks required fields and a six-digit postal-code format only; it does
         not verify that a place exists or can receive service.
       </p>
@@ -357,7 +357,7 @@ function AddressCard({
             <br />
             {address.city}, {address.region} {address.postalCode}
           </address>
-          <p className="mt-2 text-xs leading-5 text-midnight/50">
+          <p className="mt-2 text-xs leading-5 text-muted">
             Fictional sample placeholder · not a real customer address.
           </p>
         </div>

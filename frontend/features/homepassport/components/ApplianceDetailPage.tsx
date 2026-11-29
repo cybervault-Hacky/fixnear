@@ -370,42 +370,42 @@ export function ApplianceDetailPage({ applianceId }: { applianceId: string }) {
                 </div>
                 <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm text-midnight/80 sm:grid-cols-2">
                   <div>
-                    <dt className="text-xs font-semibold uppercase tracking-wide text-midnight/45">
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
                       Model
                     </dt>
                     <dd>{appliance.model_number}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs font-semibold uppercase tracking-wide text-midnight/45">
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
                       Serial number
                     </dt>
                     <dd>{appliance.serial_number ?? 'Not recorded'}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs font-semibold uppercase tracking-wide text-midnight/45">
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
                       Appliance photo
                     </dt>
                     <dd>
                       {appliance.has_photo ? 'On file' : 'Not recorded'}
-                      <span className="block text-xs text-midnight/50">
-                        Photo upload is not available until document storage is configured.
+                      <span className="block text-xs text-muted">
+                        Manage private photos in the Documents section below.
                       </span>
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs font-semibold uppercase tracking-wide text-midnight/45">
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
                       Purchase date
                     </dt>
                     <dd>{appliance.purchase_date ?? 'Not recorded'}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs font-semibold uppercase tracking-wide text-midnight/45">
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
                       Installation date
                     </dt>
                     <dd>{appliance.installation_date ?? 'Not recorded'}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs font-semibold uppercase tracking-wide text-midnight/45">
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
                       Purchase price
                     </dt>
                     <dd>
@@ -415,7 +415,7 @@ export function ApplianceDetailPage({ applianceId }: { applianceId: string }) {
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs font-semibold uppercase tracking-wide text-midnight/45">
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
                       Seller / store
                     </dt>
                     <dd>{appliance.seller_name ?? 'Not recorded'}</dd>
@@ -488,7 +488,7 @@ export function ApplianceDetailPage({ applianceId }: { applianceId: string }) {
                     </button>
                   )}
                 </div>
-                <p className="mt-3 text-xs leading-5 text-midnight/50">
+                <p className="mt-3 text-xs leading-5 text-muted">
                   Deletion is blocked while this appliance has service history, parts, warranties or
                   documents. Archiving preserves every record and removes the appliance from your
                   active lists.
@@ -515,25 +515,23 @@ export function ApplianceDetailPage({ applianceId }: { applianceId: string }) {
               {appliance.service_history.map((entry) => (
                 <li key={entry.id} className="rounded-xl border border-midnight/12 bg-white p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-midnight/50">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                       {entry.service_date} · {entry.service_category}
                     </p>
                     <SourceBadge source={entry.source} />
                   </div>
                   {entry.technician_name ? (
-                    <p className="mt-1 text-xs text-midnight/55">
-                      Technician: {entry.technician_name}
-                    </p>
+                    <p className="mt-1 text-xs text-muted">Technician: {entry.technician_name}</p>
                   ) : null}
                   {entry.booking_reference ? (
-                    <p className="mt-0.5 text-xs text-midnight/55">
+                    <p className="mt-0.5 text-xs text-muted">
                       Booking reference: {entry.booking_reference}
                     </p>
                   ) : null}
                   <p className="mt-2 text-sm leading-6 text-midnight/85">
                     {entry.work_performed ?? entry.problem_description ?? 'Service completed.'}
                   </p>
-                  <p className="mt-2 text-xs text-midnight/55">
+                  <p className="mt-2 text-xs text-muted">
                     {entry.approved_quote_total_paise != null
                       ? `Approved quote total ${formatPaise(entry.approved_quote_total_paise)}`
                       : null}
@@ -581,7 +579,7 @@ export function ApplianceDetailPage({ applianceId }: { applianceId: string }) {
                           await load();
                         })
                       }
-                      className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-midnight/55 hover:text-[#8d3028] focus-visible:outline-2 focus-visible:outline-midnight"
+                      className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-muted hover:text-[#8d3028] focus-visible:outline-2 focus-visible:outline-midnight"
                     >
                       <Trash2 size={14} aria-hidden="true" /> Remove entry
                     </button>
@@ -731,7 +729,7 @@ export function ApplianceDetailPage({ applianceId }: { applianceId: string }) {
                           <span className="font-normal text-midnight/60"> · {part.brand}</span>
                         ) : null}
                       </p>
-                      <p className="mt-0.5 text-xs text-midnight/55">
+                      <p className="mt-0.5 text-xs text-muted">
                         {part.replacement_date}
                         {part.part_number ? ` · Part no. ${part.part_number}` : ''}
                         {part.total_price_paise != null
@@ -748,7 +746,7 @@ export function ApplianceDetailPage({ applianceId }: { applianceId: string }) {
                         disabled={busy}
                         onClick={() => void removePart(part)}
                         aria-label={`Remove part ${part.part_name}`}
-                        className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg text-midnight/50 hover:text-[#8d3028] focus-visible:outline-2 focus-visible:outline-midnight disabled:opacity-50"
+                        className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg text-muted hover:text-[#8d3028] focus-visible:outline-2 focus-visible:outline-midnight disabled:opacity-50"
                       >
                         <Trash2 size={16} aria-hidden="true" />
                       </button>
@@ -887,7 +885,7 @@ export function ApplianceDetailPage({ applianceId }: { applianceId: string }) {
                     />
                   </div>
                 </div>
-                <p className="text-xs leading-5 text-midnight/50">
+                <p className="text-xs leading-5 text-muted">
                   FixNear does not verify that a part is genuine or manufacturer-approved. Only a
                   linked FixNear job can record a verified part.
                 </p>
@@ -932,7 +930,7 @@ export function ApplianceDetailPage({ applianceId }: { applianceId: string }) {
                       <p className="text-sm font-semibold text-midnight">{warranty.provider}</p>
                       <WarrantyStatusPill status={warranty.status} />
                     </div>
-                    <p className="mt-0.5 text-xs text-midnight/55">
+                    <p className="mt-0.5 text-xs text-muted">
                       {warranty.start_date} → {warranty.end_date}
                       {warranty.part_name ? ` · Part: ${warranty.part_name}` : ''}
                       {` · ${warranty.days_remaining >= 0 ? `${warranty.days_remaining} days remaining` : 'period ended'}`}
@@ -965,7 +963,7 @@ export function ApplianceDetailPage({ applianceId }: { applianceId: string }) {
                   >
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-midnight">{reminder.title}</p>
-                      <p className="mt-0.5 text-xs text-midnight/55">
+                      <p className="mt-0.5 text-xs text-muted">
                         {reminder.due_date} · {reminder.timezone_name} ·{' '}
                         {reminder.reminder_type === 'warranty_expiry'
                           ? 'Warranty expiry'
@@ -995,7 +993,7 @@ export function ApplianceDetailPage({ applianceId }: { applianceId: string }) {
                           })
                         }
                         aria-label={`Delete reminder ${reminder.title}`}
-                        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-midnight/50 hover:text-[#8d3028] focus-visible:outline-2 focus-visible:outline-midnight disabled:opacity-50"
+                        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-muted hover:text-[#8d3028] focus-visible:outline-2 focus-visible:outline-midnight disabled:opacity-50"
                       >
                         <Trash2 size={17} aria-hidden="true" />
                       </button>
@@ -1069,7 +1067,7 @@ export function ApplianceDetailPage({ applianceId }: { applianceId: string }) {
                     </select>
                   </div>
                 </div>
-                <p className="text-xs leading-5 text-midnight/50">
+                <p className="text-xs leading-5 text-muted">
                   Warranty expiry reminders are created automatically when you save a warranty.
                   Delivery channels (email, SMS, push) are not configured; reminders appear in this
                   dashboard only.
@@ -1096,6 +1094,12 @@ export function ApplianceDetailPage({ applianceId }: { applianceId: string }) {
         description="Files linked to this appliance, warranty, claim or booking."
         icon={NotebookPen}
       >
+        <Link
+          href={`/dashboard/documents?appliance=${appliance.id}&type=photo`}
+          className="mb-3 inline-flex min-h-11 items-center rounded-xl border border-midnight/20 px-3 text-sm font-semibold underline"
+        >
+          Upload appliance photo or document
+        </Link>
         {appliance.documents.length === 0 ? (
           <p className="text-sm leading-6 text-midnight/60">
             No documents linked to this appliance. Manage files in{' '}
@@ -1115,13 +1119,15 @@ export function ApplianceDetailPage({ applianceId }: { applianceId: string }) {
                 className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-midnight/12 bg-white p-3 text-sm"
               >
                 <span className="font-medium text-midnight">{document.original_filename}</span>
-                <span className="text-xs text-midnight/55">
+                <span className="text-xs text-muted">
                   {document.document_type.replace(/_/g, ' ')} ·{' '}
-                  {document.status === 'uploaded'
-                    ? 'Uploaded'
-                    : document.status === 'pending_upload'
-                      ? 'Awaiting upload'
-                      : 'Upload failed'}
+                  {document.status === 'available'
+                    ? 'Available'
+                    : document.status === 'uploaded'
+                      ? 'Uploaded'
+                      : document.status === 'pending_upload'
+                        ? 'Awaiting upload'
+                        : 'Upload failed'}
                 </span>
               </li>
             ))}

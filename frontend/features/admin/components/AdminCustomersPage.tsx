@@ -158,14 +158,14 @@ export function AdminCustomersPage() {
               <Search
                 size={16}
                 aria-hidden="true"
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-midnight/40"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
               />
               <input
                 type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Search email or display name…"
-                className="min-h-11 w-full rounded-xl border border-midnight/15 bg-white pl-9 pr-3 text-sm text-midnight placeholder:text-midnight/40 focus-visible:outline-2 focus-visible:outline-midnight"
+                className="min-h-11 w-full rounded-xl border border-midnight/15 bg-white pl-9 pr-3 text-sm text-midnight placeholder:text-muted focus-visible:outline-2 focus-visible:outline-midnight"
               />
             </label>
             <label>
@@ -207,9 +207,7 @@ export function AdminCustomersPage() {
 
           {data && !loading ? (
             data.items.length === 0 ? (
-              <p className="mt-4 text-sm text-midnight/55">
-                No customers match the current filters.
-              </p>
+              <p className="mt-4 text-sm text-muted">No customers match the current filters.</p>
             ) : (
               <>
                 <ul className="mt-4 divide-y divide-midnight/8 overflow-hidden rounded-2xl border border-midnight/10">
@@ -227,12 +225,12 @@ export function AdminCustomersPage() {
                           <span className="block truncate text-sm font-semibold text-midnight">
                             {customer.display_name ?? 'Unnamed customer'}
                           </span>
-                          <span className="block truncate text-xs text-midnight/55">
+                          <span className="block truncate text-xs text-muted">
                             {customer.email ?? 'No email on file'}
                           </span>
                         </span>
                         <span className="flex shrink-0 items-center gap-2">
-                          <span className="text-[0.7rem] tabular-nums text-midnight/50">
+                          <span className="text-[0.7rem] tabular-nums text-muted">
                             {customer.bookings_total} bookings
                           </span>
                           <span
@@ -282,7 +280,7 @@ export function AdminCustomersPage() {
           icon={ShieldCheck}
         >
           {!selectedId ? (
-            <p className="text-sm text-midnight/55">Select a customer to inspect their account.</p>
+            <p className="text-sm text-muted">Select a customer to inspect their account.</p>
           ) : null}
           {selectedId && detailLoading ? <AdminLoadingState label="Loading customer…" /> : null}
           {detailError ? <AdminErrorState message={detailError} /> : null}
@@ -292,11 +290,11 @@ export function AdminCustomersPage() {
                 <p className="text-base font-semibold text-midnight">
                   {detail.display_name ?? 'Unnamed customer'}
                 </p>
-                <p className="text-xs text-midnight/55">
+                <p className="text-xs text-muted">
                   {detail.email ?? 'No email'}
                   {detail.phone_e164 ? ` · ${detail.phone_e164}` : ''}
                 </p>
-                <p className="mt-1 text-[0.7rem] uppercase tracking-wide text-midnight/45">
+                <p className="mt-1 text-[0.7rem] uppercase tracking-wide text-muted">
                   {detail.account_status} · joined{' '}
                   {new Date(detail.created_at).toLocaleDateString('en-IN', {
                     day: 'numeric',
@@ -323,7 +321,7 @@ export function AdminCustomersPage() {
                   >
                     <dt className="sr-only">{cell.label}</dt>
                     <dd className="text-base font-semibold text-midnight">{cell.value}</dd>
-                    <dd className="text-[0.65rem] uppercase tracking-wide text-midnight/50">
+                    <dd className="text-[0.65rem] uppercase tracking-wide text-muted">
                       {cell.label}
                     </dd>
                   </div>
@@ -332,7 +330,7 @@ export function AdminCustomersPage() {
 
               {detail.recent_bookings.length > 0 ? (
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-midnight/50">
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">
                     Recent bookings
                   </h3>
                   <ul className="mt-1 divide-y divide-midnight/8 rounded-xl border border-midnight/10">
@@ -354,7 +352,7 @@ export function AdminCustomersPage() {
               ) : null}
               {detail.recent_tickets.length > 0 ? (
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-midnight/50">
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">
                     Support tickets
                   </h3>
                   <ul className="mt-1 divide-y divide-midnight/8 rounded-xl border border-midnight/10">
@@ -463,7 +461,7 @@ export function AdminCustomersPage() {
                   <button
                     type="button"
                     onClick={() => setSelectedId(null)}
-                    className="inline-flex min-h-10 items-center gap-1.5 rounded-xl px-4 text-xs font-semibold text-midnight/55 hover:text-midnight"
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-xl px-4 text-xs font-semibold text-muted hover:text-midnight"
                   >
                     <X size={14} aria-hidden="true" /> Close
                   </button>

@@ -228,7 +228,7 @@ export function AdminTechnicianReviewPage() {
                           <span className="block break-words text-sm font-semibold text-midnight">
                             {technician.display_name}
                           </span>
-                          <span className="mt-1 block break-all text-xs text-midnight/55">
+                          <span className="mt-1 block break-all text-xs text-muted">
                             {technician.email ?? 'No email supplied'}
                           </span>
                         </span>
@@ -266,7 +266,7 @@ export function AdminTechnicianReviewPage() {
                 >
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-midnight/45">
+                      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
                         Display name
                       </p>
                       <p className="mt-1 break-words text-sm font-semibold text-midnight">
@@ -274,7 +274,7 @@ export function AdminTechnicianReviewPage() {
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-midnight/45">
+                      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
                         Account email
                       </p>
                       <p className="mt-1 break-all text-sm text-midnight/75">
@@ -282,13 +282,13 @@ export function AdminTechnicianReviewPage() {
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-midnight/45">
+                      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
                         Onboarding
                       </p>
                       <p className="mt-1 text-sm text-midnight/75">{selected.onboarding_status}</p>
                     </div>
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-midnight/45">
+                      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
                         Verification status
                       </p>
                       <p className="mt-1 text-sm font-semibold text-midnight">
@@ -296,7 +296,7 @@ export function AdminTechnicianReviewPage() {
                       </p>
                     </div>
                     <div className="sm:col-span-2">
-                      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-midnight/45">
+                      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
                         Professional description · self-reported
                       </p>
                       <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-midnight/75">
@@ -304,7 +304,7 @@ export function AdminTechnicianReviewPage() {
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-midnight/45">
+                      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
                         Self-reported experience
                       </p>
                       <p className="mt-1 text-sm text-midnight/75">
@@ -314,7 +314,7 @@ export function AdminTechnicianReviewPage() {
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-midnight/45">
+                      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
                         Submitted
                       </p>
                       <p className="mt-1 text-sm text-midnight/75">
@@ -340,7 +340,7 @@ export function AdminTechnicianReviewPage() {
                             className="rounded-xl border border-midnight/10 bg-[#f8faf7] p-3"
                           >
                             <p className="text-sm font-semibold text-midnight">{skill.title}</p>
-                            <p className="mt-1 text-xs text-midnight/55">
+                            <p className="mt-1 text-xs text-muted">
                               {skill.years_experience === null
                                 ? 'Experience not supplied'
                                 : `${skill.years_experience} self-reported year(s)`}
@@ -349,7 +349,7 @@ export function AdminTechnicianReviewPage() {
                         ))}
                       </ul>
                     ) : (
-                      <p className="text-sm text-midnight/55">No skills selected.</p>
+                      <p className="text-sm text-muted">No skills selected.</p>
                     )}
                   </DashboardCard>
                   <DashboardCard
@@ -370,7 +370,7 @@ export function AdminTechnicianReviewPage() {
                         ))}
                       </ul>
                     ) : (
-                      <p className="text-sm text-midnight/55">No service areas supplied.</p>
+                      <p className="text-sm text-muted">No service areas supplied.</p>
                     )}
                   </DashboardCard>
                 </div>
@@ -387,7 +387,7 @@ export function AdminTechnicianReviewPage() {
                         className="grid gap-1.5 text-sm font-semibold text-midnight"
                       >
                         Review note{' '}
-                        <span className="text-xs font-normal leading-5 text-midnight/55">
+                        <span className="text-xs font-normal leading-5 text-muted">
                           A rejection requires a reason; keep notes factual and limited to the
                           review decision.
                         </span>
@@ -428,7 +428,7 @@ export function AdminTechnicianReviewPage() {
                   )}
                   {selected.reviews.length ? (
                     <div className="mt-5 border-t border-midnight/8 pt-4">
-                      <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-midnight/50">
+                      <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
                         Admin review history
                       </h3>
                       <ul className="mt-3 grid gap-2">
@@ -466,7 +466,7 @@ export function AdminTechnicianReviewPage() {
         </div>
       )}
 
-      <p className="mt-5 text-xs leading-5 text-midnight/50">
+      <p className="mt-5 text-xs leading-5 text-muted">
         Technician approval is not assigned automatically. Only an authorized admin can make an
         explicit decision; technician-owned fields cannot set their own verification status.
       </p>

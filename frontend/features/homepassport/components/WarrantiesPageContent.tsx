@@ -209,16 +209,14 @@ export function WarrantiesPageContent() {
                   ))}
                 </select>
                 {appliances.length === 0 ? (
-                  <p className="text-xs text-midnight/55">
-                    Add an appliance in HomePassport first.
-                  </p>
+                  <p className="text-xs text-muted">Add an appliance in HomePassport first.</p>
                 ) : null}
               </div>
               {applianceParts.length > 0 ? (
                 <div className="grid gap-1.5 sm:col-span-2">
                   <label className={labelClass} htmlFor="warranty-part">
                     Specific replaced part{' '}
-                    <span className="font-normal text-midnight/45">(optional)</span>
+                    <span className="font-normal text-muted">(optional)</span>
                   </label>
                   <select
                     id="warranty-part"
@@ -252,7 +250,7 @@ export function WarrantiesPageContent() {
               </div>
               <div className="grid gap-1.5">
                 <label className={labelClass} htmlFor="warranty-reference">
-                  Reference number <span className="font-normal text-midnight/45">(optional)</span>
+                  Reference number <span className="font-normal text-muted">(optional)</span>
                 </label>
                 <input
                   id="warranty-reference"
@@ -292,9 +290,7 @@ export function WarrantiesPageContent() {
               <div className="grid gap-1.5 sm:col-span-2">
                 <label className={labelClass} htmlFor="warranty-terms">
                   Terms summary{' '}
-                  <span className="font-normal text-midnight/45">
-                    (optional, from the document)
-                  </span>
+                  <span className="font-normal text-muted">(optional, from the document)</span>
                 </label>
                 <textarea
                   id="warranty-terms"
@@ -357,7 +353,7 @@ export function WarrantiesPageContent() {
               className="flex h-full flex-col rounded-2xl border border-midnight/10 bg-white p-5"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-sm font-semibold uppercase tracking-wide text-midnight/50">
+                <p className="text-sm font-semibold uppercase tracking-wide text-muted">
                   {warrantyTypeLabels[warranty.warranty_type]}
                 </p>
                 <WarrantyStatusPill status={warranty.status} />
@@ -367,7 +363,7 @@ export function WarrantiesPageContent() {
                 {warranty.appliance_name ?? warranty.part_name ?? 'Linked record'} ·{' '}
                 {warranty.start_date} → {warranty.end_date}
               </p>
-              <p className="mt-1 text-xs text-midnight/55">
+              <p className="mt-1 text-xs text-muted">
                 {warranty.days_remaining >= 0
                   ? `${warranty.days_remaining} day(s) until the recorded end date`
                   : `Ended ${-warranty.days_remaining} day(s) ago`}

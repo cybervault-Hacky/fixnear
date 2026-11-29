@@ -151,7 +151,7 @@ export function TechnicianOverview() {
       <div className="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <article className="min-w-0 rounded-2xl border border-midnight/10 bg-white p-4 shadow-[0_8px_30px_rgba(16,24,39,0.025)] sm:p-5">
           <div className="flex items-center justify-between gap-3">
-            <p className="text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-midnight/50">
+            <p className="text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-muted">
               Profile preview
             </p>
             <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#f1f5ed] text-midnight">
@@ -164,7 +164,7 @@ export function TechnicianOverview() {
           <p className="mt-1 break-words text-xs font-medium text-midnight/65">
             {profile.fullName} · {profile.yearsExperience} sample years
           </p>
-          <p className="break-all text-[0.65rem] leading-5 text-midnight/50">
+          <p className="break-all text-[0.65rem] leading-5 text-muted">
             {profile.email} · fictional contact
           </p>
           <div
@@ -259,9 +259,9 @@ export function TechnicianOverview() {
                     key={id}
                     className="inline-flex max-w-full items-center gap-2 rounded-full border border-midnight/10 bg-[#f8faf7] px-3 py-2 text-xs font-semibold text-midnight"
                   >
-                    <Check aria-hidden="true" size={14} className="shrink-0 text-midnight/55" />
+                    <Check aria-hidden="true" size={14} className="shrink-0 text-muted" />
                     <span className="break-words">{title}</span>
-                    <span className="shrink-0 text-midnight/45">· demo</span>
+                    <span className="shrink-0 text-muted">· demo</span>
                   </li>
                 ))}
               </ul>
@@ -295,7 +295,7 @@ export function TechnicianOverview() {
                     key={area}
                     className="flex min-h-12 min-w-0 items-center gap-3 rounded-xl border border-midnight/10 bg-[#f8faf7] px-3.5 py-2.5"
                   >
-                    <MapPinned aria-hidden="true" size={16} className="shrink-0 text-midnight/55" />
+                    <MapPinned aria-hidden="true" size={16} className="shrink-0 text-muted" />
                     <span className="min-w-0 break-words text-sm font-medium text-midnight">
                       {area}
                     </span>
@@ -373,7 +373,7 @@ export function TechnicianOverview() {
                       </p>
                       <TechnicianJobStatusBadge status={job.status} />
                     </div>
-                    <p className="mt-1 text-xs leading-5 text-midnight/55">
+                    <p className="mt-1 text-xs leading-5 text-muted">
                       {formatTechnicianDemoDate(job.date)} · {job.reference}
                     </p>
                     <p className="mt-2 text-xs leading-5 text-midnight/65">{job.summary}</p>
@@ -402,7 +402,7 @@ export function TechnicianOverview() {
                 Fictional figure only · no funds are due or tracked.
               </p>
             </div>
-            <p className="mt-4 text-xs leading-5 text-midnight/55">
+            <p className="mt-4 text-xs leading-5 text-muted">
               {DEMO_EARNINGS_TRANSACTIONS.length} fictional example rows · No payment or banking
               connection.
             </p>
@@ -423,7 +423,7 @@ export function TechnicianOverview() {
                 <li key={stage.id} className="flex min-w-0 items-center gap-3">
                   <span
                     aria-hidden="true"
-                    className={`grid size-8 shrink-0 place-items-center rounded-full ${stage.status === 'Demo information' ? 'bg-lime/70 text-midnight' : 'bg-[#f1f3f5] text-midnight/55'}`}
+                    className={`grid size-8 shrink-0 place-items-center rounded-full ${stage.status === 'Demo information' ? 'bg-lime/70 text-midnight' : 'bg-[#f1f3f5] text-muted'}`}
                   >
                     {stage.status === 'Demo information' ? (
                       <Check size={15} />
@@ -435,7 +435,7 @@ export function TechnicianOverview() {
                     <span className="block break-words text-sm font-medium text-midnight">
                       {stage.title}
                     </span>
-                    <span className="block text-xs text-midnight/55">{stage.status}</span>
+                    <span className="block text-xs text-muted">{stage.status}</span>
                   </span>
                 </li>
               ))}
@@ -487,7 +487,7 @@ function SummaryTile({ icon: Icon, eyebrow, title, detail, href, action }: Summa
   return (
     <article className="min-w-0 rounded-2xl border border-midnight/10 bg-white p-4 shadow-[0_8px_30px_rgba(16,24,39,0.025)] sm:p-5">
       <div className="flex items-center justify-between gap-3">
-        <span className="text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-midnight/50">
+        <span className="text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-muted">
           {eyebrow}
         </span>
         <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#f1f5ed] text-midnight">

@@ -243,7 +243,7 @@ export function CustomerSupportPage() {
             }
           >
             {tickets.length === 0 ? (
-              <p className="text-sm text-midnight/55">
+              <p className="text-sm text-muted">
                 You have no support tickets yet. If something went wrong with a booking, warranty or
                 payment, open one — we track it to resolution.
               </p>
@@ -261,7 +261,7 @@ export function CustomerSupportPage() {
                         <span className="block truncate text-sm font-semibold text-midnight">
                           {ticket.subject}
                         </span>
-                        <span className="block text-[0.7rem] text-midnight/55">
+                        <span className="block text-[0.7rem] text-muted">
                           {ticketCategoryLabels[ticket.category]} ·{' '}
                           {new Date(ticket.created_at).toLocaleDateString('en-IN', {
                             day: 'numeric',
@@ -275,7 +275,7 @@ export function CustomerSupportPage() {
                         >
                           {ticketStatusLabels[ticket.status]}
                         </span>
-                        <ChevronRight size={14} aria-hidden="true" className="text-midnight/40" />
+                        <ChevronRight size={14} aria-hidden="true" className="text-muted" />
                       </span>
                     </button>
                   </li>
@@ -290,13 +290,13 @@ export function CustomerSupportPage() {
             icon={Send}
           >
             {!selectedId ? (
-              <p className="text-sm text-midnight/55">Select a ticket to read the conversation.</p>
+              <p className="text-sm text-muted">Select a ticket to read the conversation.</p>
             ) : null}
             {selectedId && detailLoading ? <LoadingNotice label="Loading conversation…" /> : null}
             {selectedId && detailError ? <Notice kind="error">{detailError}</Notice> : null}
             {detail ? (
               <div className="grid gap-3">
-                <p className="text-[0.7rem] uppercase tracking-wide text-midnight/45">
+                <p className="text-[0.7rem] uppercase tracking-wide text-muted">
                   Status: {ticketStatusLabels[detail.status]}
                 </p>
                 <ol className="max-h-80 space-y-2 overflow-y-auto rounded-xl border border-midnight/10 bg-white p-2">
@@ -347,7 +347,7 @@ export function CustomerSupportPage() {
                     </button>
                   </form>
                 ) : (
-                  <p className="text-xs text-midnight/55">
+                  <p className="text-xs text-muted">
                     This ticket is closed. Open a new ticket if you need more help.
                   </p>
                 )}

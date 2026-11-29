@@ -199,7 +199,16 @@ export type ApplianceDocument = {
   original_filename: string;
   content_type: string;
   size_bytes: number;
-  status: 'pending_upload' | 'uploaded' | 'failed';
+  status:
+    | 'pending_upload'
+    | 'receiving'
+    | 'uploaded'
+    | 'validated'
+    | 'available'
+    | 'failed'
+    | 'rejected'
+    | 'quarantined'
+    | 'deleted';
   created_at: string;
 };
 

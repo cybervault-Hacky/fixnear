@@ -6,6 +6,7 @@ from uuid import UUID, uuid4
 
 from sqlalchemy import (
     JSON,
+    Boolean,
     CheckConstraint,
     DateTime,
     Float,
@@ -18,6 +19,7 @@ from sqlalchemy import (
     Uuid,
     func,
     text,
+    true,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -90,6 +92,7 @@ class TechnicianCoverageArea(Base):
         ForeignKey('technician_profiles.user_id', ondelete='CASCADE'),
         nullable=False,
     )
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=true())
     area_name: Mapped[str] = mapped_column(String(120), nullable=False)
     area_key: Mapped[str] = mapped_column(String(260), nullable=False)
     city: Mapped[str] = mapped_column(String(120), nullable=False)

@@ -18,6 +18,8 @@ from app.api.v1.bookings import technician_router as technician_bookings_router
 from app.api.v1.health import router as health_router
 from app.api.v1.homepassport import admin_router as admin_homepassport_router
 from app.api.v1.homepassport import customer_router as customer_homepassport_router
+from app.api.v1.marketplace import router as marketplace_router
+from app.api.v1.media import router as media_router
 from app.api.v1.mock_webhook import router as mock_webhook_router
 from app.api.v1.notifications import router as notifications_router
 from app.api.v1.public_technicians import router as public_technicians_router
@@ -31,6 +33,8 @@ from app.api.v1.support import customer_router as customer_support_router
 from app.api.v1.technicians import router as technicians_router
 
 router = APIRouter()
+router.include_router(marketplace_router)
+router.include_router(media_router)
 router.include_router(health_router)
 router.include_router(accounts_router)
 router.include_router(customer_router)

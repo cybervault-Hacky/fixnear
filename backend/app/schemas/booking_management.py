@@ -174,7 +174,7 @@ class BookingAssignmentRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
     technician_user_id: UUID
-    note: Annotated[str, Field(max_length=500)] | None = None
+    note: Annotated[str, Field(min_length=10, max_length=500)]
 
 
 class BookingAssignmentDecisionRequest(BaseModel):

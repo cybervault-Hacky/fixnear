@@ -211,7 +211,7 @@ def _complete_booking_flow(
     booking_payload = {
         "service_slug": "ac-repair",
         "problem_description": "The air conditioner is not cooling the living room.",
-        "preferred_date": (date.today() + timedelta(days=7)).isoformat(),
+        "preferred_date": (homepassport_service.service_today() + timedelta(days=7)).isoformat(),
         "preferred_start": "09:00:00",
         "preferred_end": "12:00:00",
         "timezone_name": "Asia/Kolkata",
@@ -238,7 +238,7 @@ def _complete_booking_flow(
     _set_actor(identity_holder, admin)
     assigned = client.post(
         f"/api/v1/admin/bookings/{booking_id}/assign",
-        json={"technician_user_id": str(tech.id)},
+        json={"technician_user_id": str(tech.id), "note": "Eligible technician selected after operational review."},
         headers={"Idempotency-Key": str(uuid4())},
     )
     assert assigned.status_code == 200, assigned.text
@@ -385,7 +385,7 @@ def test_appliance_creation_ownership_and_validation(passport_api) -> None:
             "category": "geyser",
             "brand": "FixtureCool",
             "model_number": "FC-2",
-            "purchase_date": (date.today() + timedelta(days=30)).isoformat(),
+            "purchase_date": (homepassport_service.service_today() + timedelta(days=30)).isoformat(),
         },
         headers={"Idempotency-Key": str(uuid4())},
     )
@@ -617,8 +617,8 @@ def _create_warranty(client: TestClient, appliance_id: str, **overrides) -> dict
         "appliance_id": appliance_id,
         "provider": "Fixture Manufacturer India",
         "reference_number": "WM-123",
-        "start_date": (date.today() - timedelta(days=30)).isoformat(),
-        "end_date": (date.today() + timedelta(days=300)).isoformat(),
+        "start_date": (homepassport_service.service_today() - timedelta(days=30)).isoformat(),
+        "end_date": (homepassport_service.service_today() + timedelta(days=300)).isoformat(),
         "terms_summary": "One year parts and labour as per provider terms.",
     }
     payload.update(overrides)
@@ -707,8 +707,8 @@ def test_warranty_crud_and_server_computed_status(passport_api) -> None:
         appliance["id"],
         provider="Extended Care Ltd",
         warranty_type="extended",
-        start_date=(date.today() + timedelta(days=10)).isoformat(),
-        end_date=(date.today() + timedelta(days=400)).isoformat(),
+        start_date=(homepassport_service.service_today() + timedelta(days=10)).isoformat(),
+        end_date=(homepassport_service.service_today() + timedelta(days=400)).isoformat(),
         create_expiry_reminder=False,
     )
     assert upcoming["status"] == "upcoming"
@@ -718,8 +718,8 @@ def test_warranty_crud_and_server_computed_status(passport_api) -> None:
         client,
         appliance["id"],
         provider="Old Provider",
-        start_date=(date.today() - timedelta(days=500)).isoformat(),
-        end_date=(date.today() - timedelta(days=1)).isoformat(),
+        start_date=(homepassport_service.service_today() - timedelta(days=500)).isoformat(),
+        end_date=(homepassport_service.service_today() - timedelta(days=1)).isoformat(),
         create_expiry_reminder=False,
     )
     assert expired["status"] == "expired"
@@ -729,8 +729,8 @@ def test_warranty_crud_and_server_computed_status(passport_api) -> None:
         client,
         appliance["id"],
         provider="Boundary Provider",
-        start_date=date.today().isoformat(),
-        end_date=date.today().isoformat(),
+        start_date=homepassport_service.service_today().isoformat(),
+        end_date=homepassport_service.service_today().isoformat(),
         create_expiry_reminder=False,
     )
     assert boundary["status"] == "active"
@@ -774,8 +774,8 @@ def test_warranty_crud_and_server_computed_status(passport_api) -> None:
             "warranty_type": "service",
             "appliance_id": appliance["id"],
             "provider": "Sneaky Provider",
-            "start_date": date.today().isoformat(),
-            "end_date": (date.today() + timedelta(days=30)).isoformat(),
+            "start_date": homepassport_service.service_today().isoformat(),
+            "end_date": (homepassport_service.service_today() + timedelta(days=30)).isoformat(),
             "verification_status": "verified",
         },
         headers={"Idempotency-Key": str(uuid4())},
@@ -794,8 +794,8 @@ def test_warranty_reference_and_reminder_creation(passport_api) -> None:
         json={
             "warranty_type": "manufacturer",
             "provider": "No Reference Ltd",
-            "start_date": date.today().isoformat(),
-            "end_date": (date.today() + timedelta(days=30)).isoformat(),
+            "start_date": homepassport_service.service_today().isoformat(),
+            "end_date": (homepassport_service.service_today() + timedelta(days=30)).isoformat(),
         },
         headers={"Idempotency-Key": str(uuid4())},
     )
@@ -1094,7 +1094,9 @@ def test_document_intent_and_access_control_with_storage(passport_api) -> None:
 
         _set_actor(identity_holder, customer)
         assert client.delete(f"/api/v1/customer/homepassport/documents/{document_id}").status_code == 204
-        assert fake.deleted, "Expected the storage adapter to be asked to delete the object."
+        assert not fake.deleted, "Deletion is now soft; only the cleanup job may purge bytes."
+        from app.models import ApplianceDocument
+        assert session.get(ApplianceDocument, UUID(document_id)).status == "deleted"
     finally:
         app.dependency_overrides.pop(get_document_storage, None)
 
@@ -1115,7 +1117,7 @@ def test_reminder_create_duplicate_prevention_and_toggle(passport_api) -> None:
         json={
             "reminder_type": "scheduled_maintenance",
             "title": "Deep clean and filter replacement",
-            "due_date": (date.today() + timedelta(days=45)).isoformat(),
+            "due_date": (homepassport_service.service_today() + timedelta(days=45)).isoformat(),
             "timezone_name": "Asia/Kolkata",
             "appliance_id": appliance["id"],
         },
@@ -1130,7 +1132,7 @@ def test_reminder_create_duplicate_prevention_and_toggle(passport_api) -> None:
         json={
             "reminder_type": "scheduled_maintenance",
             "title": "Deep clean and filter replacement",
-            "due_date": (date.today() + timedelta(days=45)).isoformat(),
+            "due_date": (homepassport_service.service_today() + timedelta(days=45)).isoformat(),
             "timezone_name": "Asia/Kolkata",
             "appliance_id": appliance["id"],
         },
@@ -1144,7 +1146,7 @@ def test_reminder_create_duplicate_prevention_and_toggle(passport_api) -> None:
         json={
             "reminder_type": "warranty_expiry",
             "title": "Warranty ends soon",
-            "due_date": (date.today() + timedelta(days=30)).isoformat(),
+            "due_date": (homepassport_service.service_today() + timedelta(days=30)).isoformat(),
         },
         headers={"Idempotency-Key": str(uuid4())},
     )
@@ -1370,7 +1372,7 @@ def test_reminder_rejects_unknown_timezone(passport_api) -> None:
         json={
             "reminder_type": "custom",
             "title": "Check stabilizer",
-            "due_date": (date.today() + timedelta(days=10)).isoformat(),
+            "due_date": (homepassport_service.service_today() + timedelta(days=10)).isoformat(),
             "timezone_name": "Not/AZone",
         },
         headers={"Idempotency-Key": str(uuid4())},
@@ -1386,8 +1388,8 @@ def test_claim_boundary_dates(passport_api) -> None:
     warranty = _create_warranty(
         client,
         appliance["id"],
-        start_date=date.today().isoformat(),
-        end_date=date.today().isoformat(),
+        start_date=homepassport_service.service_today().isoformat(),
+        end_date=homepassport_service.service_today().isoformat(),
     )
     assert warranty["status"] == "active"
     assert warranty["claim_eligible"] is True

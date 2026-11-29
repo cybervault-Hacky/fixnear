@@ -13,15 +13,15 @@ export function Reveal({ children, className = '', delay = 0 }: RevealProps) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 18 }}
+      initial={{ opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.16 }}
       transition={{
-        duration: reducedMotion ? 0 : 0.56,
+        duration: reducedMotion ? 0 : 0.48,
         delay: reducedMotion ? 0 : delay,
         ease: [0.22, 1, 0.36, 1],
       }}
-      className={className}
+      className={`motion-surface ${className}`}
     >
       {children}
     </motion.div>

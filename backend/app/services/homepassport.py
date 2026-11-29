@@ -1,6 +1,5 @@
 """Transactional, owner-scoped HomePassport and warranty operations."""
 
-import logging
 from collections.abc import Iterable
 from datetime import UTC, date, datetime
 from typing import Any, Literal
@@ -47,8 +46,6 @@ from app.schemas.homepassport import (
     WarrantyUpdateRequest,
 )
 from app.services.document_storage import DocumentStorage
-
-logger = logging.getLogger(__name__)
 
 SERVICE_TIMEZONE = ZoneInfo("Asia/Kolkata")
 OPEN_CLAIM_STATUSES = frozenset(
@@ -485,7 +482,7 @@ def get_appliance_detail(
     documents = list(
         session.scalars(
             select(ApplianceDocument)
-            .where(ApplianceDocument.appliance_id == appliance.id)
+            .where(ApplianceDocument.appliance_id == appliance.id, ApplianceDocument.status != "deleted")
             .order_by(ApplianceDocument.created_at.desc())
         ).all()
     )
@@ -1400,6 +1397,9 @@ def create_document_upload_intent(
         storage_provider=intent.provider,
         storage_key=intent.object_key,
     )
+    from app.services.private_media import register_intent
+
+    register_intent(session, actor, document, intent)
     session.add(document)
     session.flush()
     return {
@@ -1420,7 +1420,7 @@ def list_documents(
     documents = list(
         session.scalars(
             select(ApplianceDocument)
-            .where(ApplianceDocument.owner_user_id == actor.id)
+            .where(ApplianceDocument.owner_user_id == actor.id, ApplianceDocument.status != "deleted")
             .order_by(ApplianceDocument.created_at.desc())
         ).all()
     )
@@ -1438,7 +1438,7 @@ def list_claim_evidence(
     documents = list(
         session.scalars(
             select(ApplianceDocument)
-            .where(ApplianceDocument.claim_id == claim_id)
+            .where(ApplianceDocument.claim_id == claim_id, ApplianceDocument.status != "deleted")
             .order_by(ApplianceDocument.created_at.asc())
         ).all()
     )
@@ -1451,19 +1451,11 @@ def delete_document(
     document_id: UUID,
     storage: DocumentStorage | None,
 ) -> None:
+    from app.services.private_media import soft_delete
+
     document = _get_owned_document(session, actor, document_id)
-    if storage is not None:
-        try:
-            storage.delete_object(storage_key=document.storage_key or "")
-        except Exception as exc:  # noqa: BLE001 - storage drivers raise their own error types
-            # The metadata row is still removed so no stale pointer remains visible;
-            # log only the error class, never the storage key or file contents.
-            logger.warning(
-                "Document object deletion failed; removing metadata anyway.",
-                extra={"exception_type": type(exc).__name__},
-            )
-    session.delete(document)
-    session.flush()
+    if document.status != 'deleted':
+        soft_delete(session, actor, document)
 
 
 # ---------------------------------------------------------------------------

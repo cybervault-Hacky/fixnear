@@ -22,7 +22,7 @@ export function TechnicianBookingNotice() {
       </div>
       <ShieldCheck
         aria-hidden="true"
-        className="mt-1 hidden shrink-0 text-midnight/45 sm:block"
+        className="mt-1 hidden shrink-0 text-muted sm:block"
         size={18}
       />
     </aside>

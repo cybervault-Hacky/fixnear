@@ -40,6 +40,7 @@ export type TechnicianSkillsUpdate = {
 };
 
 export type TechnicianCoverageArea = {
+  is_active?: boolean;
   id: string;
   area_name: string;
   city: string;
@@ -65,6 +66,7 @@ export type TechnicianAvailability = {
 };
 
 export type TechnicianOnboarding = {
+  latest_review_note?: string | null;
   onboarding_status: TechnicianOnboardingStatus;
   verification_status: TechnicianVerificationStatus;
   missing_requirements: string[];

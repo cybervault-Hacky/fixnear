@@ -24,7 +24,7 @@ export class FixNearApiError extends Error {
 
 let csrfTokenRequest: Promise<string> | null = null;
 
-async function getCsrfToken(): Promise<string> {
+export async function getCsrfToken(): Promise<string> {
   if (!csrfTokenRequest) {
     csrfTokenRequest = fetch('/api/auth/session', {
       method: 'GET',

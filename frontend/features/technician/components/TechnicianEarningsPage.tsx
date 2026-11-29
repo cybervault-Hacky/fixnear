@@ -48,7 +48,7 @@ export function TechnicianEarningsPage() {
         </article>
 
         <article className="min-w-0 rounded-2xl border border-midnight/10 bg-white p-5 shadow-[0_8px_30px_rgba(16,24,39,0.025)] sm:p-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-midnight/50">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
             Payment status
           </p>
           <p className="mt-3 text-lg font-semibold text-midnight">Not connected in this preview</p>
@@ -98,7 +98,7 @@ export function TechnicianEarningsPage() {
                 );
               })}
             </div>
-            <figcaption className="mt-3 text-xs leading-5 text-midnight/55">
+            <figcaption className="mt-3 text-xs leading-5 text-muted">
               The chart summarizes sample job amounts only. It is not a financial statement or
               evidence of payment.
             </figcaption>
@@ -126,7 +126,7 @@ export function TechnicianEarningsPage() {
                   <p className="break-words text-sm font-semibold text-midnight">
                     {transaction.service}
                   </p>
-                  <p className="mt-1 break-words text-xs leading-5 text-midnight/55">
+                  <p className="mt-1 break-words text-xs leading-5 text-muted">
                     {formatTechnicianDemoDate(transaction.date)} · {transaction.reference}
                   </p>
                 </div>
@@ -134,7 +134,7 @@ export function TechnicianEarningsPage() {
                   <p className="text-sm font-semibold tabular-nums text-midnight">
                     {formatDemoRupees(transaction.amount)}
                   </p>
-                  <p className="mt-1 text-[0.65rem] text-midnight/50">Example only</p>
+                  <p className="mt-1 text-[0.65rem] text-muted">Example only</p>
                 </div>
               </li>
             ))}

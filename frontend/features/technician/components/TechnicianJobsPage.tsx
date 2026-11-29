@@ -44,7 +44,7 @@ export function TechnicianJobsPage() {
                       <h2 className="break-words text-base font-semibold text-midnight">
                         {job.service}
                       </h2>
-                      <p className="mt-1 break-words text-xs leading-5 text-midnight/55">
+                      <p className="mt-1 break-words text-xs leading-5 text-muted">
                         {job.reference} · demo reference
                       </p>
                     </div>
@@ -54,27 +54,21 @@ export function TechnicianJobsPage() {
 
                 <dl className="mt-4 grid gap-3 border-t border-midnight/8 pt-4 sm:grid-cols-2">
                   <div className="min-w-0">
-                    <dt className="text-xs text-midnight/50">Sample date</dt>
+                    <dt className="text-xs text-muted">Sample date</dt>
                     <dd className="mt-1 flex items-center gap-2 text-sm font-medium text-midnight">
-                      <CalendarDays
-                        aria-hidden="true"
-                        size={15}
-                        className="shrink-0 text-midnight/50"
-                      />
+                      <CalendarDays aria-hidden="true" size={15} className="shrink-0 text-muted" />
                       {formatTechnicianDemoDate(job.date)}
                     </dd>
                   </div>
                   <div className="min-w-0">
-                    <dt className="text-xs text-midnight/50">Duration</dt>
+                    <dt className="text-xs text-muted">Duration</dt>
                     <dd className="mt-1 break-words text-sm font-medium text-midnight">
                       {job.duration}
                     </dd>
                   </div>
                   {typeof job.sampleAmount === 'number' ? (
                     <div className="min-w-0 sm:col-span-2">
-                      <dt className="text-xs text-midnight/50">
-                        Fictional example amount · not payment
-                      </dt>
+                      <dt className="text-xs text-muted">Fictional example amount · not payment</dt>
                       <dd className="mt-1 text-sm font-semibold text-midnight">
                         {formatDemoRupees(job.sampleAmount)}
                       </dd>
@@ -85,13 +79,13 @@ export function TechnicianJobsPage() {
                 <details className="group mt-4 border-t border-midnight/8 pt-3">
                   <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-2 text-sm font-semibold text-midnight/75 hover:bg-[#f8faf7] focus-visible:outline-2 focus-visible:outline-midnight [&::-webkit-details-marker]:hidden">
                     View sample job details
-                    <span aria-hidden="true" className="text-lg leading-none text-midnight/45">
+                    <span aria-hidden="true" className="text-lg leading-none text-muted">
                       +
                     </span>
                   </summary>
                   <div className="mt-2 rounded-xl bg-[#f8faf7] p-3.5">
                     <p className="text-xs leading-5 text-midnight/70">{job.summary}</p>
-                    <p className="mt-2 text-xs leading-5 text-midnight/50">
+                    <p className="mt-2 text-xs leading-5 text-muted">
                       Demo reference: {job.reference}. No customer identity or contact details are
                       available.
                     </p>
@@ -103,7 +97,7 @@ export function TechnicianJobsPage() {
         </ol>
       </DashboardCard>
 
-      <p className="mt-5 text-xs leading-5 text-midnight/55">
+      <p className="mt-5 text-xs leading-5 text-muted">
         No live job assignment, booking, work order, customer messaging, service completion or
         cancellation workflow is implemented.
       </p>
