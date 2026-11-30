@@ -16,12 +16,22 @@ def get_engine() -> Engine:
 
     database_url = get_settings().database_url
     if database_url is None:
-        raise RuntimeError('DATABASE_URL is required for database access.')
+        raise RuntimeError("DATABASE_URL is required for database access.")
 
-    return create_engine(
-        database_url.get_secret_value(),
-        pool_pre_ping=True,
-    )
+    url = database_url.get_secret_value()
+    options = {}
+    if url.startswith("postgresql+psycopg:"):
+        settings = get_settings()
+        options = {
+            "pool_size": settings.database_pool_size,
+            "max_overflow": settings.database_max_overflow,
+            "pool_timeout": settings.database_pool_timeout_seconds,
+            "connect_args": {
+                "connect_timeout": 5,
+                "options": "-c timezone=UTC -c statement_timeout=15000 -c lock_timeout=5000",
+            },
+        }
+    return create_engine(url, pool_pre_ping=True, **options)
 
 
 @lru_cache(maxsize=1)

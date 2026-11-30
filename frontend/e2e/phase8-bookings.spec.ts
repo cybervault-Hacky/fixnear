@@ -343,6 +343,35 @@ test('customer can submit a private service request, review its status and cance
   await page.route('**/api/backend/v1/**', async (route) => {
     const request = route.request();
     const { pathname } = new URL(request.url());
+    if (
+      request.method() === 'GET' &&
+      (pathname === `/api/backend/v1/customer/bookings/${BOOKING_ID}/technician-location` ||
+        pathname === `/api/backend/v1/technician/bookings/${BOOKING_ID}/location-sharing`)
+    ) {
+      await fulfillJson(route, {
+        state: 'stopped',
+        freshness: 'unavailable',
+        latitude: null,
+        longitude: null,
+        accuracy_meters: null,
+        location_updated_at: null,
+      });
+      return;
+    }
+    if (pathname === `/api/backend/v1/admin/marketplace/bookings/${BOOKING_ID}`) {
+      await fulfillJson(route, {
+        location_sharing_status: 'not_enabled',
+        internal_activity: [],
+        support_tickets: [],
+        refund_requests: [],
+        note: 'Fixture operations record.',
+      });
+      return;
+    }
+    if (pathname === `/api/backend/v1/media/bookings/${BOOKING_ID}/attachments`) {
+      await fulfillJson(route, { items: [], upload_available: false });
+      return;
+    }
     if (pathname === '/api/backend/v1/services' && request.method() === 'GET') {
       await fulfillJson(route, [service]);
       return;
@@ -489,6 +518,35 @@ test('customer rejects a quote with a reason, a technician revises it, and appro
   await page.route('**/api/backend/v1/**', async (route) => {
     const request = route.request();
     const { pathname } = new URL(request.url());
+    if (
+      request.method() === 'GET' &&
+      (pathname === `/api/backend/v1/customer/bookings/${BOOKING_ID}/technician-location` ||
+        pathname === `/api/backend/v1/technician/bookings/${BOOKING_ID}/location-sharing`)
+    ) {
+      await fulfillJson(route, {
+        state: 'stopped',
+        freshness: 'unavailable',
+        latitude: null,
+        longitude: null,
+        accuracy_meters: null,
+        location_updated_at: null,
+      });
+      return;
+    }
+    if (pathname === `/api/backend/v1/admin/marketplace/bookings/${BOOKING_ID}`) {
+      await fulfillJson(route, {
+        location_sharing_status: 'not_enabled',
+        internal_activity: [],
+        support_tickets: [],
+        refund_requests: [],
+        note: 'Fixture operations record.',
+      });
+      return;
+    }
+    if (pathname === `/api/backend/v1/media/bookings/${BOOKING_ID}/attachments`) {
+      await fulfillJson(route, { items: [], upload_available: false });
+      return;
+    }
     if (
       pathname === `/api/backend/v1/customer/bookings/${BOOKING_ID}` &&
       request.method() === 'GET'
@@ -740,6 +798,35 @@ test('technician accepts an assignment before seeing the exact address, records 
   await page.route('**/api/backend/v1/**', async (route) => {
     const request = route.request();
     const { pathname } = new URL(request.url());
+    if (
+      request.method() === 'GET' &&
+      (pathname === `/api/backend/v1/customer/bookings/${BOOKING_ID}/technician-location` ||
+        pathname === `/api/backend/v1/technician/bookings/${BOOKING_ID}/location-sharing`)
+    ) {
+      await fulfillJson(route, {
+        state: 'stopped',
+        freshness: 'unavailable',
+        latitude: null,
+        longitude: null,
+        accuracy_meters: null,
+        location_updated_at: null,
+      });
+      return;
+    }
+    if (pathname === `/api/backend/v1/admin/marketplace/bookings/${BOOKING_ID}`) {
+      await fulfillJson(route, {
+        location_sharing_status: 'not_enabled',
+        internal_activity: [],
+        support_tickets: [],
+        refund_requests: [],
+        note: 'Fixture operations record.',
+      });
+      return;
+    }
+    if (pathname === `/api/backend/v1/media/bookings/${BOOKING_ID}/attachments`) {
+      await fulfillJson(route, { items: [], upload_available: false });
+      return;
+    }
     if (pathname === '/api/backend/v1/technician/bookings' && request.method() === 'GET') {
       await fulfillJson(route, bookingList(current));
       return;
@@ -889,6 +976,35 @@ test('technician can decline an assignment without receiving the exact service a
     const request = route.request();
     const { pathname } = new URL(request.url());
     if (
+      request.method() === 'GET' &&
+      (pathname === `/api/backend/v1/customer/bookings/${BOOKING_ID}/technician-location` ||
+        pathname === `/api/backend/v1/technician/bookings/${BOOKING_ID}/location-sharing`)
+    ) {
+      await fulfillJson(route, {
+        state: 'stopped',
+        freshness: 'unavailable',
+        latitude: null,
+        longitude: null,
+        accuracy_meters: null,
+        location_updated_at: null,
+      });
+      return;
+    }
+    if (pathname === `/api/backend/v1/admin/marketplace/bookings/${BOOKING_ID}`) {
+      await fulfillJson(route, {
+        location_sharing_status: 'not_enabled',
+        internal_activity: [],
+        support_tickets: [],
+        refund_requests: [],
+        note: 'Fixture operations record.',
+      });
+      return;
+    }
+    if (pathname === `/api/backend/v1/media/bookings/${BOOKING_ID}/attachments`) {
+      await fulfillJson(route, { items: [], upload_available: false });
+      return;
+    }
+    if (
       pathname === `/api/backend/v1/technician/bookings/${BOOKING_ID}` &&
       request.method() === 'GET'
     ) {
@@ -949,6 +1065,35 @@ test('admin filters and assigns bookings, then records visit ETA and readable au
     const request = route.request();
     const url = new URL(request.url());
     const { pathname } = url;
+    if (
+      request.method() === 'GET' &&
+      (pathname === `/api/backend/v1/customer/bookings/${BOOKING_ID}/technician-location` ||
+        pathname === `/api/backend/v1/technician/bookings/${BOOKING_ID}/location-sharing`)
+    ) {
+      await fulfillJson(route, {
+        state: 'stopped',
+        freshness: 'unavailable',
+        latitude: null,
+        longitude: null,
+        accuracy_meters: null,
+        location_updated_at: null,
+      });
+      return;
+    }
+    if (pathname === `/api/backend/v1/admin/marketplace/bookings/${BOOKING_ID}`) {
+      await fulfillJson(route, {
+        location_sharing_status: 'not_enabled',
+        internal_activity: [],
+        support_tickets: [],
+        refund_requests: [],
+        note: 'Fixture operations record.',
+      });
+      return;
+    }
+    if (pathname === `/api/backend/v1/media/bookings/${BOOKING_ID}/attachments`) {
+      await fulfillJson(route, { items: [], upload_available: false });
+      return;
+    }
     if (pathname === '/api/backend/v1/admin/bookings' && request.method() === 'GET') {
       listQueries.push(url);
       await fulfillJson(route, bookingList(current));
@@ -1080,7 +1225,7 @@ test('admin filters and assigns bookings, then records visit ETA and readable au
   await expect(page.getByRole('heading', { level: 1, name: 'AC Repair' })).toBeVisible();
   await expect(page.getByText(TEST_ADDRESS.address_line1)).toBeVisible();
   await page.getByLabel('Eligible technician').selectOption(TECHNICIAN_ID);
-  await page.getByLabel('Admin assignment note · optional').fill('Fixture assignment note.');
+  await page.getByLabel('Admin assignment reason · required').fill('Fixture assignment note.');
   await page.getByRole('button', { name: 'Assign technician' }).click();
   await expect(
     page.getByRole('status').filter({ hasText: 'Assignment recorded for Fixture Technician.' }),
@@ -1113,7 +1258,7 @@ test('admin filters and assigns bookings, then records visit ETA and readable au
   await page.locator('#admin-visit-status').selectOption('en_route');
   await page.locator('#admin-visit-eta').fill('2030-01-01T11:30');
   await page.getByRole('button', { name: 'Save visit update' }).click();
-  await expect(page.locator('#admin-booking-main')).toContainText('Current visit status: en route');
+  await expect(page.locator('#admin-main')).toContainText('Current visit status: en route');
   await expect(page.getByText('scheduled → en route', { exact: true })).toBeVisible();
   await expect(page.getByText('Manual visit status updated', { exact: true })).toHaveCount(2);
   await expect(page.getByText('Admin only').first()).toBeVisible();
@@ -1131,6 +1276,35 @@ test('customer, technician, and admin booking screens keep private records unava
   await page.route('**/api/backend/v1/**', async (route) => {
     const request = route.request();
     const { pathname } = new URL(request.url());
+    if (
+      request.method() === 'GET' &&
+      (pathname === `/api/backend/v1/customer/bookings/${BOOKING_ID}/technician-location` ||
+        pathname === `/api/backend/v1/technician/bookings/${BOOKING_ID}/location-sharing`)
+    ) {
+      await fulfillJson(route, {
+        state: 'stopped',
+        freshness: 'unavailable',
+        latitude: null,
+        longitude: null,
+        accuracy_meters: null,
+        location_updated_at: null,
+      });
+      return;
+    }
+    if (pathname === `/api/backend/v1/admin/marketplace/bookings/${BOOKING_ID}`) {
+      await fulfillJson(route, {
+        location_sharing_status: 'not_enabled',
+        internal_activity: [],
+        support_tickets: [],
+        refund_requests: [],
+        note: 'Fixture operations record.',
+      });
+      return;
+    }
+    if (pathname === `/api/backend/v1/media/bookings/${BOOKING_ID}/attachments`) {
+      await fulfillJson(route, { items: [], upload_available: false });
+      return;
+    }
     if (pathname.startsWith('/api/backend/v1/customer/addresses')) {
       await fulfillJson(
         route,
@@ -1192,5 +1366,107 @@ test('customer, technician, and admin booking screens keep private records unava
     }),
   ).toBeVisible();
   await expect(page.locator('main')).not.toContainText(TEST_ADDRESS.address_line1);
+  expectCleanBrowserAudit(browserAudit);
+});
+
+test('booking sharing requires explicit consent and a separate foreground GPS tap, with pause and stop controls', async ({
+  page,
+}) => {
+  const browserAudit = watchBrowser(page);
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'geolocationCalls', { value: 0, writable: true });
+    Object.defineProperty(navigator, 'geolocation', {
+      value: {
+        getCurrentPosition(success: PositionCallback) {
+          (window as unknown as { geolocationCalls: number }).geolocationCalls += 1;
+          success({
+            coords: { latitude: 18.51, longitude: 73.85, accuracy: 25 },
+          } as GeolocationPosition);
+        },
+        watchPosition() {
+          throw new Error('Background tracking must not start');
+        },
+      },
+    });
+  });
+  let state = 'stopped';
+  let fresh = false;
+  const mutations: { method: string; body: unknown }[] = [];
+  const unexpected: string[] = [];
+  const current = makeBooking({ status: 'accepted', address: TEST_ADDRESS });
+  await page.route('**/api/backend/v1/**', async (route) => {
+    const request = route.request();
+    const { pathname } = new URL(request.url());
+    const path = `/api/backend/v1/technician/bookings/${BOOKING_ID}/location-sharing`;
+    if (pathname === path || pathname === `${path}/location`) {
+      if (request.method() === 'PUT') {
+        const body = request.postDataJSON();
+        mutations.push({ method: request.method(), body });
+        state = body.state;
+        fresh = false;
+      } else if (request.method() === 'POST' && pathname === `${path}/location`) {
+        expect(state).toBe('enabled');
+        const body = request.postDataJSON();
+        expect(body).toEqual({ latitude: 18.51, longitude: 73.85, accuracy_meters: 25 });
+        mutations.push({ method: request.method(), body });
+        fresh = true;
+      } else if (request.method() !== 'GET' || pathname !== path) {
+        unexpected.push(`${request.method()} ${pathname}`);
+      }
+      await fulfillJson(route, {
+        state,
+        freshness: fresh ? 'fresh' : 'unavailable',
+        latitude: fresh ? 18.51 : null,
+        longitude: fresh ? 73.85 : null,
+        accuracy_meters: fresh ? 25 : null,
+        location_updated_at: fresh ? nowIso() : null,
+      });
+      return;
+    }
+    if (
+      pathname === `/api/backend/v1/technician/bookings/${BOOKING_ID}` &&
+      request.method() === 'GET'
+    ) {
+      await fulfillJson(route, technicianView(current));
+      return;
+    }
+    if (
+      pathname === `/api/backend/v1/media/bookings/${BOOKING_ID}/attachments` &&
+      request.method() === 'GET'
+    ) {
+      await fulfillJson(route, { items: [], upload_available: false });
+      return;
+    }
+    unexpected.push(`${request.method()} ${pathname}`);
+    await fulfillJson(route, { detail: 'Unexpected test-only request' }, 500);
+  });
+  const gpsCalls = () =>
+    page.evaluate(() => (window as unknown as { geolocationCalls: number }).geolocationCalls);
+  await page.goto(`/technician/bookings/${BOOKING_ID}`);
+  const sharing = page.getByRole('region', { name: 'Booking location sharing' });
+  await expect(sharing.getByRole('status')).toContainText('Sharing: stopped');
+  await expect(sharing.getByRole('button', { name: 'Share current location once' })).toBeDisabled();
+  expect(await gpsCalls()).toBe(0);
+  expect(mutations).toEqual([]);
+  await sharing.getByRole('button', { name: 'Enable sharing', exact: true }).click();
+  await expect(sharing.getByRole('status')).toContainText('Sharing: enabled');
+  expect(await gpsCalls()).toBe(0);
+  await sharing.getByRole('button', { name: 'Share current location once' }).click();
+  await expect(sharing.getByRole('status')).toContainText('Location: fresh');
+  expect(await gpsCalls()).toBe(1);
+  await sharing.getByRole('button', { name: 'Pause', exact: true }).click();
+  await expect(sharing.getByRole('status')).toContainText(
+    'Sharing: paused · Location: unavailable',
+  );
+  await expect(sharing.getByRole('button', { name: 'Share current location once' })).toBeDisabled();
+  await sharing.getByRole('button', { name: 'Stop and clear', exact: true }).click();
+  await expect(sharing.getByRole('status')).toContainText(
+    'Sharing: stopped · Location: unavailable',
+  );
+  await sharing.getByRole('button', { name: 'Refresh status', exact: true }).click();
+  await expect(sharing.getByRole('status')).toContainText('Sharing: stopped');
+  expect(await gpsCalls()).toBe(1);
+  expect(mutations.map((item) => item.method)).toEqual(['PUT', 'POST', 'PUT', 'PUT']);
+  expect(unexpected).toEqual([]);
   expectCleanBrowserAudit(browserAudit);
 });

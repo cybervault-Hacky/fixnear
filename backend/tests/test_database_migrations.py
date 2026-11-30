@@ -12,6 +12,7 @@ from app.core.config import get_settings
 BACKEND_ROOT = Path(__file__).resolve().parents[1]
 ALEMBIC_CONFIG = BACKEND_ROOT / "alembic.ini"
 EXPECTED_TABLES = {
+    "refund_review_requests",
     "alembic_version",
     "appliance_documents",
     "appliance_service_history",
@@ -407,4 +408,205 @@ def test_postgresql_migration_sql_compiles_without_a_database_connection(
         assert "'not_submitted'" in sql
         assert "'admin'" in sql
     finally:
+        get_settings.cache_clear()
+
+
+def test_phase16_upgrade_downgrade_preserves_document_rows_and_foreign_keys(
+    tmp_path, monkeypatch
+):
+    """Legacy metadata stays private/unvalidated; downgrade keeps business rows."""
+    database_url = f"sqlite:///{tmp_path / 'phase16.sqlite3'}"
+    monkeypatch.setenv("ALEMBIC_DATABASE_URL", database_url)
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    get_settings.cache_clear()
+    owner, document = uuid4().hex, uuid4().hex
+    engine = create_engine(database_url)
+    try:
+        command.upgrade(_alembic_config(), "0015_notification_delivery")
+        with engine.begin() as connection:
+            connection.execute(
+                text(
+                    "INSERT INTO app_users (id, auth_issuer, auth_subject, status) VALUES (:owner, 'https://auth.invalid', :owner, 'active')"
+                ),
+                {"owner": owner},
+            )
+            connection.execute(
+                text(
+                    "INSERT INTO customer_profiles (user_id, display_name) VALUES (:owner, 'Owner')"
+                ),
+                {"owner": owner},
+            )
+            connection.execute(
+                text(
+                    "INSERT INTO appliance_documents (id, owner_user_id, document_type, original_filename, content_type, size_bytes, status, storage_provider, storage_key) VALUES (:id, :owner, 'other', 'legacy.pdf', 'application/pdf', 50, 'uploaded', 'legacy', 'opaque-private-key')"
+                ),
+                {"id": document, "owner": owner},
+            )
+        with engine.connect() as connection:
+            legacy_fk_errors = connection.execute(
+                text("PRAGMA foreign_key_check")
+            ).all()
+        command.upgrade(_alembic_config(), "head")
+        with engine.begin() as connection:
+            row = connection.execute(
+                text(
+                    "SELECT id, owner_user_id, status, scan_status, checksum_sha256 FROM appliance_documents"
+                )
+            ).one()
+            assert tuple(row) == (document, owner, "uploaded", "not_scanned", None)
+            assert (
+                connection.execute(text("PRAGMA foreign_key_check")).all()
+                == legacy_fk_errors
+            )
+            assert (
+                connection.execute(
+                    text("PRAGMA foreign_key_check(appliance_documents)")
+                ).all()
+                == []
+            )
+            assert (
+                connection.execute(
+                    text("PRAGMA foreign_key_check(booking_attachments)")
+                ).all()
+                == []
+            )
+            indexes = {
+                index["name"]
+                for index in inspect(connection).get_indexes("appliance_documents")
+            }
+            assert {
+                "uq_appliance_documents_storage",
+                "ix_appliance_documents_cleanup",
+            } <= indexes
+            connection.execute(
+                text(
+                    "UPDATE appliance_documents SET status = 'quarantined', scan_status = 'suspicious'"
+                )
+            )
+        command.downgrade(_alembic_config(), "0015_notification_delivery")
+        with engine.connect() as connection:
+            row = connection.execute(
+                text(
+                    "SELECT id, owner_user_id, status, storage_key FROM appliance_documents"
+                )
+            ).one()
+            assert tuple(row) == (document, owner, "failed", "opaque-private-key")
+            assert "checksum_sha256" not in {
+                col["name"]
+                for col in inspect(connection).get_columns("appliance_documents")
+            }
+            assert (
+                connection.execute(text("PRAGMA foreign_key_check")).all()
+                == legacy_fk_errors
+            )
+            assert (
+                connection.execute(
+                    text("PRAGMA foreign_key_check(appliance_documents)")
+                ).all()
+                == []
+            )
+            assert (
+                connection.execute(
+                    text("PRAGMA foreign_key_check(booking_attachments)")
+                ).all()
+                == []
+            )
+        command.upgrade(_alembic_config(), "head")
+    finally:
+        engine.dispose()
+        get_settings.cache_clear()
+
+
+def test_phase17_preserves_coverage_and_protects_populated_review_downgrade(
+    tmp_path, monkeypatch
+):
+    """Upgrade keeps prior records; populated operational history blocks lossy rollback."""
+    import pytest
+
+    url = f"sqlite:///{tmp_path / 'phase17.sqlite3'}"
+    monkeypatch.setenv("ALEMBIC_DATABASE_URL", url)
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    get_settings.cache_clear()
+    engine = create_engine(url)
+    owner, area = uuid4().hex, uuid4().hex
+    try:
+        command.upgrade(_alembic_config(), "0016_private_media")
+        with engine.begin() as connection:
+            connection.execute(
+                text(
+                    "INSERT INTO app_users (id, auth_issuer, auth_subject, status) VALUES (:id, 'https://auth.invalid', :id, 'active')"
+                ),
+                {"id": owner},
+            )
+            connection.execute(
+                text(
+                    "INSERT INTO technician_profiles (user_id, display_name) VALUES (:id, 'Technician')"
+                ),
+                {"id": owner},
+            )
+            connection.execute(
+                text(
+                    "INSERT INTO technician_coverage_areas (id, technician_user_id, area_name, area_key, city, state, postal_code) VALUES (:area, :id, 'Kothrud', 'kothrud|pune|mh|', 'Pune', 'MH', '')"
+                ),
+                {"id": owner, "area": area},
+            )
+        command.upgrade(_alembic_config(), "head")
+        with engine.begin() as connection:
+            assert (
+                connection.scalar(
+                    text(
+                        "SELECT is_active FROM technician_coverage_areas WHERE id=:id"
+                    ),
+                    {"id": area},
+                )
+                == 1
+            )
+            event_id, notification_id = uuid4().hex, uuid4().hex
+            connection.execute(
+                text(
+                    "INSERT INTO operations_audit_events (id, actor_user_id, entity_type, entity_id, action, changed_fields, is_internal) VALUES (:event, :owner, 'technician', :owner, 'technician.approved', '[]', 1)"
+                ),
+                {"event": event_id, "owner": owner},
+            )
+            connection.execute(
+                text(
+                    "INSERT INTO in_app_notifications (id, operations_event_id, recipient_user_id, category, title, message, action_path, state) VALUES (:id, :event, :owner, 'security', 'Application review updated', 'Operational update', '/technician/manage', 'unread')"
+                ),
+                {"id": notification_id, "event": event_id, "owner": owner},
+            )
+            assert (
+                connection.execute(
+                    text("PRAGMA foreign_key_check(in_app_notifications)")
+                ).all()
+                == []
+            )
+        with pytest.raises(RuntimeError, match="Operational notifications exist"):
+            command.downgrade(_alembic_config(), "0016_private_media")
+        with engine.begin() as connection:
+            assert (
+                connection.scalar(
+                    text("SELECT COUNT(*) FROM in_app_notifications WHERE id=:id"),
+                    {"id": notification_id},
+                )
+                == 1
+            )
+            # Test-only fixture removal after verifying refusal; no application data is purged by downgrade.
+            connection.execute(
+                text("DELETE FROM in_app_notifications WHERE id=:id"),
+                {"id": notification_id},
+            )
+        command.downgrade(_alembic_config(), "0016_private_media")
+        with engine.connect() as connection:
+            assert (
+                connection.scalar(
+                    text(
+                        "SELECT area_name FROM technician_coverage_areas WHERE id=:id"
+                    ),
+                    {"id": area},
+                )
+                == "Kothrud"
+            )
+        command.upgrade(_alembic_config(), "head")
+    finally:
+        engine.dispose()
         get_settings.cache_clear()

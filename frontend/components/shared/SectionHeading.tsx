@@ -27,7 +27,7 @@ export function SectionHeading({
       </p>
       <h2
         id={id}
-        className={`text-balance text-3xl font-semibold leading-tight tracking-[-0.04em] sm:text-4xl lg:text-[3.25rem] ${light ? 'text-white' : 'text-midnight'}`}
+        className={`text-balance text-section font-semibold leading-tight tracking-[-0.04em] ${light ? 'text-white' : 'text-midnight'}`}
       >
         {title}
       </h2>

@@ -6,6 +6,7 @@ import { ArrowLeft, CalendarDays, MapPin, RefreshCw, ShieldCheck } from 'lucide-
 
 import { Button } from '@/components/ui/Button';
 import { BookingLocationSharing } from '@/features/bookings/components/BookingLocationSharing';
+import { BookingMedia } from '@/features/bookings/components/BookingMedia';
 import { DashboardCard } from '@/features/dashboard/components/DashboardCard';
 import { DashboardPageHeader } from '@/features/dashboard/components/DashboardPageHeader';
 import { BookingFrame } from '@/features/bookings/components/BookingFrame';
@@ -233,22 +234,18 @@ export function CustomerBookingDetailPage({ bookingId }: CustomerBookingDetailPa
           </div>
           <dl className="mt-5 grid gap-4 border-t border-midnight/8 pt-5 sm:grid-cols-2">
             <div>
-              <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-midnight/45">
+              <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">
                 Preferred window
               </dt>
               <dd className="mt-1 flex items-start gap-2 text-sm leading-6 text-midnight/75">
-                <CalendarDays
-                  aria-hidden="true"
-                  className="mt-1 shrink-0 text-midnight/45"
-                  size={15}
-                />
+                <CalendarDays aria-hidden="true" className="mt-1 shrink-0 text-muted" size={15} />
                 {formatBookingDate(booking.preferred_date)} ·{' '}
                 {formatWindow(booking.preferred_start, booking.preferred_end)} ·{' '}
                 {booking.timezone_name}
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-midnight/45">
+              <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">
                 Assigned technician
               </dt>
               <dd className="mt-1 text-sm leading-6 text-midnight/75">
@@ -270,6 +267,7 @@ export function CustomerBookingDetailPage({ bookingId }: CustomerBookingDetailPa
           ) : null}
         </DashboardCard>
 
+        <BookingMedia bookingId={bookingId} canUpload />
         <BookingLocationSharing bookingId={bookingId} viewer="customer" />
 
         <DashboardCard
@@ -294,7 +292,7 @@ export function CustomerBookingDetailPage({ bookingId }: CustomerBookingDetailPa
               appointment.
             </p>
           )}
-          <p className="mt-3 rounded-xl bg-[#f8faf7] p-3 text-xs leading-5 text-midnight/55">
+          <p className="mt-3 rounded-xl bg-[#f8faf7] p-3 text-xs leading-5 text-muted">
             Live technician location sharing is unavailable. No live movement is shown or collected.
           </p>
         </DashboardCard>

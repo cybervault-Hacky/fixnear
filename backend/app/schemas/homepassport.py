@@ -505,7 +505,7 @@ class DocumentResponse(BaseModel):
     original_filename: str
     content_type: str
     size_bytes: int
-    status: Literal['pending_upload', 'uploaded', 'failed']
+    status: Literal['pending_upload', 'receiving', 'uploaded', 'validated', 'available', 'failed', 'rejected', 'quarantined', 'deleted']
     created_at: datetime
 
 

@@ -4,7 +4,7 @@ from datetime import date, datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 # ---------------------------------------------------------------------------
 # Reviews
@@ -250,6 +250,13 @@ class TicketStatusUpdateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     status: TicketStatus
+    reason: Annotated[str, Field(min_length=10, max_length=1000)] | None = None
+
+    @model_validator(mode='after')
+    def require_resolution_reason(self):
+        if self.status in {'resolved', 'closed'} and (not self.reason or len(self.reason.strip()) < 10):
+            raise ValueError('Resolution or closure requires a meaningful customer-visible reason.')
+        return self
 
 
 class TicketEscalateRequest(BaseModel):

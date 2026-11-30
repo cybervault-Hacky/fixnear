@@ -206,7 +206,7 @@ export function AdminReviewsPage() {
 
       {tab !== 'reports' && reviews && !loading && !error ? (
         reviews.items.length === 0 ? (
-          <p className="text-sm text-midnight/55">No {tab} reviews found.</p>
+          <p className="text-sm text-muted">No {tab} reviews found.</p>
         ) : (
           <ul className="grid gap-4">
             {reviews.items.map((review) => (
@@ -227,7 +227,7 @@ export function AdminReviewsPage() {
                       </span>
                     ) : null}
                   </div>
-                  <span className="text-[0.7rem] tabular-nums text-midnight/50">
+                  <span className="text-[0.7rem] tabular-nums text-muted">
                     {formatDateTime(review.created_at)} · {review.customer_label}
                   </span>
                 </div>
@@ -296,7 +296,7 @@ export function AdminReviewsPage() {
                   </div>
                 )}
                 {review.status === 'hidden' && review.hidden_reason ? (
-                  <p className="mt-2 text-[0.7rem] leading-4 text-midnight/50">
+                  <p className="mt-2 text-[0.7rem] leading-4 text-muted">
                     Hidden: {review.hidden_reason}
                   </p>
                 ) : null}
@@ -308,9 +308,7 @@ export function AdminReviewsPage() {
 
       {tab === 'reports' && reports && !loading && !error ? (
         reports.items.length === 0 ? (
-          <p className="text-sm text-midnight/55">
-            No open reports. The moderation queue is clear.
-          </p>
+          <p className="text-sm text-muted">No open reports. The moderation queue is clear.</p>
         ) : (
           <ul className="grid gap-4">
             {reports.items.map((report) => (
@@ -322,7 +320,7 @@ export function AdminReviewsPage() {
                   <span className="inline-flex min-h-7 items-center gap-1.5 rounded-full bg-[#fff4d8] px-3 text-xs font-semibold text-[#72510b]">
                     <Flag size={12} aria-hidden="true" /> {REPORT_REASON_LABELS[report.reason]}
                   </span>
-                  <span className="text-[0.7rem] tabular-nums text-midnight/50">
+                  <span className="text-[0.7rem] tabular-nums text-muted">
                     {formatDateTime(report.created_at)} · review {report.review_id.slice(0, 8)}…
                   </span>
                 </div>

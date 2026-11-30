@@ -216,7 +216,7 @@ export function CustomerReviewsPage() {
             icon={Star}
           >
             {eligible.length === 0 ? (
-              <p className="text-sm text-midnight/55">
+              <p className="text-sm text-muted">
                 Nothing to review right now. Reviews unlock after a job is completed and a
                 technician was assigned.
               </p>
@@ -231,7 +231,7 @@ export function CustomerReviewsPage() {
                       <span className="block text-sm font-semibold text-midnight">
                         {booking.service_slug.replaceAll('-', ' ')}
                       </span>
-                      <span className="block text-xs text-midnight/55">
+                      <span className="block text-xs text-muted">
                         {booking.technician_display_name} ·{' '}
                         {new Date(booking.preferred_date).toLocaleDateString('en-IN', {
                           day: 'numeric',
@@ -354,7 +354,7 @@ export function CustomerReviewsPage() {
               icon={Star}
             >
               {sortedReviews.length === 0 ? (
-                <p className="text-sm text-midnight/55">You have not submitted any reviews yet.</p>
+                <p className="text-sm text-muted">You have not submitted any reviews yet.</p>
               ) : (
                 <ul className="grid gap-3">
                   {sortedReviews.map((review) => (
@@ -367,7 +367,7 @@ export function CustomerReviewsPage() {
                           <Stars rating={review.rating} />
                           {review.technician_display_name}
                         </span>
-                        <span className="text-[0.65rem] uppercase tracking-wide text-midnight/45">
+                        <span className="text-[0.65rem] uppercase tracking-wide text-muted">
                           {review.status === 'hidden'
                             ? 'Hidden by moderation'
                             : review.edited

@@ -129,7 +129,7 @@ export function TechnicianServicesPage() {
                           >
                             {title}
                           </label>
-                          <p className="mt-1 text-xs leading-5 text-midnight/55">{description}</p>
+                          <p className="mt-1 text-xs leading-5 text-muted">{description}</p>
                         </div>
                         <input
                           id={checkboxId}
@@ -222,7 +222,7 @@ export function TechnicianServicesPage() {
                       <span className="min-w-0 break-words text-sm font-semibold text-midnight">
                         {category.title}
                       </span>
-                      <span className="shrink-0 text-xs text-midnight/55">
+                      <span className="shrink-0 text-xs text-muted">
                         {service.yearsExperience || '—'} sample years
                       </span>
                     </li>

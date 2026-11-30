@@ -30,7 +30,8 @@ def upgrade() -> None:
     sa.Column('action', sa.String(length=64), nullable=False),
     sa.Column('changed_fields', sa.JSON(), server_default=sa.text("'[]'"), nullable=False),
     sa.Column('note', sa.String(length=1000), nullable=True),
-    sa.Column('is_internal', sa.Boolean(), server_default=sa.text('0'), nullable=False),
+    # Published-history compatibility exception: see docs/MIGRATION_COMPATIBILITY.md.
+    sa.Column('is_internal', sa.Boolean(), server_default=sa.false(), nullable=False),
     sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('(CURRENT_TIMESTAMP)'), nullable=False),
     sa.ForeignKeyConstraint(['actor_user_id'], ['app_users.id'], ondelete='SET NULL'),
     sa.PrimaryKeyConstraint('id')

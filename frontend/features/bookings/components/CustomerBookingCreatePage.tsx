@@ -379,7 +379,7 @@ export function CustomerBookingCreatePage({
                     </option>
                   ))}
                 </select>
-                <p className="text-xs leading-5 text-midnight/55">
+                <p className="text-xs leading-5 text-muted">
                   Only active catalog entries are available. No fixed price is shown here.
                 </p>
               </div>
@@ -399,10 +399,10 @@ export function CustomerBookingCreatePage({
                     setProblem(event.currentTarget.value);
                   }}
                   placeholder="Describe the symptom, when it started, and any helpful context. Avoid sharing passwords or payment details."
-                  className="w-full resize-y rounded-xl border border-midnight/15 bg-white px-3.5 py-3 text-sm leading-6 text-midnight outline-none placeholder:text-midnight/35 focus:border-midnight/50 focus:ring-2 focus:ring-lime/55"
+                  className="w-full resize-y rounded-xl border border-midnight/15 bg-white px-3.5 py-3 text-sm leading-6 text-midnight outline-none placeholder:text-muted focus:border-midnight/50 focus:ring-2 focus:ring-lime/55"
                   aria-describedby="problem-help"
                 />
-                <p id="problem-help" className="text-xs leading-5 text-midnight/55">
+                <p id="problem-help" className="text-xs leading-5 text-muted">
                   At least 20 characters · {problem.length}/4000
                 </p>
               </div>
@@ -444,9 +444,7 @@ export function CustomerBookingCreatePage({
                       {address.address_line2 ? `, ${address.address_line2}` : ''},{' '}
                       {address.locality}, {address.city}, {address.state} {address.postal_code}
                     </span>
-                    <span className="block text-xs text-midnight/50">
-                      For {address.recipient_name}
-                    </span>
+                    <span className="block text-xs text-muted">For {address.recipient_name}</span>
                   </span>
                 </label>
               ))}
@@ -559,11 +557,7 @@ export function CustomerBookingCreatePage({
                         ? 'Refresh exact address location'
                         : 'Use device location for this address'}
                   </button>
-                  <p
-                    role="status"
-                    aria-live="polite"
-                    className="text-xs leading-5 text-midnight/55"
-                  >
+                  <p role="status" aria-live="polite" className="text-xs leading-5 text-muted">
                     {addressLocationMessage ||
                       'Optional. Tap only when this device is at the service address; the browser asks permission. The coordinates are private and are not shared before technician acceptance.'}
                   </p>
@@ -628,7 +622,7 @@ export function CustomerBookingCreatePage({
                 </select>
               </div>
             </div>
-            <p className="mt-3 text-xs leading-5 text-midnight/55">
+            <p className="mt-3 text-xs leading-5 text-muted">
               Time zone: Asia/Kolkata. This preference is not live availability or a confirmed
               appointment.
             </p>
@@ -650,7 +644,7 @@ export function CustomerBookingCreatePage({
               {busy ? 'Submitting request…' : 'Submit service request'}
             </button>
           </div>
-          <p className="text-center text-xs leading-5 text-midnight/50 sm:text-right">
+          <p className="text-center text-xs leading-5 text-muted sm:text-right">
             Submitting creates a request, not a confirmed time or a price commitment.
           </p>
         </form>
@@ -697,7 +691,7 @@ function Field({
         autoComplete={autoComplete}
         inputMode={inputMode}
         maxLength={maxLength}
-        className="min-h-11 w-full rounded-xl border border-midnight/15 bg-white px-3 text-sm text-midnight outline-none placeholder:text-midnight/35 focus:border-midnight/50 focus:ring-2 focus:ring-lime/55"
+        className="min-h-11 w-full rounded-xl border border-midnight/15 bg-white px-3 text-sm text-midnight outline-none placeholder:text-muted focus:border-midnight/50 focus:ring-2 focus:ring-lime/55"
       />
     </div>
   );

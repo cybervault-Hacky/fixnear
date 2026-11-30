@@ -122,7 +122,7 @@ function SchematicCoverageMap({ technicians }: ServiceAreaMapProps) {
                 <span className="block truncate font-semibold text-midnight">
                   {technician.display_name}
                 </span>
-                <span className="block truncate text-xs text-midnight/55">
+                <span className="block truncate text-xs text-muted">
                   Approximate coverage · {technician.coverage_area}
                 </span>
               </span>
@@ -175,7 +175,7 @@ export function ServiceAreaMap({
         />
       ) : (
         <>
-          <p className="mb-2 text-xs leading-5 text-midnight/55">
+          <p className="mb-2 text-xs leading-5 text-muted">
             {provider.attribution}
             {!mapConfigured ? ' · Configure a public MapTiler key for an interactive map.' : ''}
           </p>

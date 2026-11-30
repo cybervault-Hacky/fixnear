@@ -25,6 +25,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
+from app.models.media import LIFECYCLE, PrivateMediaMetadata
 
 APPLIANCE_CATEGORIES = (
     "air_conditioner",
@@ -461,18 +462,20 @@ class WarrantyClaimHistory(Base):
     )
 
 
-class ApplianceDocument(Base):
+class ApplianceDocument(PrivateMediaMetadata, Base):
     """Private document metadata; storage keys are never exposed to clients."""
 
     __tablename__ = "appliance_documents"
     __table_args__ = (
+        Index("uq_appliance_documents_storage", "storage_provider", "storage_key", unique=True),
+        Index("ix_appliance_documents_cleanup", "status", "purge_after"),
         CheckConstraint(
             "document_type IN ('purchase_invoice', 'warranty_certificate', 'repair_report', "
             "'service_invoice', 'parts_receipt', 'photo', 'other')",
             name="ck_appliance_documents_type",
         ),
         CheckConstraint(
-            "status IN ('pending_upload', 'uploaded', 'failed')",
+            f"status IN ({LIFECYCLE})",
             name="ck_appliance_documents_status",
         ),
         CheckConstraint(

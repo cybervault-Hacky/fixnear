@@ -84,6 +84,7 @@ class TechnicianSkillsResponse(BaseModel):
 class TechnicianCoverageAreaInput(BaseModel):
     model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
 
+    is_active: bool = True
     area_name: Annotated[str, Field(min_length=1, max_length=120)]
     city: Annotated[str, Field(min_length=1, max_length=120)]
     state: Annotated[str, Field(min_length=1, max_length=120)]
@@ -188,6 +189,7 @@ class VerificationSubmissionRequest(BaseModel):
 
 
 class TechnicianOnboardingResponse(BaseModel):
+    latest_review_note: str | None = None
     onboarding_status: OnboardingStatus
     verification_status: VerificationStatus
     missing_requirements: list[str]

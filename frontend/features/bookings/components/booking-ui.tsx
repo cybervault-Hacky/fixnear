@@ -1,3 +1,5 @@
+import { Badge } from '@/components/ui/Badge';
+import { LoadingState } from '@/components/ui/Feedback';
 import type {
   BookingEvent,
   BookingQuote,
@@ -64,21 +66,15 @@ export function messageForBookingError(error: unknown): string {
 }
 
 export function BookingStatusPill({ status }: { status: BookingStatus }) {
-  const isFinal = status === 'completed' || status === 'cancelled';
-  const tone = isFinal
-    ? 'bg-[#f1f3f5] text-midnight/65'
-    : status === 'quote_pending'
-      ? 'bg-[#fff4d8] text-[#72510b]'
+  const tone =
+    status === 'quote_pending'
+      ? 'attention'
       : status === 'in_progress'
-        ? 'bg-[#e9f2ff] text-[#224b7a]'
-        : 'bg-[#eef7e5] text-midnight';
-  return (
-    <span
-      className={`inline-flex min-h-7 items-center rounded-full px-3 py-1 text-xs font-semibold ${tone}`}
-    >
-      {bookingStatusLabels[status]}
-    </span>
-  );
+        ? 'info'
+        : status === 'completed' || status === 'cancelled'
+          ? 'neutral'
+          : 'positive';
+  return <Badge tone={tone}>{bookingStatusLabels[status]}</Badge>;
 }
 
 export function Notice({
@@ -97,7 +93,7 @@ export function Notice({
     <p
       role={kind === 'error' ? 'alert' : kind === 'success' ? 'status' : undefined}
       aria-live={kind === 'error' ? undefined : 'polite'}
-      className={`rounded-xl border px-4 py-3 text-sm leading-6 ${styles[kind]}`}
+      className={`ui-feedback rounded-xl border px-4 py-3 text-sm leading-6 ${styles[kind]}`}
     >
       {children}
     </p>
@@ -105,15 +101,7 @@ export function Notice({
 }
 
 export function LoadingNotice({ label = 'Loading booking information…' }: { label?: string }) {
-  return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="rounded-2xl border border-midnight/10 bg-white p-6 text-sm text-midnight/65"
-    >
-      {label}
-    </div>
-  );
+  return <LoadingState label={label} />;
 }
 
 const eventLabels: Record<string, string> = {
@@ -163,9 +151,7 @@ export function BookingTimeline({
 }) {
   if (events.length === 0) {
     return (
-      <p className="text-sm leading-6 text-midnight/55">
-        No booking events have been recorded yet.
-      </p>
+      <p className="text-sm leading-6 text-muted">No booking events have been recorded yet.</p>
     );
   }
   return (
@@ -178,17 +164,15 @@ export function BookingTimeline({
               <p className="text-sm font-semibold text-midnight">
                 {eventLabels[event.event_type] ?? event.event_type.replaceAll('.', ' ')}
               </p>
-              <span className="text-[0.65rem] tabular-nums text-midnight/40">
-                #{event.sequence}
-              </span>
+              <span className="text-[0.65rem] tabular-nums text-muted">#{event.sequence}</span>
               {showActors && event.is_internal ? (
-                <span className="rounded-full bg-[#f1f3f5] px-2 py-0.5 text-[0.6rem] font-semibold text-midnight/55">
+                <span className="rounded-full bg-[#f1f3f5] px-2 py-0.5 text-[0.6rem] font-semibold text-muted">
                   Admin only
                 </span>
               ) : null}
             </div>
             {event.from_status && event.to_status ? (
-              <p className="mt-1 text-xs text-midnight/55">
+              <p className="mt-1 text-xs text-muted">
                 {statusLabelForEvent(event.event_type, event.from_status)}
                 {' → '}
                 {statusLabelForEvent(event.event_type, event.to_status)}
@@ -198,15 +182,12 @@ export function BookingTimeline({
               <p className="mt-1 text-xs leading-5 text-midnight/60">{event.note}</p>
             ) : null}
             {showActors && (event.actor_user_id || event.target_user_id) ? (
-              <p className="mt-1 break-all text-[0.65rem] leading-5 text-midnight/45">
+              <p className="mt-1 break-all text-[0.65rem] leading-5 text-muted">
                 {event.actor_user_id ? `Actor ${event.actor_user_id}` : 'System'}
                 {event.target_user_id ? ` · Target ${event.target_user_id}` : ''}
               </p>
             ) : null}
-            <time
-              className="mt-1 block text-[0.68rem] text-midnight/45"
-              dateTime={event.created_at}
-            >
+            <time className="mt-1 block text-[0.68rem] text-muted" dateTime={event.created_at}>
               {formatDateTime(event.created_at)}
             </time>
           </div>
@@ -230,7 +211,7 @@ export function PriceLockQuoteCard({
           <p className="text-sm font-semibold text-midnight">
             PriceLock quote · version {quote.version}
           </p>
-          <p className="mt-1 text-xs text-midnight/55">
+          <p className="mt-1 text-xs text-muted">
             Issued {formatDateTime(quote.issued_at)} · Expires {formatDateTime(quote.expires_at)}
           </p>
         </div>
@@ -252,7 +233,7 @@ export function PriceLockQuoteCard({
           >
             <div className="min-w-0">
               <p className="break-words text-sm font-medium text-midnight">{item.description}</p>
-              <p className="mt-0.5 text-xs capitalize text-midnight/55">
+              <p className="mt-0.5 text-xs capitalize text-muted">
                 {item.line_type.replaceAll('_', ' ')} · {item.quantity} ×{' '}
                 {formatPaise(item.unit_amount_paise, quote.currency)}
               </p>
@@ -263,7 +244,7 @@ export function PriceLockQuoteCard({
           </div>
         ))}
       </div>
-      <div className="mt-3 flex items-center justify-between border-t border-midnight/12 pt-3">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-paper p-4">
         <p className="text-sm font-semibold text-midnight">Total · {quote.currency}</p>
         <p className="text-lg font-semibold tabular-nums text-midnight">
           {formatPaise(quote.total_paise, quote.currency)}

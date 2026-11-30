@@ -23,6 +23,8 @@ from app.db.base import Base
 class InAppNotification(Base):
     __tablename__ = "in_app_notifications"
     __table_args__ = (
+        UniqueConstraint('operations_event_id', 'recipient_user_id', name='uq_notification_operations_recipient'),
+        CheckConstraint('(booking_event_id IS NOT NULL AND operations_event_id IS NULL) OR (booking_event_id IS NULL AND operations_event_id IS NOT NULL)', name='ck_notification_source'),
         UniqueConstraint(
             "booking_event_id",
             "recipient_user_id",
@@ -45,10 +47,13 @@ class InAppNotification(Base):
     id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True), primary_key=True, default=uuid4
     )
-    booking_event_id: Mapped[UUID] = mapped_column(
+    operations_event_id: Mapped[UUID | None] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("operations_audit_events.id", ondelete="RESTRICT"), nullable=True
+    )
+    booking_event_id: Mapped[UUID | None] = mapped_column(
         Uuid(as_uuid=True),
         ForeignKey("booking_events.id", ondelete="RESTRICT"),
-        nullable=False,
+        nullable=True,
     )
     recipient_user_id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True),

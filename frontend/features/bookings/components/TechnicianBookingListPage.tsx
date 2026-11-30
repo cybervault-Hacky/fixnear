@@ -142,7 +142,7 @@ export function TechnicianBookingListPage() {
                     <h3 className="break-words text-base font-semibold text-midnight">
                       {booking.service_title}
                     </h3>
-                    <p className="mt-1 text-xs text-midnight/50">Booking · {booking.id}</p>
+                    <p className="mt-1 text-xs text-muted">Booking · {booking.id}</p>
                     <dl className="mt-3 grid gap-2 text-sm text-midnight/65 sm:grid-cols-2">
                       <div className="flex items-start gap-2">
                         <CalendarDays aria-hidden="true" className="mt-0.5 shrink-0" size={15} />
@@ -167,7 +167,7 @@ export function TechnicianBookingListPage() {
                   <BookingStatusPill status={booking.status} />
                 </div>
                 <div className="mt-4 flex flex-col gap-3 border-t border-midnight/8 pt-4 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="text-xs leading-5 text-midnight/55">
+                  <p className="text-xs leading-5 text-muted">
                     {booking.status === 'assigned'
                       ? 'Your response is required before this assignment is accepted.'
                       : booking.current_quote_total_paise !== null
@@ -184,7 +184,7 @@ export function TechnicianBookingListPage() {
                 </div>
               </article>
             ))}
-            <p className="text-right text-xs text-midnight/45">
+            <p className="text-right text-xs text-muted">
               Showing {bookings.items.length} of {bookings.total} assigned booking(s).
             </p>
             {bookings.items.length < bookings.total ? (
@@ -213,7 +213,7 @@ export function TechnicianBookingListPage() {
           </div>
         )}
       </DashboardCard>
-      <p className="mt-5 inline-flex items-center gap-2 text-xs leading-5 text-midnight/50">
+      <p className="mt-5 inline-flex items-center gap-2 text-xs leading-5 text-muted">
         <ClipboardList aria-hidden="true" size={14} />
         No payment collection or customer payment details are available in this workflow.
       </p>

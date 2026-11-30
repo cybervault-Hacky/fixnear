@@ -30,4 +30,20 @@ def record_operations_audit(
     )
     session.add(event)
     session.flush()
+    if entity_type == "support_ticket" and action in {
+        "ticket.status_changed",
+        "ticket.message_added",
+    }:
+        from app.models import SupportTicket
+        from app.services.marketplace_notifications import notify
+
+        ticket = session.get(SupportTicket, entity_id)
+        if ticket:
+            notify(
+                session,
+                event,
+                ticket.customer_user_id,
+                title="Support updated",
+                path="/dashboard/support",
+            )
     return event

@@ -76,15 +76,15 @@ export default function LoginPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#f6f8f4] px-4 py-12 text-[#101827]">
-      <section className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-7 shadow-xl sm:p-10">
+      <section className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-7 shadow-card sm:p-10">
         <Link href="/" className="text-xl font-bold tracking-tight">
           Fix<span className="text-[#588333]">Near</span>
         </Link>
-        <p className="mt-10 text-xs font-semibold uppercase tracking-widest text-slate-500">
+        <p className="mt-10 text-xs font-semibold uppercase tracking-widest text-muted">
           Welcome back
         </p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight">Sign in to your account</h1>
-        <p className="mt-3 text-sm text-slate-600">Your home services, securely in one place.</p>
+        <p className="mt-3 text-sm text-muted">Your home services, securely in one place.</p>
         <form onSubmit={submit} className="mt-8 space-y-5">
           <label className="block text-sm font-semibold">
             Email address
@@ -95,31 +95,32 @@ export default function LoginPage() {
               maxLength={254}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal outline-none focus:ring-2 focus:ring-[#588333]"
+              className="ui-field mt-2 font-normal"
             />
           </label>
-          <label className="block text-sm font-semibold">
-            Password
+          <div className="text-sm font-semibold">
+            <label htmlFor="login-password">Password</label>
             <span className="relative mt-2 block">
               <input
+                id="login-password"
                 required
                 type={visible ? 'text' : 'password'}
                 autoComplete="current-password"
                 maxLength={128}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-4 py-3 pr-20 font-normal outline-none focus:ring-2 focus:ring-[#588333]"
+                className="ui-field pr-20 font-normal"
               />
               <button
                 type="button"
                 onClick={() => setVisible(!visible)}
                 aria-label={visible ? 'Hide password' : 'Show password'}
-                className="absolute inset-y-0 right-4 text-sm font-semibold text-slate-600"
+                className="absolute inset-y-0 right-4 text-sm font-semibold text-muted"
               >
                 {visible ? 'Hide' : 'Show'}
               </button>
             </span>
-          </label>
+          </div>
           {error && (
             <p role="alert" className="text-sm text-red-700">
               {error}
@@ -132,13 +133,19 @@ export default function LoginPage() {
             {busy ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
-        <Link href="/forgot-password" className="mt-5 inline-block text-sm font-semibold underline">
+        <Link
+          href="/forgot-password"
+          className="mt-5 inline-flex min-h-11 items-center text-sm font-semibold underline"
+        >
           Forgot password?
         </Link>
-        <Link href="/verify-email" className="mt-4 inline-block text-sm font-semibold underline">
+        <Link
+          href="/verify-email"
+          className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold underline"
+        >
           Verify email or finish account setup
         </Link>
-        <div className="mt-4 flex gap-4 text-sm font-semibold">
+        <div className="mt-4 flex flex-wrap gap-4 text-sm font-semibold">
           <Link href="/signup" className="underline">
             Create account
           </Link>
@@ -146,7 +153,7 @@ export default function LoginPage() {
             Join as a technician
           </Link>
         </div>
-        <p className="mt-7 text-sm text-slate-600">
+        <p className="mt-7 text-sm text-muted">
           Need help accessing an existing account? Contact FixNear support.
         </p>
       </section>

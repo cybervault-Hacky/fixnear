@@ -213,7 +213,7 @@ export function AdminBookingListPage() {
                 onChange={(event) => updateDraft('service_slug', event.currentTarget.value)}
                 maxLength={80}
                 placeholder="Optional exact service slug"
-                className="min-h-11 rounded-xl border border-midnight/15 bg-white px-3 text-sm text-midnight outline-none placeholder:text-midnight/35 focus:border-midnight/50 focus:ring-2 focus:ring-lime/55"
+                className="min-h-11 rounded-xl border border-midnight/15 bg-white px-3 text-sm text-midnight outline-none placeholder:text-muted focus:border-midnight/50 focus:ring-2 focus:ring-lime/55"
               />
             </div>
             <div className="grid gap-2">
@@ -225,7 +225,7 @@ export function AdminBookingListPage() {
                 value={draft.technician_user_id}
                 onChange={(event) => updateDraft('technician_user_id', event.currentTarget.value)}
                 placeholder="Optional UUID"
-                className="min-h-11 rounded-xl border border-midnight/15 bg-white px-3 text-sm text-midnight outline-none placeholder:text-midnight/35 focus:border-midnight/50 focus:ring-2 focus:ring-lime/55"
+                className="min-h-11 rounded-xl border border-midnight/15 bg-white px-3 text-sm text-midnight outline-none placeholder:text-muted focus:border-midnight/50 focus:ring-2 focus:ring-lime/55"
               />
             </div>
             <div className="grid gap-2">
@@ -310,13 +310,13 @@ export function AdminBookingListPage() {
                       <h3 className="break-words text-base font-semibold text-midnight">
                         {booking.service_title}
                       </h3>
-                      <p className="mt-1 break-all text-xs text-midnight/45">{booking.id}</p>
+                      <p className="mt-1 break-all text-xs text-muted">{booking.id}</p>
                       <p className="mt-2 text-sm text-midnight/60">
                         {formatBookingDate(booking.preferred_date)} ·{' '}
                         {formatWindow(booking.preferred_start, booking.preferred_end)} ·{' '}
                         {booking.timezone_name}
                       </p>
-                      <p className="mt-1 text-sm text-midnight/55">
+                      <p className="mt-1 text-sm text-muted">
                         {booking.address_locality && booking.city
                           ? `${booking.address_locality}, ${booking.city}`
                           : 'Service location'}{' '}
@@ -333,7 +333,7 @@ export function AdminBookingListPage() {
                     </div>
                   </div>
                   <div className="mt-4 flex flex-col gap-3 border-t border-midnight/8 pt-4 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="text-xs leading-5 text-midnight/55">
+                    <p className="text-xs leading-5 text-muted">
                       Assigned: {booking.assigned_technician_name ?? 'Unassigned'} ·{' '}
                       {booking.current_quote_total_paise === null
                         ? 'No quote issued'
@@ -348,7 +348,7 @@ export function AdminBookingListPage() {
                   </div>
                 </article>
               ))}
-              <p className="text-right text-xs text-midnight/45">
+              <p className="text-right text-xs text-muted">
                 Showing {bookings.items.length} of {bookings.total} booking(s).
               </p>
               {bookings.items.length < bookings.total ? (

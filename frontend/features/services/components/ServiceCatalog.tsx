@@ -89,7 +89,7 @@ export function ServiceCatalog() {
               Browse practical service guides, search by a symptom, and learn what an itemised
               repair conversation can cover—before deciding what to do next.
             </p>
-            <p className="mt-4 max-w-2xl text-sm leading-6 text-midnight/55">
+            <p className="mt-4 max-w-2xl text-sm leading-6 text-muted">
               These guides are general information, not a diagnosis or confirmation that a provider,
               appointment or price is available.
             </p>
@@ -109,16 +109,14 @@ export function ServiceCatalog() {
                   <p className="text-sm font-semibold text-midnight">
                     Search services and symptoms
                   </p>
-                  <p className="mt-1 text-xs leading-5 text-midnight/55">
-                    For example: “water leaking”
-                  </p>
+                  <p className="mt-1 text-xs leading-5 text-muted">For example: “water leaking”</p>
                 </div>
               </div>
               <label htmlFor={queryInputId} className="sr-only">
                 Search by service or common problem
               </label>
               <div className="mt-5 flex min-h-12 items-center gap-3 rounded-xl border border-midnight/15 bg-[#f8faf7] px-3.5 focus-within:border-midnight/45 focus-within:ring-2 focus-within:ring-lime/55">
-                <Search aria-hidden="true" size={17} className="shrink-0 text-midnight/45" />
+                <Search aria-hidden="true" size={17} className="shrink-0 text-muted" />
                 <input
                   id={queryInputId}
                   type="search"
@@ -126,7 +124,7 @@ export function ServiceCatalog() {
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Try “not cooling” or “leaking tap”"
                   aria-describedby={resultsStatusId}
-                  className="min-w-0 flex-1 bg-transparent py-2 text-sm text-midnight outline-none placeholder:text-midnight/45"
+                  className="min-w-0 flex-1 bg-transparent py-2 text-sm text-midnight outline-none placeholder:text-muted"
                 />
               </div>
             </div>
@@ -138,7 +136,7 @@ export function ServiceCatalog() {
         <Container>
           <div className="flex flex-col gap-5 border-b border-midnight/8 pb-7 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="mb-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.15em] text-midnight/55">
+              <p className="mb-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.15em] text-muted">
                 <SlidersHorizontal aria-hidden="true" size={14} />
                 Explore by category
               </p>
@@ -148,7 +146,7 @@ export function ServiceCatalog() {
               >
                 Home service guides
               </h2>
-              <p className="mt-2 text-xs text-midnight/50">
+              <p className="mt-2 text-xs text-muted">
                 {catalogSource === 'api'
                   ? 'Connected to the active FixNear service catalog.'
                   : catalogSource === 'loading'
@@ -205,7 +203,7 @@ export function ServiceCatalog() {
                 ? 'Loading active service guides…'
                 : `Showing ${filteredServices.length} of ${catalogServices.length} service guides${query.trim() ? ` for “${query.trim()}”` : ''}.`}
             </p>
-            <p className="text-xs leading-5 text-midnight/45">
+            <p className="text-xs leading-5 text-muted">
               {catalogSource === 'api'
                 ? 'Filter and search results use published database guide content.'
                 : catalogSource === 'loading'
@@ -215,7 +213,7 @@ export function ServiceCatalog() {
           </div>
 
           {catalogSource === 'loading' ? (
-            <div className="mt-6 rounded-2xl border border-midnight/10 bg-[#f8faf7] px-5 py-12 text-center text-sm text-midnight/55">
+            <div className="mt-6 rounded-2xl border border-midnight/10 bg-[#f8faf7] px-5 py-12 text-center text-sm text-muted">
               Checking the active service catalog…
             </div>
           ) : filteredServices.length > 0 ? (

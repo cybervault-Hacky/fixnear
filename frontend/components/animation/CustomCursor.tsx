@@ -1,91 +1,57 @@
 'use client';
 
-import { motion, useMotionValue, useSpring } from 'motion/react';
+import { motion, useMotionValue } from 'motion/react';
 import { useEffect, useState } from 'react';
 
+/** Optional link affordance only. Never hides or replaces the native cursor. */
 export function CustomCursor() {
   const [enabled, setEnabled] = useState(false);
   const x = useMotionValue(-100);
   const y = useMotionValue(-100);
-  const ringX = useSpring(x, { stiffness: 240, damping: 28, mass: 0.55 });
-  const ringY = useSpring(y, { stiffness: 240, damping: 28, mass: 0.55 });
-  const ringScale = useSpring(1, { stiffness: 360, damping: 25, mass: 0.4 });
-  const ringOpacity = useSpring(0, { stiffness: 280, damping: 30 });
-  const dotOpacity = useSpring(0, { stiffness: 280, damping: 30 });
-
+  const opacity = useMotionValue(0);
   useEffect(() => {
-    const pointerQuery = window.matchMedia('(pointer: fine)');
-    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const updateAvailability = () => setEnabled(pointerQuery.matches && !motionQuery.matches);
-
-    updateAvailability();
-    pointerQuery.addEventListener('change', updateAvailability);
-    motionQuery.addEventListener('change', updateAvailability);
-
-    return () => {
-      pointerQuery.removeEventListener('change', updateAvailability);
-      motionQuery.removeEventListener('change', updateAvailability);
-    };
+    const query = matchMedia(
+      '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
+    );
+    const update = () => setEnabled(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
   }, []);
-
   useEffect(() => {
     if (!enabled) return;
-
-    let overInteractiveElement = false;
-    const handlePointerMove = (event: PointerEvent) => {
-      if (event.pointerType === 'touch') return;
+    let selecting = false;
+    const hide = () => opacity.set(0);
+    const move = (event: PointerEvent) => {
       x.set(event.clientX);
       y.set(event.clientY);
-      ringOpacity.set(1);
-      dotOpacity.set(1);
+      const target = event.target instanceof Element ? event.target : null;
+      const link = target?.closest('a[href], button:not(:disabled)');
+      const editing = target?.closest('input, textarea, select, [contenteditable], label');
+      opacity.set(!selecting && event.pointerType !== 'touch' && link && !editing ? 1 : 0);
     };
-    const handlePointerOver = (event: PointerEvent) => {
-      if (!(event.target instanceof Element)) return;
-      overInteractiveElement = Boolean(
-        event.target.closest('a, button, input, textarea, select, [role="button"]'),
-      );
-      ringScale.set(overInteractiveElement ? 1.35 : 1);
+    const down = () => {
+      selecting = true;
+      hide();
     };
-    const handlePointerDown = () => ringScale.set(0.82);
-    const handlePointerUp = () => ringScale.set(overInteractiveElement ? 1.35 : 1);
-    const handlePointerLeave = () => {
-      ringOpacity.set(0);
-      dotOpacity.set(0);
-      overInteractiveElement = false;
-      ringScale.set(1);
+    const up = () => {
+      selecting = false;
     };
-
-    window.addEventListener('pointermove', handlePointerMove, { passive: true });
-    window.addEventListener('pointerdown', handlePointerDown, { passive: true });
-    window.addEventListener('pointerup', handlePointerUp, { passive: true });
-    window.addEventListener('blur', handlePointerLeave);
-    document.addEventListener('pointerover', handlePointerOver, true);
-    document.documentElement.addEventListener('pointerleave', handlePointerLeave);
-
+    window.addEventListener('pointermove', move, { passive: true });
+    window.addEventListener('pointerdown', down, { passive: true });
+    window.addEventListener('pointerup', up, { passive: true });
+    window.addEventListener('blur', hide);
+    document.documentElement.addEventListener('pointerleave', hide);
     return () => {
-      window.removeEventListener('pointermove', handlePointerMove);
-      window.removeEventListener('pointerdown', handlePointerDown);
-      window.removeEventListener('pointerup', handlePointerUp);
-      window.removeEventListener('blur', handlePointerLeave);
-      document.removeEventListener('pointerover', handlePointerOver, true);
-      document.documentElement.removeEventListener('pointerleave', handlePointerLeave);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerdown', down);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('blur', hide);
+      document.documentElement.removeEventListener('pointerleave', hide);
+      opacity.set(0);
     };
-  }, [enabled, x, y, ringScale, ringOpacity, dotOpacity]);
-
-  if (!enabled) return null;
-
-  return (
-    <>
-      <motion.span
-        aria-hidden="true"
-        className="custom-cursor-ring"
-        style={{ x: ringX, y: ringY, scale: ringScale, opacity: ringOpacity }}
-      />
-      <motion.span
-        aria-hidden="true"
-        className="custom-cursor-dot"
-        style={{ x, y, opacity: dotOpacity }}
-      />
-    </>
-  );
+  }, [enabled, x, y, opacity]);
+  return enabled ? (
+    <motion.span aria-hidden="true" className="custom-cursor-ring" style={{ x, y, opacity }} />
+  ) : null;
 }

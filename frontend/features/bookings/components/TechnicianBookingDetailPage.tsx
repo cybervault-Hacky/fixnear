@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 
 import { BookingLocationSharing } from '@/features/bookings/components/BookingLocationSharing';
+import { BookingMedia } from '@/features/bookings/components/BookingMedia';
 import { DashboardCard } from '@/features/dashboard/components/DashboardCard';
 import { DashboardPageHeader } from '@/features/dashboard/components/DashboardPageHeader';
 import {
@@ -469,28 +470,24 @@ export function TechnicianBookingDetailPage({ bookingId }: TechnicianBookingDeta
       >
         <div className="flex flex-wrap items-center gap-3">
           <BookingStatusPill status={booking.status} />
-          <span className="text-xs text-midnight/50">
+          <span className="text-xs text-muted">
             Customer: {booking.customer_display_name ?? 'Name not provided'}
           </span>
         </div>
         <dl className="mt-5 grid gap-4 border-t border-midnight/8 pt-5 sm:grid-cols-2">
           <div>
-            <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-midnight/45">
+            <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">
               Customer preferred window
             </dt>
             <dd className="mt-1 flex items-start gap-2 text-sm leading-6 text-midnight/75">
-              <CalendarDays
-                aria-hidden="true"
-                className="mt-1 shrink-0 text-midnight/45"
-                size={15}
-              />
+              <CalendarDays aria-hidden="true" className="mt-1 shrink-0 text-muted" size={15} />
               {formatBookingDate(booking.preferred_date)} ·{' '}
               {formatWindow(booking.preferred_start, booking.preferred_end)} ·{' '}
               {booking.timezone_name}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-midnight/45">
+            <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">
               Current PriceLock total
             </dt>
             <dd className="mt-1 text-sm leading-6 text-midnight/75">
@@ -534,6 +531,7 @@ export function TechnicianBookingDetailPage({ bookingId }: TechnicianBookingDeta
         </Notice>
       )}
 
+      <BookingMedia bookingId={bookingId} />
       {canManageVisit ? <BookingLocationSharing bookingId={bookingId} viewer="technician" /> : null}
 
       {canManageVisit ? (
@@ -606,7 +604,7 @@ export function TechnicianBookingDetailPage({ bookingId }: TechnicianBookingDeta
                 </label>
               ) : null}
               <div className="flex items-center justify-between gap-3 sm:col-span-2">
-                <p className="text-xs leading-5 text-midnight/50">
+                <p className="text-xs leading-5 text-muted">
                   Live technician location sharing is unavailable. This form does not start GPS
                   tracking.
                 </p>
@@ -620,7 +618,7 @@ export function TechnicianBookingDetailPage({ bookingId }: TechnicianBookingDeta
               </div>
             </form>
           ) : (
-            <p className="mt-3 rounded-xl bg-[#f8faf7] p-3 text-xs leading-5 text-midnight/55">
+            <p className="mt-3 rounded-xl bg-[#f8faf7] p-3 text-xs leading-5 text-muted">
               This visit is {currentVisitStatus}. Further status changes are not allowed.
             </p>
           )}
@@ -768,7 +766,7 @@ export function TechnicianBookingDetailPage({ bookingId }: TechnicianBookingDeta
             </Notice>
           </div>
         ) : null}
-        <p className="mt-4 text-xs leading-5 text-midnight/55">
+        <p className="mt-4 text-xs leading-5 text-muted">
           This workflow records quotations and approvals only. It does not collect payment,
           authorize a payment method, or issue a refund.
         </p>
@@ -867,7 +865,7 @@ export function TechnicianBookingDetailPage({ bookingId }: TechnicianBookingDeta
                         );
                       }}
                       placeholder="Describe the inspection, labour, part, or charge"
-                      className="min-h-11 rounded-xl border border-midnight/15 bg-white px-3 text-sm text-midnight outline-none placeholder:text-midnight/35 focus:border-midnight/50 focus:ring-2 focus:ring-lime/55"
+                      className="min-h-11 rounded-xl border border-midnight/15 bg-white px-3 text-sm text-midnight outline-none placeholder:text-muted focus:border-midnight/50 focus:ring-2 focus:ring-lime/55"
                     />
                   </div>
                   <div className="grid gap-2">
@@ -892,11 +890,11 @@ export function TechnicianBookingDetailPage({ bookingId }: TechnicianBookingDeta
                         );
                       }}
                       placeholder="e.g. 850.00"
-                      className="min-h-11 rounded-xl border border-midnight/15 bg-white px-3 text-sm text-midnight outline-none placeholder:text-midnight/35 focus:border-midnight/50 focus:ring-2 focus:ring-lime/55"
+                      className="min-h-11 rounded-xl border border-midnight/15 bg-white px-3 text-sm text-midnight outline-none placeholder:text-muted focus:border-midnight/50 focus:ring-2 focus:ring-lime/55"
                     />
                   </div>
                   <div className="flex items-end justify-between gap-3">
-                    <p className="pb-3 text-xs leading-5 text-midnight/50">
+                    <p className="pb-3 text-xs leading-5 text-muted">
                       Line amount:{' '}
                       {parseRupees(item.amount_rupees) !== null &&
                       Number.isInteger(Number(item.quantity)) &&
@@ -948,7 +946,7 @@ export function TechnicianBookingDetailPage({ bookingId }: TechnicianBookingDeta
                   }}
                   className="min-h-12 rounded-xl border border-midnight/15 bg-white px-3 text-sm text-midnight outline-none focus:border-midnight/50 focus:ring-2 focus:ring-lime/55"
                 />
-                <p className="text-xs leading-5 text-midnight/50">
+                <p className="text-xs leading-5 text-muted">
                   Default: 24 hours from now. The expiry is part of this quote version.
                 </p>
               </div>
@@ -974,7 +972,7 @@ export function TechnicianBookingDetailPage({ bookingId }: TechnicianBookingDeta
             </div>
             <div className="flex flex-col gap-3 rounded-xl bg-[#f8faf7] p-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.1em] text-midnight/45">
+                <p className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">
                   Calculated quote total
                 </p>
                 <p className="mt-1 text-xl font-semibold tabular-nums text-midnight">
@@ -995,7 +993,7 @@ export function TechnicianBookingDetailPage({ bookingId }: TechnicianBookingDeta
                     : 'Submit PriceLock quote'}
               </button>
             </div>
-            <p className="text-xs leading-5 text-midnight/50">
+            <p className="text-xs leading-5 text-muted">
               The server recalculates all line totals and stores this as a new version. A quote
               revision requires a fresh customer approval. No payment is taken.
             </p>

@@ -20,6 +20,15 @@ COPY = {
         "Your booking request was recorded.",
         "customer",
     ),
+    "booking.assignment.removed": (
+        "booking", "Assignment removed", "You are no longer assigned to this booking.", "removed",
+    ),
+    "booking.escalation.escalated": (
+        "support", "Booking escalated", "Your booking was escalated for support review.", "customer",
+    ),
+    "booking.escalation.resolved": (
+        "support", "Escalation reviewed", "The booking escalation was reviewed.", "customer",
+    ),
     "booking.assignment.assigned": (
         "booking",
         "Technician assigned",
@@ -98,6 +107,8 @@ def create_booking_event_notifications(
         recipients.append(
             (booking.assigned_technician_user_id, f"/technician/bookings/{booking.id}")
         )
+    if audience == 'removed' and event.target_user_id:
+        recipients.append((event.target_user_id, '/technician/bookings'))
     seen: set[UUID] = set()
     for user_id, path in recipients:
         if user_id in seen:

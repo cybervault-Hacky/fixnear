@@ -2,7 +2,7 @@ import { ArrowUpRight, ClipboardCheck, FileText, House } from 'lucide-react';
 import Link from 'next/link';
 
 import { Container } from '@/components/layout/Container';
-import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
+import { Button } from '@/components/ui/Button';
 import { Reveal } from '@/components/shared/Reveal';
 
 const technicianBenefits = [
@@ -46,14 +46,9 @@ export function TechnicianSection() {
               FixNear is being designed to help independent technicians explain the work, share
               changes for approval, and leave customers with useful service notes.
             </p>
-            <ComingSoonButton
-              message="Technician sign-up is not open in this preview. No registration data is collected."
-              variant="primary"
-              size="medium"
-              className="mt-7"
-            >
+            <Button href="/signup/technician" variant="primary" size="medium" className="mt-7">
               Join as a technician <ArrowUpRight aria-hidden="true" size={17} />
-            </ComingSoonButton>
+            </Button>
             <div className="mt-4">
               <Link
                 href="/technician"
@@ -62,7 +57,7 @@ export function TechnicianSection() {
                 Preview the technician dashboard demo
                 <ArrowUpRight aria-hidden="true" size={16} />
               </Link>
-              <p className="mt-2 text-xs text-midnight/55">
+              <p className="mt-2 text-xs text-muted">
                 Interface preview only · no registration or technician account is created.
               </p>
             </div>

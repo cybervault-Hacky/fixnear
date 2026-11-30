@@ -129,8 +129,8 @@ test('manual area discovery switches between list and schematic map on a narrow 
     discovery.getByText(/Your browser is not asked until you tap the button/i),
   ).toBeVisible();
   await discovery.getByLabel('Area or locality').fill('Test locality');
-  await discovery.getByRole('button', { name: 'Find eligible technicians' }).click();
-  await expect(discovery.getByRole('heading', { name: '1 eligible technician' })).toBeVisible();
+  await discovery.getByRole('button', { name: 'Find service areas' }).click();
+  await expect(discovery.getByRole('heading', { name: '1 matching service area' })).toBeVisible();
   await expect(discovery.getByText('Test-only technician')).toBeVisible();
   await expectNoHorizontalOverflow(page);
 
@@ -228,9 +228,9 @@ test('granted device geolocation is used only for the explicit nearby search', a
     discovery.getByText(/Location permission granted for this search only/i),
   ).toBeVisible();
   expect(await page.evaluate(() => window.geolocationCalls)).toBe(1);
-  await expect(discovery.getByRole('button', { name: 'Find eligible technicians' })).toBeVisible();
+  await expect(discovery.getByRole('button', { name: 'Find service areas' })).toBeVisible();
   expect(observedSearchBody).toBeUndefined();
-  await discovery.getByRole('button', { name: 'Find eligible technicians' }).click();
+  await discovery.getByRole('button', { name: 'Find service areas' }).click();
   await expect(discovery.getByRole('heading', { name: 'No matching service areas' })).toBeVisible();
   expect(observedSearchBody).toEqual({
     mode: 'coordinates',
@@ -276,7 +276,7 @@ test('unavailable browser geolocation leaves manual area and PIN search usable',
   await discovery.getByRole('button', { name: 'Use my location' }).click();
   await expect(discovery.getByText(/Browser location is unavailable/i)).toBeVisible();
   await discovery.getByLabel('PIN code').fill('411038');
-  await discovery.getByRole('button', { name: 'Find eligible technicians' }).click();
+  await discovery.getByRole('button', { name: 'Find service areas' }).click();
   await expect(discovery.getByRole('heading', { name: 'No matching service areas' })).toBeVisible();
   expect(observedSearchBody).toEqual({ mode: 'manual_area', postal_code: '411038' });
 });

@@ -26,8 +26,8 @@ export function FinalCtaSection() {
                 A better repair experience starts with a clearer conversation.
               </h2>
               <p className="mt-4 max-w-xl text-sm leading-6 text-white/70 sm:text-base sm:leading-7">
-                Explore the service categories and product concepts. Live technician matching is not
-                connected in this preview.
+                Explore a service guide, then request a repair through your account. A preferred
+                visit window is not a confirmed appointment.
               </p>
             </div>
             <Button href="#services" variant="lime" size="large" className="w-fit shrink-0">

@@ -42,3 +42,6 @@ test-results/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Private local media must never enter Git
+.private-media/

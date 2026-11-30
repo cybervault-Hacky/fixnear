@@ -192,3 +192,41 @@ Set a public, domain-restricted `NEXT_PUBLIC_MAPTILER_KEY` for both frontend bui
 ### Notification delivery (Phase 15 partially complete)
 
 See [notification architecture and event coverage](NOTIFICATION_ARCHITECTURE.md). The optional manual queue worker uses the existing database configuration and deterministic local simulation only; no external notification delivery is enabled.
+
+### Private media (Phase 16 local/test foundation)
+
+See [private storage architecture, lifecycle, API, security and local setup](docs/PRIVATE_MEDIA.md)
+and [Phase 16 verification report](PHASE16_FINAL_REPORT.md). HomePassport documents/photos and
+existing booking attachments support a complete private local-development upload/confirmation/
+download/soft-delete workflow. Disabled by default; S3/Cloudinary remain interfaces only and
+scanning is deterministic test scanning, **not production malware protection**. No external
+storage, public buckets or sensitive technician identity-document collection is enabled.
+
+### Production and supervised-pilot readiness — Phase20–23 clarification
+
+Production preparation is **not deployment authorization**. The
+[Phase19 report](PHASE19_FINAL_REPORT.md) preserves the original PostgreSQL failure.
+Phase20 repaired that local blocker with the documented one-expression Boolean-default
+correction in `0007_operations` and forward normalization in `0018_operations_boolean_default`;
+revision IDs/dependencies and existing true/false values are preserved. Fresh and incremental
+upgrades, migrated-schema concurrency and rollback/retry checks passed on disposable local
+PostgreSQL 17.6. Phase21 completed an actual local dump/restore drill; Phase22 reverified
+migration, concurrency and restore coverage in both UTC and Asia/Kolkata. These are local
+results, **not hosted database, Auth or staging certification**. See
+[migration compatibility](docs/MIGRATION_COMPATIBILITY.md),
+[PostgreSQL verification](docs/POSTGRESQL_VERIFICATION.md),
+[backup/restore evidence](docs/BACKUP_RESTORE_VERIFICATION.md), and the
+[Phase22 final report](PHASE22_FINAL_REPORT.md).
+
+Current external release gates remain open in the
+[Phase22 blocker register](docs/OPEN_RELEASE_BLOCKERS.md) and
+[Phase23 staging preparation report](PHASE23_FINAL_REPORT.md). See also the
+[deployment/rollback runbook](docs/PRODUCTION_DEPLOYMENT.md),
+[security checklist](docs/PRODUCTION_SECURITY_CHECKLIST.md),
+[backup/recovery plan](docs/DATABASE_BACKUP_AND_RECOVERY.md), and
+[Pune pilot approval checklist](docs/PUNE_PILOT_CHECKLIST.md). Never stamp past migration
+failures or deploy using model creation; inspect installed history/drift and obtain an
+approved backup/recovery plan before any existing-database upgrade. Production cloud
+storage/scanning and external notification delivery remain unavailable; Phase13 financial
+execution remains parked and Phases13–17 remain PARTIALLY COMPLETE. Earlier phase reports
+retain their historical evidence and do not establish live-provider verification.

@@ -1,0 +1,19 @@
+# Install as fixnear-alerts.yaml next to the approved Prometheus configuration.
+# Requires a real Alertmanager receiver, owner and tested notification route.
+groups:
+  - name: fixnear-staging
+    rules:
+      - alert: FixNearStagingProbeFailed
+        expr: probe_success{job="fixnear-staging-probes"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: FixNear staging HTTPS or dependency readiness probe failed
+      - alert: FixNearStagingProbeMissing
+        expr: absent(probe_success{job="fixnear-staging-probes"})
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: FixNear staging probe telemetry is missing

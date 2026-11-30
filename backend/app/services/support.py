@@ -510,6 +510,8 @@ def add_staff_message(
     session.add(message)
     if ticket.status in ("open", "assigned"):
         _set_status(session, ticket, actor=actor, new_status="in_progress")
+    record_operations_audit(session, actor=actor, entity_type='support_ticket', entity_id=ticket.id,
+        action='ticket.message_added', is_internal=False)
     session.flush()
     return _staff_payload(session, ticket)
 
@@ -542,6 +544,7 @@ def update_ticket_status(
     *,
     ticket_id: UUID,
     new_status: str,
+    reason: str | None = None,
 ) -> dict[str, object]:
     ticket = _get_ticket_for_staff(session, ticket_id)
     previous = ticket.status
@@ -554,6 +557,10 @@ def update_ticket_status(
             f"Tickets in '{previous}' cannot move directly to '{new_status}'.",
             status.HTTP_422_UNPROCESSABLE_CONTENT,
         )
+    if new_status in {'resolved', 'closed'}:
+        if not reason or len(reason.strip()) < 10:
+            raise _error('resolution_reason_required', 'A meaningful customer-visible resolution reason is required.', 422)
+        session.add(SupportMessage(ticket_id=ticket.id, author_user_id=actor.id, author_kind='staff', body=reason.strip()))
     _set_status(session, ticket, actor=actor, new_status=new_status)
     record_operations_audit(
         session,
@@ -562,7 +569,7 @@ def update_ticket_status(
         entity_id=ticket.id,
         action="ticket.status_changed",
         changed_fields=["status"],
-        note=f"{previous} -> {new_status}",
+        note=reason or f"{previous} -> {new_status}",
         is_internal=True,
     )
     session.flush()

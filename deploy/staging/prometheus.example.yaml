@@ -1,0 +1,21 @@
+# Replace targets only after authorization; deploy on a private monitoring network.
+# No request bodies, tokens, cookies, GPS or user IDs belong in labels.
+global:
+  scrape_interval: 60s
+rule_files: [fixnear-alerts.yaml]
+scrape_configs:
+  - job_name: fixnear-staging-probes
+    metrics_path: /probe
+    params:
+      module: [fixnear_https]
+    static_configs:
+      - targets:
+          - https://<approved-staging-frontend-host>/
+          - https://<approved-staging-api-host>/api/v1/ready
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: <private-blackbox-exporter-host>:9115

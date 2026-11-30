@@ -104,13 +104,13 @@ export function TechnicianAvailabilityPage() {
                       <div className="flex min-w-0 items-center gap-3">
                         <span
                           aria-hidden="true"
-                          className={`grid size-10 shrink-0 place-items-center rounded-xl text-xs font-bold ${day.available ? 'bg-lime text-midnight' : 'bg-[#f1f3f5] text-midnight/55'}`}
+                          className={`grid size-10 shrink-0 place-items-center rounded-xl text-xs font-bold ${day.available ? 'bg-lime text-midnight' : 'bg-[#f1f3f5] text-muted'}`}
                         >
                           {short}
                         </span>
                         <div className="min-w-0">
                           <p className="text-sm font-semibold text-midnight">{label}</p>
-                          <p className="mt-0.5 text-xs text-midnight/55">
+                          <p className="mt-0.5 text-xs text-muted">
                             {day.available ? 'Available in this demo' : 'Unavailable in this demo'}
                           </p>
                         </div>

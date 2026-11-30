@@ -14,6 +14,7 @@
     "format": "prettier --ignore-path ../.prettierignore --write \"**/*.{css,json,md,mjs,ts,tsx}\"",
     "format:check": "prettier --ignore-path ../.prettierignore --check \"**/*.{css,json,md,mjs,ts,tsx}\"",
     "test:api": "node --test tests/*.test.mjs",
+    "validate:production": "node production-config.mjs",
     "test:e2e": "playwright test",
     "test:e2e:list": "playwright test --list"
   },
@@ -27,6 +28,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@next/eslint-plugin-next": "16.4.6",
     "@playwright/test": "1.65.1",
     "@tailwindcss/postcss": "4.3.5",

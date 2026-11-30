@@ -18,6 +18,7 @@ export default defineConfig({
   reporter: 'list',
   use: {
     baseURL,
+    timezoneId: process.env.PLAYWRIGHT_TIMEZONE_ID ?? 'UTC',
     trace: 'retain-on-failure',
     ...(externalChromiumLaunchOptions ? { launchOptions: externalChromiumLaunchOptions } : {}),
   },

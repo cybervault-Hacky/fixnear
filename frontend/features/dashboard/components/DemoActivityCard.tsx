@@ -36,7 +36,7 @@ export function DemoActivityCard({ activity, compact = false }: DemoActivityCard
         </span>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-midnight/55">
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
         <span className="inline-flex items-center gap-1.5">
           <CalendarDays aria-hidden="true" size={14} />
           {formatDemoDate(activity.date)}
@@ -63,7 +63,7 @@ export function DemoActivityCard({ activity, compact = false }: DemoActivityCard
                 />
                 <span
                   className={`block text-[0.62rem] leading-4 sm:text-xs ${
-                    index === activity.stage ? 'font-semibold text-midnight' : 'text-midnight/50'
+                    index === activity.stage ? 'font-semibold text-midnight' : 'text-muted'
                   }`}
                 >
                   {label}
@@ -73,7 +73,7 @@ export function DemoActivityCard({ activity, compact = false }: DemoActivityCard
           })}
         </ol>
       ) : null}
-      <p className="mt-3 text-[0.65rem] leading-4 text-midnight/45">
+      <p className="mt-3 text-[0.65rem] leading-4 text-muted">
         Demonstration item only · not a booking or live service update.
       </p>
     </article>

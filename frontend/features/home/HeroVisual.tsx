@@ -9,14 +9,14 @@ export function HeroVisual() {
   return (
     <motion.aside
       aria-labelledby="hero-visual-title"
-      initial={reducedMotion ? false : { opacity: 0, y: 16 }}
+      initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{
         duration: reducedMotion ? 0 : 0.65,
         delay: reducedMotion ? 0 : 0.12,
         ease: [0.22, 1, 0.36, 1],
       }}
-      className="relative mx-auto w-full max-w-[560px]"
+      className="motion-surface hero-critical relative mx-auto w-full max-w-[560px]"
     >
       <h2 id="hero-visual-title" className="sr-only">
         Illustrative FixNear service estimate preview
@@ -37,22 +37,14 @@ export function HeroVisual() {
           </span>
         </div>
 
-        <motion.article
-          animate={reducedMotion ? undefined : { y: [0, -5, 0] }}
-          transition={
-            reducedMotion
-              ? undefined
-              : { duration: 7, repeat: Infinity, ease: 'easeInOut', repeatType: 'loop' }
-          }
-          className="relative z-10 mx-auto mt-8 w-full max-w-[420px] rounded-2xl bg-white p-4 shadow-[0_24px_60px_rgba(0,0,0,0.22)] sm:mt-10 sm:p-6"
-        >
+        <motion.article className="relative z-10 mx-auto mt-8 w-full max-w-[420px] rounded-2xl bg-white p-4 shadow-[0_24px_60px_rgba(0,0,0,0.22)] sm:mt-10 sm:p-6">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
               <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#f1f5ed] text-midnight">
                 <Wrench aria-hidden="true" size={20} />
               </span>
               <div>
-                <p className="text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-midnight/50">
+                <p className="text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-muted">
                   Example service plan
                 </p>
                 <p className="mt-1 text-sm font-semibold text-midnight sm:text-base">
@@ -102,7 +94,7 @@ export function HeroVisual() {
           <ShieldCheck aria-hidden="true" size={17} className="ml-auto shrink-0 text-lime" />
         </div>
       </div>
-      <p className="mt-3 text-center text-xs text-midnight/55">
+      <p className="mt-3 text-center text-xs text-muted">
         Illustrative interface only · no live service data
       </p>
     </motion.aside>

@@ -228,6 +228,7 @@ def read_technician_coverage(session: Session, user: AppUser) -> list[dict[str, 
             'city': area.city,
             'state': area.state,
             'postal_code': area.postal_code,
+            'is_active': area.is_active,
             'center_latitude': area.center_latitude,
             'center_longitude': area.center_longitude,
         }
@@ -256,6 +257,7 @@ def update_technician_coverage(
             area.postal_code,
             area.center_latitude,
             area.center_longitude,
+            area.is_active,
         )
         for area in current
     }
@@ -267,6 +269,7 @@ def update_technician_coverage(
             area.postal_code,
             area.center_latitude,
             area.center_longitude,
+            area.is_active,
         )
         for area in request.areas
     }
@@ -280,6 +283,7 @@ def update_technician_coverage(
             [
                 TechnicianCoverageArea(
                     technician_user_id=user.id,
+                    is_active=area.is_active,
                     area_name=area.area_name,
                     area_key=_coverage_key(area.area_name, area.city, area.state, area.postal_code),
                     city=area.city,
@@ -366,6 +370,9 @@ def read_onboarding(session: Session, user: AppUser) -> dict[str, object]:
         'onboarding_status': profile.onboarding_status,
         'verification_status': profile.verification_status,
         'missing_requirements': missing,
+        'latest_review_note': session.scalar(select(TechnicianVerificationReview.note).where(
+            TechnicianVerificationReview.technician_user_id == user.id
+        ).order_by(TechnicianVerificationReview.created_at.desc(), TechnicianVerificationReview.id.desc()).limit(1)),
     }
 
 
@@ -519,6 +526,8 @@ def review_technician_verification(
             detail={'code': 'verification_not_pending', 'message': 'Only pending verification requests can be reviewed.'},
         )
 
+    if not any(role.role_code == 'admin' for role in reviewer.roles) or reviewer.status != 'active':
+        raise HTTPException(status_code=403, detail='Admin role required.')
     profile.verification_status = request.decision
     profile.verification_reviewed_at = datetime.now(timezone.utc)  # noqa: UP017 - Python 3.10 support
     review = TechnicianVerificationReview(
@@ -529,6 +538,13 @@ def review_technician_verification(
     )
     session.add(review)
     session.flush()
+    from app.services.marketplace_notifications import notify
+    from app.services.operations_audit import record_operations_audit
+    event = record_operations_audit(session, actor=reviewer, entity_type='technician',
+        entity_id=technician_user_id, action=f'technician.{request.decision}',
+        note=request.note or None, is_internal=True)
+    notify(session, event, technician_user_id, title='Application review updated',
+        path='/technician/manage', category='security')
     return {
         'id': review.id,
         'technician_user_id': review.technician_user_id,

@@ -35,7 +35,7 @@ function GuideMessage({ title, description }: { title: string; description: stri
         id="main-content"
         className="mx-auto min-h-[60vh] w-full max-w-3xl px-4 py-20 text-midnight sm:px-6"
       >
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-midnight/50">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
           Service guide
         </p>
         <h1 className="mt-4 text-3xl font-semibold tracking-tight">{title}</h1>

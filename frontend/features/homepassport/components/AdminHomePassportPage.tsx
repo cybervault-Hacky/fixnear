@@ -10,6 +10,7 @@ import {
   History,
 } from 'lucide-react';
 
+import { downloadPrivateFile } from '@/lib/api/media';
 import { DashboardCard } from '@/features/dashboard/components/DashboardCard';
 import { DashboardPageHeader } from '@/features/dashboard/components/DashboardPageHeader';
 import { AdminShell } from '@/features/admin/components/AdminShell';
@@ -268,7 +269,7 @@ function ClaimsPanel({ setError, setSuccess }: PanelProps) {
                   }`}
                 >
                   <span className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-semibold uppercase tracking-wide text-midnight/50">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-muted">
                       {formatDateTime(claim.submitted_at)}
                     </span>
                     <span
@@ -338,7 +339,7 @@ function ClaimsPanel({ setError, setSuccess }: PanelProps) {
           </p>
         ) : (
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-midnight/50">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted">
               Filed {formatDateTime(selected.submitted_at)} · {claimStatusLabels[selected.status]}
             </p>
             <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-midnight/85">
@@ -351,20 +352,20 @@ function ClaimsPanel({ setError, setSuccess }: PanelProps) {
             ) : null}
 
             <div className="mt-4">
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-midnight/50">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">
                 Evidence ({evidence.length})
               </h3>
               {evidence.length === 0 ? (
-                <p className="mt-1 text-xs text-midnight/55">
+                <p className="mt-1 text-xs text-muted">
                   No documents attached to this claim. If you expected files, storage is either not
                   configured or the customer has not attached any.
                 </p>
               ) : (
                 <>
-                  <p className="mt-1 text-xs leading-5 text-midnight/50">
-                    File contents are not retrievable yet: no download endpoint exists until the
-                    storage integration is configured. Filenames, types and upload status are all
-                    that can be reviewed here.
+                  <p className="mt-1 text-xs leading-5 text-muted">
+                    Only validated, available evidence can be downloaded. Access requires your
+                    active admin session and is audited. Quarantined or deleted evidence is not
+                    retrievable.
                   </p>
                   <ul className="mt-2 grid gap-2">
                     {evidence.map((document) => (
@@ -374,8 +375,23 @@ function ClaimsPanel({ setError, setSuccess }: PanelProps) {
                       >
                         <span className="min-w-0 truncate font-medium text-midnight">
                           {document.original_filename}
+                          {document.status === 'available' ? (
+                            <button
+                              type="button"
+                              className="ml-3 min-h-11 underline"
+                              onClick={() => {
+                                void downloadPrivateFile(
+                                  'documents',
+                                  document.id,
+                                  document.original_filename,
+                                ).catch(() => window.alert('Download unavailable. Please retry.'));
+                              }}
+                            >
+                              Download evidence
+                            </button>
+                          ) : null}
                         </span>
-                        <span className="text-xs text-midnight/55">
+                        <span className="text-xs text-muted">
                           {documentTypeLabels[document.document_type]} ·{' '}
                           {document.status === 'uploaded' ? 'Uploaded' : document.status}
                         </span>
@@ -399,7 +415,7 @@ function ClaimsPanel({ setError, setSuccess }: PanelProps) {
                         ? `${claimStatusLabels[entry.from_status]} → ${claimStatusLabels[entry.to_status]}`
                         : claimStatusLabels[entry.to_status]}
                     </span>
-                    <span className="block text-midnight/55">
+                    <span className="block text-muted">
                       {entry.actor_role === 'admin' ? 'Support' : 'Customer'} ·{' '}
                       {formatDateTime(entry.created_at)}
                       {entry.note ? ` · “${entry.note}”` : ''}
@@ -412,7 +428,7 @@ function ClaimsPanel({ setError, setSuccess }: PanelProps) {
             <div className="mt-4">
               <label className={labelClass} htmlFor="transition-note">
                 Note{' '}
-                <span className="font-normal text-midnight/45">
+                <span className="font-normal text-muted">
                   (required for request information, approve and reject)
                 </span>
               </label>
@@ -459,7 +475,7 @@ function ClaimsPanel({ setError, setSuccess }: PanelProps) {
                   </button>
                 ))}
               </div>
-              <p className="mt-2 text-xs leading-5 text-midnight/50">
+              <p className="mt-2 text-xs leading-5 text-muted">
                 Transitions are enforced server-side. Approving a claim records the decision only —
                 payment and fulfilment remain with the provider.
               </p>
@@ -576,7 +592,7 @@ function WarrantiesPanel({ setError, setSuccess }: PanelProps) {
                 <div>
                   <p className="text-sm font-semibold text-midnight">
                     {item.provider}{' '}
-                    <span className="font-normal text-midnight/55">
+                    <span className="font-normal text-muted">
                       · {warrantyTypeLabels[item.warranty_type]}
                     </span>
                   </p>
@@ -746,9 +762,9 @@ function AuditPanel({ setError }: { setError: (value: string | null) => void }) 
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-semibold text-midnight">
                   {event.action}{' '}
-                  <span className="font-normal text-midnight/55">· {event.entity_type}</span>
+                  <span className="font-normal text-muted">· {event.entity_type}</span>
                 </span>
-                <span className="text-xs text-midnight/50">{formatDateTime(event.created_at)}</span>
+                <span className="text-xs text-muted">{formatDateTime(event.created_at)}</span>
               </div>
               {event.changed_fields.length > 0 ? (
                 <p className="mt-0.5 text-xs text-midnight/60">

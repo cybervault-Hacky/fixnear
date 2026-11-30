@@ -193,7 +193,7 @@ export function HomePassportPageContent() {
                     {applianceCategoryLabels[appliance.category]} · {appliance.brand}{' '}
                     {appliance.model_number}
                   </p>
-                  <p className="mt-1 text-xs text-midnight/50">
+                  <p className="mt-1 text-xs text-muted">
                     {appliance.purchase_date
                       ? `Purchased ${new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(`${appliance.purchase_date}T12:00:00Z`))}`
                       : 'Purchase date not recorded'}
@@ -265,7 +265,7 @@ export function HomePassportPageContent() {
                   key={entry.id}
                   className="rounded-xl border border-midnight/10 bg-[#f8faf7] p-4"
                 >
-                  <p className="text-xs font-semibold uppercase tracking-wide text-midnight/50">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                     {new Intl.DateTimeFormat('en-IN', {
                       dateStyle: 'medium',
                       timeZone: 'UTC',
@@ -275,7 +275,7 @@ export function HomePassportPageContent() {
                   <p className="mt-1 text-sm leading-6 text-midnight/80">
                     {entry.work_performed ?? entry.problem_description ?? 'Service recorded'}
                   </p>
-                  <p className="mt-1 text-[0.65rem] font-semibold uppercase tracking-wide text-midnight/45">
+                  <p className="mt-1 text-[0.65rem] font-semibold uppercase tracking-wide text-muted">
                     {entry.source === 'fixnear_verified'
                       ? 'Verified FixNear service'
                       : 'Customer reported · not verified'}
@@ -302,7 +302,7 @@ export function HomePassportPageContent() {
                       ? ` · ${formatPaise(part.total_price_paise)}`
                       : ' · price not documented'}
                   </p>
-                  <p className="mt-1 text-[0.65rem] font-semibold uppercase tracking-wide text-midnight/45">
+                  <p className="mt-1 text-[0.65rem] font-semibold uppercase tracking-wide text-muted">
                     {part.source === 'fixnear_verified'
                       ? 'Verified FixNear record'
                       : 'Customer reported · not verified'}
@@ -331,7 +331,7 @@ export function HomePassportPageContent() {
               Track statuses from recorded start and end dates.
             </span>
           </span>
-          <ChevronRight aria-hidden="true" size={18} className="ml-auto text-midnight/40" />
+          <ChevronRight aria-hidden="true" size={18} className="ml-auto text-muted" />
         </Link>
         <Link
           href="/dashboard/claims"
@@ -349,11 +349,11 @@ export function HomePassportPageContent() {
               File and follow the status of claims with the issuing provider.
             </span>
           </span>
-          <ChevronRight aria-hidden="true" size={18} className="ml-auto text-midnight/40" />
+          <ChevronRight aria-hidden="true" size={18} className="ml-auto text-muted" />
         </Link>
       </div>
 
-      <p className="mt-6 inline-flex items-center gap-2 text-xs text-midnight/45">
+      <p className="mt-6 inline-flex items-center gap-2 text-xs text-muted">
         <BellRing size={14} aria-hidden="true" /> Reminders are configured per appliance — open an
         appliance record to add maintenance reminders.
         <Archive size={14} aria-hidden="true" className="ml-3" /> Archived appliances stay out of

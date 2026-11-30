@@ -28,6 +28,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
+from app.models.media import LIFECYCLE, PrivateMediaMetadata
 
 
 class CustomerAddress(Base):
@@ -475,13 +476,15 @@ class BookingLocationAccessEvent(Base):
     )
 
 
-class BookingAttachment(Base):
+class BookingAttachment(PrivateMediaMetadata, Base):
     """Private attachment metadata prepared for a future storage adapter."""
 
     __tablename__ = "booking_attachments"
     __table_args__ = (
+        Index("uq_booking_attachments_storage", "storage_provider", "storage_key", unique=True),
+        Index("ix_booking_attachments_cleanup", "status", "purge_after"),
         CheckConstraint(
-            "status IN ('pending_upload', 'uploaded', 'failed')",
+            f"status IN ({LIFECYCLE})",
             name="ck_booking_attachments_status",
         ),
         CheckConstraint(

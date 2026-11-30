@@ -138,8 +138,9 @@ test('profile validates fields, saves, cancels drafts, and shares session state 
   await expect(page.getByRole('status')).toContainText('Unsaved changes were cancelled');
 
   await page.getByRole('link', { name: 'Back to overview' }).click();
-  await expect(page.getByText('Taylor Demo', { exact: true })).toBeVisible();
-  await expect(page.getByText('taylor@example.test', { exact: true }).first()).toBeVisible();
+  const savedProfile = page.getByRole('region', { name: 'Profile summary', exact: true });
+  await expect(savedProfile.getByText('Taylor Demo', { exact: true })).toBeVisible();
+  await expect(savedProfile.getByText('taylor@example.test', { exact: true })).toBeVisible();
 });
 
 test('addresses support validation, add, edit, default selection and delete with session-only feedback', async ({

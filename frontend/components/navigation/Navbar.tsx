@@ -139,7 +139,7 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: reducedMotion ? 0 : 0.2, ease: 'easeOut' }}
-            className="absolute inset-x-0 top-full border-b border-midnight/10 bg-white shadow-lg shadow-midnight/5 lg:hidden"
+            className="absolute inset-x-0 top-full max-h-[calc(100dvh-5rem)] overflow-y-auto border-b border-midnight/10 bg-white shadow-lg shadow-midnight/5 lg:hidden"
           >
             <Container className="py-4">
               <nav aria-label="Mobile navigation" className="grid gap-1">

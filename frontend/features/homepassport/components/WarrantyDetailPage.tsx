@@ -276,12 +276,12 @@ export function WarrantyDetailPage({ warrantyId }: { warrantyId: string }) {
             </div>
             <dl className="mt-4 grid gap-x-6 gap-y-3 text-sm text-midnight/80 sm:grid-cols-2">
               <div>
-                <dt className="text-xs font-semibold uppercase tracking-wide text-midnight/45">
+                <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
                   Coverage period
                 </dt>
                 <dd>
                   {warranty.start_date} → {warranty.end_date}
-                  <span className="block text-xs text-midnight/55">
+                  <span className="block text-xs text-muted">
                     {warranty.days_remaining >= 0
                       ? `${warranty.days_remaining} day(s) remain`
                       : `Ended ${-warranty.days_remaining} day(s) ago`}
@@ -289,13 +289,13 @@ export function WarrantyDetailPage({ warrantyId }: { warrantyId: string }) {
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-semibold uppercase tracking-wide text-midnight/45">
+                <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
                   Reference number
                 </dt>
                 <dd>{warranty.reference_number ?? 'Not recorded'}</dd>
               </div>
               <div>
-                <dt className="text-xs font-semibold uppercase tracking-wide text-midnight/45">
+                <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
                   Linked to
                 </dt>
                 <dd>
@@ -312,7 +312,7 @@ export function WarrantyDetailPage({ warrantyId }: { warrantyId: string }) {
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-semibold uppercase tracking-wide text-midnight/45">
+                <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
                   Latest claim
                 </dt>
                 <dd>
@@ -324,7 +324,7 @@ export function WarrantyDetailPage({ warrantyId }: { warrantyId: string }) {
             </dl>
             {warranty.terms_summary ? (
               <div className="mt-4">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-midnight/45">
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">
                   Recorded terms
                 </h3>
                 <p className="mt-1 max-w-3xl whitespace-pre-wrap text-sm leading-6 text-midnight/80">
@@ -332,7 +332,7 @@ export function WarrantyDetailPage({ warrantyId }: { warrantyId: string }) {
                 </p>
               </div>
             ) : (
-              <p className="mt-4 text-xs text-midnight/55">
+              <p className="mt-4 text-xs text-muted">
                 No terms summary recorded. Add the inclusions, exclusions and claim steps from the
                 document itself.
               </p>
@@ -390,7 +390,7 @@ export function WarrantyDetailPage({ warrantyId }: { warrantyId: string }) {
               value={issue}
               onChange={(event) => setIssue(event.target.value)}
             />
-            <p className="text-xs leading-5 text-midnight/55">
+            <p className="text-xs leading-5 text-muted">
               Attach documents or photos from{' '}
               <Link
                 href="/dashboard/documents"

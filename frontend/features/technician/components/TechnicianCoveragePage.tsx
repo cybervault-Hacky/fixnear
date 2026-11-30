@@ -85,7 +85,7 @@ export function TechnicianCoveragePage() {
           </div>
 
           <div className="mt-5 rounded-2xl border border-dashed border-midnight/15 bg-[#f8faf7] p-4 sm:p-5">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-midnight/50">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
               Pune-focused · not a map
             </p>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -96,7 +96,7 @@ export function TechnicianCoveragePage() {
                 >
                   <span
                     aria-hidden="true"
-                    className={`grid size-7 shrink-0 place-items-center rounded-full text-[0.6rem] font-semibold ${draftAreas.includes(zone) ? 'bg-lime text-midnight' : 'bg-midnight/[0.05] text-midnight/50'}`}
+                    className={`grid size-7 shrink-0 place-items-center rounded-full text-[0.6rem] font-semibold ${draftAreas.includes(zone) ? 'bg-lime text-midnight' : 'bg-midnight/[0.05] text-muted'}`}
                   >
                     {index + 1}
                   </span>
@@ -106,7 +106,7 @@ export function TechnicianCoveragePage() {
                 </div>
               ))}
             </div>
-            <p className="mt-3 text-xs leading-5 text-midnight/55">
+            <p className="mt-3 text-xs leading-5 text-muted">
               Cluster names are fictional UI placeholders and do not define real coverage or travel
               distances.
             </p>
@@ -137,7 +137,7 @@ export function TechnicianCoveragePage() {
                     </span>
                     <div className="min-w-0">
                       <p className="break-words text-sm font-semibold text-midnight">{zone}</p>
-                      <p className="mt-1 text-xs text-midnight/55">
+                      <p className="mt-1 text-xs text-muted">
                         Sample zone {index + 1} · not a service promise
                       </p>
                     </div>
@@ -176,7 +176,7 @@ export function TechnicianCoveragePage() {
         </DashboardCard>
       </div>
 
-      <p className="mt-5 text-xs leading-5 text-midnight/55">
+      <p className="mt-5 text-xs leading-5 text-muted">
         This coverage editor stores only broad sample labels in client-side state. It does not
         request device location, postcode, customer address, or routing information. The initial
         fictional zones ({DEMO_TECHNICIAN_COVERAGE_AREAS.join(' and ')}) are placeholders, not

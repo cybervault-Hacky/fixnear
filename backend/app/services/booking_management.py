@@ -578,7 +578,8 @@ def _eligible_coverage(
 
     coverage = session.scalars(
         select(TechnicianCoverageArea).where(
-            TechnicianCoverageArea.technician_user_id == technician_user_id
+            TechnicianCoverageArea.technician_user_id == technician_user_id,
+            TechnicianCoverageArea.is_active.is_(True)
         )
     ).all()
     for area in coverage:
@@ -619,6 +620,11 @@ def list_eligible_technicians(
             booking=booking,
         )
         if eligible is None:
+            continue
+        from app.services.marketplace import check_assignment_preferences
+        try:
+            check_assignment_preferences(session, booking, profile.user_id, lock=False)
+        except HTTPException:
             continue
         coverage, years_experience = eligible
         results.append(
@@ -664,8 +670,12 @@ def assign_booking(
             "The technician must be active, approved, skilled for this service, and cover the requested area.",
         )
 
+    from app.services.marketplace import check_assignment_preferences
+    check_assignment_preferences(session, booking, request.technician_user_id)
     previous = booking.assigned_technician_user_id
     if previous is not None:
+        if not request.note or len(request.note.strip()) < 10:
+            raise _error('reassignment_reason_required', 'Reassignment requires a meaningful reason.', 422)
         _event(
             session,
             booking=booking,
@@ -686,6 +696,9 @@ def assign_booking(
         else "booking.assignment.assigned",
         is_internal=False,
     )
+    from app.services.operations_audit import record_operations_audit
+    record_operations_audit(session, actor=actor, entity_type="booking", entity_id=booking.id,
+        action="booking.assigned", note=request.note, is_internal=True)
     if booking.status == "requested":
         _set_status(session, booking=booking, actor=actor, new_status="assigned")
     return booking.id
@@ -708,6 +721,8 @@ def decide_assignment(
             "assignment_unavailable", "This booking is not assigned to your account."
         )
     if request.decision == "accept":
+        from app.services.marketplace import check_assignment_preferences
+        check_assignment_preferences(session, booking, actor.id)
         if (
             _eligible_coverage(session, technician_user_id=actor.id, booking=booking)
             is None
@@ -1495,6 +1510,9 @@ def create_booking_attachment_intent(
         storage_provider=intent.provider,
         storage_key=intent.object_key,
     )
+    from app.services.private_media import register_intent
+
+    register_intent(session, actor, attachment, intent)
     session.add(attachment)
     _event(
         session,

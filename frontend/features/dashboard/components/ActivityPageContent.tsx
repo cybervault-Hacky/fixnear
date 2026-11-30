@@ -34,7 +34,7 @@ export function ActivityPageContent() {
         </div>
       </DashboardCard>
 
-      <p className="mt-5 rounded-xl border border-midnight/10 bg-white px-4 py-3 text-xs leading-5 text-midnight/55">
+      <p className="mt-5 rounded-xl border border-midnight/10 bg-white px-4 py-3 text-xs leading-5 text-muted">
         Status labels and progress steps are static sample illustrations; they are not a workflow,
         appointment confirmation or live repair tracker.
       </p>

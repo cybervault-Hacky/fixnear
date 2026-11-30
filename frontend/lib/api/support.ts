@@ -185,10 +185,10 @@ export function addInternalNote(ticketId: string, body: string) {
   );
 }
 
-export function setTicketStatus(ticketId: string, status: SupportTicketStatus) {
+export function setTicketStatus(ticketId: string, status: SupportTicketStatus, reason?: string) {
   return apiRequest<AdminTicketDetail>(
     `admin/support/tickets/${encode(ticketId)}/status`,
-    jsonRequest('POST', { status }),
+    jsonRequest('POST', { status, ...(reason ? { reason } : {}) }),
   );
 }
 

@@ -49,7 +49,7 @@ export function HomePassportSection() {
               <div className="mt-6 rounded-xl bg-white/8 p-4">
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <p className="text-xs font-medium text-white/55">Appliance</p>
+                    <p className="text-xs font-medium text-white/70">Appliance</p>
                     <p className="mt-1 text-base font-semibold">Split AC · Main bedroom</p>
                   </div>
                   <span className="grid size-9 place-items-center rounded-lg bg-white/10 text-lime">
@@ -57,7 +57,7 @@ export function HomePassportSection() {
                   </span>
                 </div>
                 <div className="mt-5 border-t border-white/12 pt-4">
-                  <p className="mb-3 text-xs font-semibold uppercase tracking-[0.12em] text-white/50">
+                  <p className="mb-3 text-xs font-semibold uppercase tracking-[0.12em] text-white/70">
                     Repair history
                   </p>
                   <ol className="grid gap-4">
@@ -67,9 +67,9 @@ export function HomePassportSection() {
                         <div>
                           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                             <p className="text-sm font-medium text-white">{record.title}</p>
-                            <time className="text-xs text-white/55">{record.date}</time>
+                            <time className="text-xs text-white/70">{record.date}</time>
                           </div>
-                          <p className="mt-1 text-xs leading-5 text-white/55">{record.detail}</p>
+                          <p className="mt-1 text-xs leading-5 text-white/70">{record.detail}</p>
                         </div>
                       </li>
                     ))}
@@ -96,7 +96,7 @@ export function HomePassportSection() {
                 Illustrative record <ArrowUpRight aria-hidden="true" size={13} />
               </span>
             </div>
-            <p className="mt-4 text-center text-xs text-midnight/55">
+            <p className="mt-4 text-center text-xs text-muted">
               No customer account or real service history is shown.
             </p>
           </aside>

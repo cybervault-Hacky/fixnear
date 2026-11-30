@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { CloudOff, FileText, LoaderCircle, Trash2, Upload } from 'lucide-react';
 
+import { downloadPrivateFile, uploadPrivateFile } from '@/lib/api/media';
+
 import { DashboardCard } from '@/features/dashboard/components/DashboardCard';
 import { DashboardEmptyState } from '@/features/dashboard/components/DashboardEmptyState';
 import { DashboardPageHeader } from '@/features/dashboard/components/DashboardPageHeader';
@@ -58,6 +60,7 @@ export function DocumentsPage() {
   const [applianceId, setApplianceId] = useState('');
   const [warrantyId, setWarrantyId] = useState('');
   const [file, setFile] = useState<File | null>(null);
+  const [progress, setProgress] = useState(0);
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -81,6 +84,9 @@ export function DocumentsPage() {
   }, []);
 
   useEffect(() => {
+    const query = new URLSearchParams(window.location.search);
+    setApplianceId(query.get('appliance') ?? '');
+    if (query.get('type') === 'photo') setDocumentType('photo');
     void load();
   }, [load]);
 
@@ -114,6 +120,7 @@ export function DocumentsPage() {
       return;
     }
     setUploading(true);
+    setProgress(0);
     setError(null);
     setSuccess(null);
     try {
@@ -125,17 +132,8 @@ export function DocumentsPage() {
         appliance_id: applianceId || null,
         warranty_id: warrantyId || null,
       });
-      const putResponse = await fetch(intent.upload_url, {
-        method: 'PUT',
-        headers: intent.headers,
-        body: file,
-      });
-      if (!putResponse.ok) {
-        throw new Error(
-          'The storage provider refused the upload. The document record stays pending; delete it and try again.',
-        );
-      }
-      setSuccess(`${file.name} uploaded.`);
+      await uploadPrivateFile(intent, file, 'documents', setProgress);
+      setSuccess(`${file.name} stored, validated and available.`);
       setFile(null);
       if (fileInputRef.current) fileInputRef.current.value = '';
       await load();
@@ -145,7 +143,6 @@ export function DocumentsPage() {
           ? caught.message
           : messageForPassportError(caught),
       );
-      await load();
     } finally {
       setUploading(false);
     }
@@ -200,10 +197,10 @@ export function DocumentsPage() {
           <div>
             <p className="text-sm font-semibold text-midnight">Uploads are not configured</p>
             <p className="mt-1 text-sm leading-6 text-midnight/70">
-              Document storage (Cloudinary or an S3-compatible bucket) has not been configured for
-              this deployment, so no file can be uploaded right now. Existing document records are
-              listed below. Configuring storage enables secure direct uploads; until then FixNear
-              will not pretend an upload succeeded.
+              The private development storage flow is disabled, so no file can be uploaded right
+              now. Existing document records are listed below. Enabling the approved private local
+              configuration allows validated uploads; until then FixNear will not pretend an upload
+              succeeded.
             </p>
           </div>
         </div>
@@ -213,7 +210,7 @@ export function DocumentsPage() {
           description="JPEG, PNG, WebP or PDF, up to 10 MB, linked to an appliance or warranty."
           icon={Upload}
         >
-          <form onSubmit={submitUpload} className="grid gap-4">
+          <form aria-busy={uploading} onSubmit={submitUpload} className="grid gap-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="grid gap-1.5">
                 <label className={labelClass} htmlFor="document-type">
@@ -241,7 +238,7 @@ export function DocumentsPage() {
               </div>
               <div className="grid gap-1.5">
                 <label className={labelClass} htmlFor="document-appliance">
-                  Link to appliance <span className="font-normal text-midnight/45">(optional)</span>
+                  Link to appliance <span className="font-normal text-muted">(optional)</span>
                 </label>
                 <select
                   id="document-appliance"
@@ -259,7 +256,7 @@ export function DocumentsPage() {
               </div>
               <div className="grid gap-1.5 sm:col-span-2">
                 <label className={labelClass} htmlFor="document-warranty">
-                  Link to warranty <span className="font-normal text-midnight/45">(optional)</span>
+                  Link to warranty <span className="font-normal text-muted">(optional)</span>
                 </label>
                 <select
                   id="document-warranty"
@@ -295,6 +292,14 @@ export function DocumentsPage() {
                 </p>
               ) : null}
             </div>
+            {uploading ? (
+              <progress
+                aria-label="Upload progress"
+                max={100}
+                value={progress}
+                className="w-full"
+              />
+            ) : null}
             <button
               type="submit"
               disabled={uploading || !file}
@@ -305,7 +310,11 @@ export function DocumentsPage() {
               ) : (
                 <Upload size={16} aria-hidden="true" />
               )}
-              {uploading ? 'Uploading…' : 'Upload document'}
+              {uploading
+                ? progress < 100
+                  ? `Uploading ${progress}%…`
+                  : 'Validating…'
+                : 'Upload document'}
             </button>
           </form>
         </DashboardCard>
@@ -335,18 +344,37 @@ export function DocumentsPage() {
                   <p className="truncate text-sm font-semibold text-midnight">
                     {document.original_filename}
                   </p>
-                  <p className="mt-0.5 text-xs text-midnight/55">
+                  <p className="mt-0.5 text-xs text-muted">
                     {documentTypeLabels[document.document_type]} ·{' '}
                     {bytesToHuman(document.size_bytes)} ·{' '}
-                    {document.status === 'uploaded'
-                      ? 'Uploaded'
-                      : document.status === 'pending_upload'
-                        ? 'Awaiting upload'
-                        : 'Upload failed'}
+                    {document.status === 'available'
+                      ? 'Available'
+                      : document.status === 'uploaded'
+                        ? 'Uploaded'
+                        : document.status === 'pending_upload'
+                          ? 'Awaiting upload'
+                          : document.status.replace(/_/g, ' ')}
                   </p>
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-2">
+                {document.status === 'available' ? (
+                  <button
+                    type="button"
+                    disabled={busyId === document.id}
+                    className="min-h-11 rounded-xl border border-midnight/20 px-3 text-sm font-semibold focus-visible:outline-2 disabled:opacity-50"
+                    onClick={() => {
+                      setBusyId(document.id);
+                      setError(null);
+                      void downloadPrivateFile('documents', document.id, document.original_filename)
+                        .catch((caught: unknown) => setError(messageForPassportError(caught)))
+                        .finally(() => setBusyId(null));
+                    }}
+                    aria-label={`Download ${document.original_filename}`}
+                  >
+                    Download
+                  </button>
+                ) : null}
                 {confirmingDelete === document.id ? (
                   <>
                     <span className="text-xs font-medium text-[#8d3028]">Delete?</span>
@@ -371,7 +399,7 @@ export function DocumentsPage() {
                     type="button"
                     onClick={() => setConfirmingDelete(document.id)}
                     aria-label={`Delete ${document.original_filename}`}
-                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-midnight/50 hover:text-[#8d3028] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-midnight"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-muted hover:text-[#8d3028] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-midnight"
                   >
                     {busyId === document.id ? (
                       <LoaderCircle size={18} className="animate-spin" aria-hidden="true" />
@@ -386,12 +414,12 @@ export function DocumentsPage() {
         </ul>
       )}
 
-      <p className="mt-6 text-xs leading-5 text-midnight/50">
-        FixNear stores only document metadata plus an object in configured storage. Storage keys and
-        provider URLs are never shown. Document contents are visible to FixNear support only when
-        you file a warranty claim that references them. Downloads are not available yet: no signed
-        download endpoint or storage-provider integration exists, so a stored file cannot be
-        retrieved through this interface — keep the original document in a safe place.
+      <p className="mt-6 text-xs leading-5 text-muted">
+        Files stay private. Downloads require your active session and short-lived authorization.
+        Images are re-encoded without EXIF metadata. Local development scanning is a deterministic
+        test adapter, not production malware protection. Files linked to active claims or bookings
+        are retained until the business record permits deletion. Retry creates a new single-use
+        intent.
       </p>
     </>
   );

@@ -103,7 +103,7 @@ function BookingTrendChart({ data }: { data: AdminOverview['booking_trend'] }) {
           strokeWidth="1"
         />
       </svg>
-      <figcaption className="mt-2 flex justify-between text-[0.65rem] text-midnight/50">
+      <figcaption className="mt-2 flex justify-between text-[0.65rem] text-muted">
         {data
           .filter((_, index) => index % labelEvery === 0 || index === data.length - 1)
           .map((point) => (
@@ -128,7 +128,7 @@ function HorizontalBars({
   const max = Math.max(1, ...items.map((item) => item.count));
   const visible = items.filter((item) => item.count > 0);
   if (visible.length === 0) {
-    return <p className="text-sm text-midnight/55">{emptyLabel}</p>;
+    return <p className="text-sm text-muted">{emptyLabel}</p>;
   }
   return (
     <ul className="grid gap-2">
@@ -154,7 +154,7 @@ function HorizontalBars({
 function SatisfactionChart({ data }: { data: AdminOverview['satisfaction_trend'] }) {
   const rated = data.filter((point) => point.average_rating !== null);
   if (rated.length === 0) {
-    return <p className="text-sm text-midnight/55">No published reviews in this range yet.</p>;
+    return <p className="text-sm text-muted">No published reviews in this range yet.</p>;
   }
   const width = 100;
   const height = 40;
@@ -199,7 +199,7 @@ function SatisfactionChart({ data }: { data: AdminOverview['satisfaction_trend']
           </circle>
         ))}
       </svg>
-      <figcaption className="mt-2 flex flex-wrap gap-3 text-[0.65rem] text-midnight/50">
+      <figcaption className="mt-2 flex flex-wrap gap-3 text-[0.65rem] text-muted">
         {rated.map((point) => (
           <span key={point.week_start}>
             {new Date(point.week_start).toLocaleDateString('en-IN', {
@@ -240,6 +240,12 @@ export function AdminOverviewPage() {
 
   return (
     <>
+      <Link
+        href="/admin/operations"
+        className="mb-4 inline-flex min-h-11 items-center rounded-xl border border-midnight/20 px-4 text-sm font-semibold underline"
+      >
+        Open marketplace operations: filtered queues, coverage and quality
+      </Link>
       <DashboardPageHeader
         eyebrow="Admin"
         title="Platform overview"
@@ -293,11 +299,11 @@ export function AdminOverviewPage() {
                   key={card.label}
                   className="rounded-2xl border border-midnight/10 bg-white p-4"
                 >
-                  <Icon size={16} aria-hidden="true" className="text-midnight/45" />
+                  <Icon size={16} aria-hidden="true" className="text-muted" />
                   <p className="mt-2 text-lg font-semibold leading-tight text-midnight">
                     {card.value}
                   </p>
-                  <p className="mt-1 text-[0.7rem] leading-4 text-midnight/55">{card.label}</p>
+                  <p className="mt-1 text-[0.7rem] leading-4 text-muted">{card.label}</p>
                 </div>
               );
             })}
@@ -344,7 +350,7 @@ export function AdminOverviewPage() {
               icon={BadgeCheck}
             >
               {overview.technician_performance.length === 0 ? (
-                <p className="text-sm text-midnight/55">
+                <p className="text-sm text-muted">
                   No completed jobs with an assigned technician yet.
                 </p>
               ) : (
@@ -381,7 +387,7 @@ export function AdminOverviewPage() {
               icon={CalendarClock}
             >
               {overview.recent_activity.length === 0 ? (
-                <p className="text-sm text-midnight/55">
+                <p className="text-sm text-muted">
                   No audited activity yet. Admin actions appear here once they happen.
                 </p>
               ) : (
@@ -393,15 +399,15 @@ export function AdminOverviewPage() {
                     >
                       <span className="min-w-0">
                         <span className="font-semibold text-midnight">{entry.action}</span>
-                        <span className="text-midnight/55">
+                        <span className="text-muted">
                           {' '}
                           · {entry.entity_type} · {entry.source}
                         </span>
                         {entry.actor_label ? (
-                          <span className="text-midnight/55"> · {entry.actor_label}</span>
+                          <span className="text-muted"> · {entry.actor_label}</span>
                         ) : null}
                       </span>
-                      <span className="shrink-0 tabular-nums text-midnight/50">
+                      <span className="shrink-0 tabular-nums text-muted">
                         {formatDateTime(entry.created_at)}
                       </span>
                     </li>

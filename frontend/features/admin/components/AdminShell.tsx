@@ -16,13 +16,17 @@ import {
   Wrench,
   X,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { PageEntrance } from '@/components/shared/PageEntrance';
+import { EmptyState, ErrorState, LoadingState } from '@/components/ui/Feedback';
 
 import { Brand } from '@/components/shared/Brand';
 import { Container } from '@/components/layout/Container';
 
 const NAV_SECTIONS: { label: string; href: string; icon: typeof LayoutDashboard }[] = [
   { label: 'Overview', href: '/admin', icon: LayoutDashboard },
+  { label: 'Marketplace operations', href: '/admin/operations', icon: ClipboardList },
   { label: 'Bookings', href: '/admin/bookings', icon: ClipboardList },
   { label: 'Customers', href: '/admin/customers', icon: Users },
   { label: 'Technicians', href: '/admin/technicians', icon: Wrench },
@@ -83,21 +87,44 @@ function Navigation({
 export function AdminShell({ children }: PropsWithChildren) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const reduced = useReducedMotion();
+  const section = NAV_SECTIONS.find((item) => isActive(pathname, item.href))?.label ?? 'Admin';
+  useEffect(() => {
+    if (!menuOpen) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+        trigger.current?.focus();
+      }
+    };
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const resize = () => {
+      if (desktop.matches) setMenuOpen(false);
+    };
+    window.addEventListener('keydown', close);
+    desktop.addEventListener('change', resize);
+    return () => {
+      window.removeEventListener('keydown', close);
+      desktop.removeEventListener('change', resize);
+    };
+  }, [menuOpen]);
 
   return (
-    <div className="min-h-screen bg-[#f8faf7] text-midnight">
+    <div className="workspace min-h-screen bg-paper text-midnight">
       <a href="#admin-main" className="skip-link">
         Skip to admin content
       </a>
-      <header className="border-b border-midnight/8 bg-white">
+      <header className="sticky top-0 z-40 border-b border-midnight/8 bg-white">
         <Container className="flex min-h-[68px] flex-wrap items-center justify-between gap-3 py-3">
           <div className="flex items-center gap-3">
             <Brand />
             <span className="hidden rounded-full border border-midnight/12 bg-[#f4f6f8] px-3 py-1 text-[0.65rem] font-semibold uppercase tracking-wide text-midnight/60 sm:inline-flex">
-              Admin
+              Admin · {section}
             </span>
           </div>
           <button
+            ref={trigger}
             type="button"
             className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-midnight/15 text-midnight lg:hidden"
             aria-expanded={menuOpen}
@@ -108,29 +135,35 @@ export function AdminShell({ children }: PropsWithChildren) {
             <span className="sr-only">Toggle admin navigation</span>
           </button>
         </Container>
-        {menuOpen ? (
-          <div
-            id="admin-mobile-nav"
-            className="border-t border-midnight/8 bg-white px-4 py-4 lg:hidden"
-          >
-            <Navigation
-              pathname={pathname}
-              label="Admin navigation"
-              onNavigate={() => setMenuOpen(false)}
-            />
-            <Link
-              href="/"
-              className="mt-3 block rounded-xl px-3 py-2 text-xs font-semibold text-midnight/60 hover:text-midnight"
+        <AnimatePresence initial={false}>
+          {menuOpen ? (
+            <motion.div
+              initial={reduced ? false : { opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reduced ? 0 : 0.2 }}
+              id="admin-mobile-nav"
+              className="max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-midnight/8 bg-white px-4 py-4 lg:hidden"
             >
-              ← Back to FixNear
-            </Link>
-          </div>
-        ) : null}
+              <Navigation
+                pathname={pathname}
+                label="Admin navigation"
+                onNavigate={() => setMenuOpen(false)}
+              />
+              <Link
+                href="/"
+                className="mt-3 block rounded-xl px-3 py-2 text-xs font-semibold text-midnight/60 hover:text-midnight"
+              >
+                ← Back to FixNear
+              </Link>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
       </header>
 
       <Container className="grid gap-6 py-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:py-8">
         <aside className="hidden lg:block">
-          <div className="sticky top-6 rounded-2xl border border-midnight/10 bg-white p-4">
+          <div className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-2xl border border-midnight/10 bg-white p-4">
             <Navigation pathname={pathname} label="Admin navigation" />
             <Link
               href="/"
@@ -141,10 +174,10 @@ export function AdminShell({ children }: PropsWithChildren) {
           </div>
         </aside>
         <main id="admin-main" tabIndex={-1} className="min-w-0 outline-none">
-          {children}
+          <PageEntrance>{children}</PageEntrance>
         </main>
       </Container>
-      <footer className="border-t border-midnight/8 bg-white px-4 py-5 text-center text-xs leading-5 text-midnight/50">
+      <footer className="border-t border-midnight/8 bg-white px-4 py-5 text-center text-xs leading-5 text-muted">
         FixNear admin tools · all operations are restricted to the server-managed admin role and are
         recorded in the audit log.
       </footer>
@@ -153,38 +186,11 @@ export function AdminShell({ children }: PropsWithChildren) {
 }
 
 export function AdminEmptyState({ title, hint }: { title: string; hint?: ReactNode }) {
-  return (
-    <div className="rounded-2xl border border-dashed border-midnight/15 bg-white p-8 text-center">
-      <p className="text-sm font-semibold text-midnight">{title}</p>
-      {hint ? <p className="mt-1 text-xs leading-5 text-midnight/55">{hint}</p> : null}
-    </div>
-  );
+  return <EmptyState title={title} description={hint} />;
 }
-
 export function AdminErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
-  return (
-    <div role="alert" className="rounded-2xl border border-[#d99b93] bg-[#fff3f1] p-6 text-center">
-      <p className="text-sm font-semibold text-[#8d3028]">{message}</p>
-      {onRetry ? (
-        <button
-          type="button"
-          onClick={onRetry}
-          className="mt-3 inline-flex min-h-10 items-center rounded-xl border border-[#d99b93] bg-white px-4 text-xs font-semibold text-[#8d3028] hover:bg-[#fdf0ee] focus-visible:outline-2 focus-visible:outline-midnight"
-        >
-          Try again
-        </button>
-      ) : null}
-    </div>
-  );
+  return <ErrorState message={message} onRetry={onRetry} />;
 }
-
 export function AdminLoadingState({ label = 'Loading…' }: { label?: string }) {
-  return (
-    <div
-      role="status"
-      className="flex min-h-40 items-center justify-center rounded-2xl border border-midnight/10 bg-white p-8 text-sm text-midnight/60"
-    >
-      {label}
-    </div>
-  );
+  return <LoadingState label={label} />;
 }

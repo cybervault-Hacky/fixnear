@@ -82,6 +82,7 @@ def _eligible_rows(
             UserRole.role_code == "technician",
             TechnicianProfile.verification_status == "approved",
             TechnicianSkill.service_id == service.id,
+            TechnicianCoverageArea.is_active.is_(True),
         )
     )
     if technician_user_id is not None:

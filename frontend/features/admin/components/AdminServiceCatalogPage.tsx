@@ -149,9 +149,9 @@ function AdminTextarea({
         onChange={(event) => onChange(event.currentTarget.value)}
         rows={rows}
         required={required}
-        className="w-full min-w-0 resize-y rounded-xl border border-midnight/15 bg-white px-3.5 py-3 text-sm leading-6 text-midnight outline-none transition placeholder:text-midnight/40 focus:border-midnight/50 focus:ring-2 focus:ring-lime/55 motion-reduce:transition-none"
+        className="w-full min-w-0 resize-y rounded-xl border border-midnight/15 bg-white px-3.5 py-3 text-sm leading-6 text-midnight outline-none transition placeholder:text-muted focus:border-midnight/50 focus:ring-2 focus:ring-lime/55 motion-reduce:transition-none"
       />
-      {helperText ? <p className="text-xs leading-5 text-midnight/55">{helperText}</p> : null}
+      {helperText ? <p className="text-xs leading-5 text-muted">{helperText}</p> : null}
     </div>
   );
 }
@@ -193,7 +193,7 @@ function TextInput({
         step={type === 'number' ? 1 : undefined}
         className="min-h-12 w-full min-w-0 rounded-xl border border-midnight/15 bg-white px-3.5 text-sm text-midnight outline-none transition focus:border-midnight/50 focus:ring-2 focus:ring-lime/55 motion-reduce:transition-none"
       />
-      {helperText ? <p className="text-xs leading-5 text-midnight/55">{helperText}</p> : null}
+      {helperText ? <p className="text-xs leading-5 text-muted">{helperText}</p> : null}
     </div>
   );
 }
@@ -589,12 +589,12 @@ export function AdminServiceCatalogPage() {
                             {category.title}
                           </h3>
                           <span
-                            className={`rounded-full px-2.5 py-1 text-[0.65rem] font-semibold ${category.is_active ? 'bg-[#edf6e4] text-midnight' : 'bg-[#f1f3f5] text-midnight/55'}`}
+                            className={`rounded-full px-2.5 py-1 text-[0.65rem] font-semibold ${category.is_active ? 'bg-[#edf6e4] text-midnight' : 'bg-[#f1f3f5] text-muted'}`}
                           >
                             {category.is_active ? 'Active' : 'Inactive'}
                           </span>
                         </div>
-                        <p className="mt-1 text-xs text-midnight/50">
+                        <p className="mt-1 text-xs text-muted">
                           {category.slug} · order {category.display_order}
                         </p>
                         {category.description ? (
@@ -857,12 +857,12 @@ export function AdminServiceCatalogPage() {
                             {service.title}
                           </h3>
                           <span
-                            className={`rounded-full px-2.5 py-1 text-[0.65rem] font-semibold ${service.is_active ? 'bg-[#edf6e4] text-midnight' : 'bg-[#f1f3f5] text-midnight/55'}`}
+                            className={`rounded-full px-2.5 py-1 text-[0.65rem] font-semibold ${service.is_active ? 'bg-[#edf6e4] text-midnight' : 'bg-[#f1f3f5] text-muted'}`}
                           >
                             {service.is_active ? 'Active' : 'Inactive'}
                           </span>
                         </div>
-                        <p className="mt-1 text-xs text-midnight/50">
+                        <p className="mt-1 text-xs text-muted">
                           {service.slug} · {service.category.title} · order {service.display_order}
                         </p>
                         <p className="mt-2 text-xs leading-5 text-midnight/65">
@@ -896,7 +896,7 @@ export function AdminServiceCatalogPage() {
             )}
           </DashboardCard>
 
-          <p className="flex items-start gap-2 text-xs leading-5 text-midnight/50">
+          <p className="flex items-start gap-2 text-xs leading-5 text-muted">
             <Database aria-hidden="true" className="mt-0.5 shrink-0" size={14} />
             Changes are stored through admin-only endpoints. Deactivation is reversible and public
             reads remain active-only.

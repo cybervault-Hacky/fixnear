@@ -175,7 +175,7 @@ export function NearbyTechnicianDiscovery({
     >
       <Container>
         <div className="max-w-3xl">
-          <p className="mb-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.15em] text-midnight/55">
+          <p className="mb-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.15em] text-muted">
             <MapPin aria-hidden="true" size={14} />
             Service-area discovery
           </p>
@@ -235,11 +235,7 @@ export function NearbyTechnicianDiscovery({
               )}
               {permissionStatus === 'requesting' ? 'Requesting location…' : 'Use my location'}
             </button>
-            <p
-              role="status"
-              aria-live="polite"
-              className="-mt-2 text-xs leading-5 text-midnight/55"
-            >
+            <p role="status" aria-live="polite" className="-mt-2 text-xs leading-5 text-muted">
               {permissionMessage ||
                 'Your browser is not asked until you tap the button. You can always search manually.'}
             </p>
@@ -361,7 +357,7 @@ export function NearbyTechnicianDiscovery({
                         ? 'No matching service areas'
                         : `${result.total} matching ${result.total === 1 ? 'service area' : 'service areas'}`}
                     </h3>
-                    <p className="mt-1 text-xs leading-5 text-midnight/55">{result.note}</p>
+                    <p className="mt-1 text-xs leading-5 text-muted">{result.note}</p>
                   </div>
                   {result.total > 0 ? (
                     <div
@@ -431,7 +427,7 @@ export function NearbyTechnicianDiscovery({
                         result.location_mode === 'coordinates' ? deviceLocation : null
                       }
                     />
-                    <p className="mt-2 text-xs leading-5 text-midnight/50">
+                    <p className="mt-2 text-xs leading-5 text-muted">
                       Markers are approximate service-area centers supplied by technicians; they do
                       not show technician homes, current position or availability.
                     </p>
@@ -459,7 +455,7 @@ export function NearbyTechnicianDiscovery({
                             <p className="mt-1 text-sm leading-6 text-midnight/65">
                               {technician.professional_description}
                             </p>
-                            <p className="mt-2 text-xs leading-5 text-midnight/55">
+                            <p className="mt-2 text-xs leading-5 text-muted">
                               Availability unknown · Service area: {technician.coverage_area}
                               {technician.years_experience !== null
                                 ? ` · ${technician.years_experience} years' experience`
@@ -484,7 +480,7 @@ export function NearbyTechnicianDiscovery({
             ) : (
               <div className="grid min-h-60 place-items-center rounded-2xl border border-dashed border-midnight/20 bg-white p-6 text-center sm:min-h-72">
                 <div className="max-w-md">
-                  <MapPin aria-hidden="true" size={22} className="mx-auto text-midnight/45" />
+                  <MapPin aria-hidden="true" size={22} className="mx-auto text-muted" />
                   <p className="mt-3 text-sm font-semibold text-midnight">
                     Search area-specific service coverage
                   </p>

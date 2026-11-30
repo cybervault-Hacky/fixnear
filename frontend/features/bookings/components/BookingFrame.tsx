@@ -18,7 +18,7 @@ export function BookingFrame({ children, narrow = false }: BookingFrameProps) {
       <main
         id="booking-main"
         tabIndex={-1}
-        className="min-h-[70vh] bg-[#f8faf7] py-8 outline-none sm:py-12"
+        className="workspace min-h-[70vh] bg-[#f8faf7] py-8 outline-none sm:py-12"
       >
         <Container className={narrow ? 'max-w-[900px]' : 'max-w-[1240px]'}>{children}</Container>
       </main>

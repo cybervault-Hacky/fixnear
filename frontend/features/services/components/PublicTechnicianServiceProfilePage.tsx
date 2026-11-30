@@ -95,7 +95,7 @@ export function PublicTechnicianServiceProfilePage({
                   : ''}
               </p>
               <div className="mt-6 flex items-start gap-3 rounded-2xl bg-[#f8faf7] p-4">
-                <Wrench aria-hidden="true" size={18} className="mt-0.5 shrink-0 text-midnight/55" />
+                <Wrench aria-hidden="true" size={18} className="mt-0.5 shrink-0 text-muted" />
                 <p className="whitespace-pre-wrap break-words text-sm leading-6 text-midnight/75">
                   {profile.professional_description}
                 </p>
@@ -111,11 +111,7 @@ export function PublicTechnicianServiceProfilePage({
                       key={`${area.area_name}|${area.city}|${area.postal_code}`}
                       className="flex items-start gap-2 rounded-xl border border-midnight/10 p-3 text-sm leading-5 text-midnight/70"
                     >
-                      <MapPin
-                        aria-hidden="true"
-                        size={16}
-                        className="mt-0.5 shrink-0 text-midnight/45"
-                      />
+                      <MapPin aria-hidden="true" size={16} className="mt-0.5 shrink-0 text-muted" />
                       <span>
                         {area.area_name}, {area.city}, {area.state}
                         {area.postal_code ? ` · ${area.postal_code}` : ''}
@@ -125,7 +121,7 @@ export function PublicTechnicianServiceProfilePage({
                 </ul>
               </section>
 
-              <p className="mt-6 border-t border-midnight/8 pt-4 text-xs leading-5 text-midnight/55">
+              <p className="mt-6 border-t border-midnight/8 pt-4 text-xs leading-5 text-muted">
                 {profile.note} This page does not show a home address, contact details, live
                 location, availability, ETA or a confirmed appointment.
               </p>

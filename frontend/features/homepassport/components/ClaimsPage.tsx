@@ -148,7 +148,7 @@ export function ClaimsPage() {
                           ? `${claimStatusLabels[entry.from_status]} → ${claimStatusLabels[entry.to_status]}`
                           : claimStatusLabels[entry.to_status]}
                       </span>
-                      <span className="block text-midnight/55">
+                      <span className="block text-muted">
                         {entry.actor_role === 'admin' ? 'FixNear support' : 'You'} ·{' '}
                         {formatDateTime(entry.created_at)}
                         {entry.note ? ` · “${entry.note}”` : ''}

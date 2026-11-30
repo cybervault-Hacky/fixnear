@@ -62,7 +62,7 @@ export function PriceLockSection() {
                       <ReceiptText aria-hidden="true" size={21} />
                     </span>
                     <div>
-                      <p className="text-xs font-medium text-midnight/55">Illustrative estimate</p>
+                      <p className="text-xs font-medium text-muted">Illustrative estimate</p>
                       <h3 className="mt-1 text-base font-semibold text-midnight">
                         AC repair · sample
                       </h3>
@@ -102,7 +102,7 @@ export function PriceLockSection() {
                   </div>
                 </div>
               </div>
-              <p className="mt-4 text-center text-xs leading-5 text-midnight/55">
+              <p className="mt-4 text-center text-xs leading-5 text-muted">
                 Sample amounts are illustrative only—not a FixNear quote or a published price.
               </p>
             </div>

@@ -124,7 +124,7 @@ export function CustomerBookingListPage() {
                     {formatWindow(booking.preferred_start, booking.preferred_end)} ·{' '}
                     {booking.timezone_name}
                   </span>
-                  <span className="mt-1 block text-sm text-midnight/55">
+                  <span className="mt-1 block text-sm text-muted">
                     {booking.address_locality && booking.city
                       ? `${booking.address_locality}, ${booking.city}`
                       : 'Service location'}
@@ -139,7 +139,7 @@ export function CustomerBookingListPage() {
                   ) : null}
                 </span>
               </span>
-              <span className="mt-4 flex flex-col gap-2 border-t border-midnight/8 pt-4 text-xs text-midnight/55 sm:flex-row sm:items-center sm:justify-between">
+              <span className="mt-4 flex flex-col gap-2 border-t border-midnight/8 pt-4 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
                 <span className="inline-flex items-center gap-2">
                   <CalendarDays aria-hidden="true" size={14} />
                   Preferred window · not confirmed
@@ -157,7 +157,7 @@ export function CustomerBookingListPage() {
               </span>
             </Link>
           ))}
-          <p className="text-right text-xs text-midnight/45">
+          <p className="text-right text-xs text-muted">
             Showing {bookings.items.length} of {bookings.total} request(s).
           </p>
           {bookings.items.length < bookings.total ? (

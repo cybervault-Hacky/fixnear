@@ -18,7 +18,7 @@ export function ServiceProblems({ problems }: ServiceProblemsProps) {
             <span className="grid size-10 place-items-center rounded-xl bg-[#f1f5ed] text-midnight">
               <CircleAlert aria-hidden="true" size={19} strokeWidth={1.8} />
             </span>
-            <span className="text-xs font-semibold tabular-nums text-midnight/35">
+            <span className="text-xs font-semibold tabular-nums text-muted">
               {String(index + 1).padStart(2, '0')}
             </span>
           </div>

@@ -157,6 +157,8 @@ def finish(
             NotificationDelivery.id == delivery_id,
             NotificationDelivery.state == "processing",
             NotificationDelivery.lease_token == token,
+            # Expiry itself revokes completion rights, even before recovery runs.
+            NotificationDelivery.lease_expires_at > now,
         )
         .values(
             state=state,

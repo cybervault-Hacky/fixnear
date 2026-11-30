@@ -275,7 +275,7 @@ function SummaryTile({ icon: Icon, eyebrow, title, detail, href, action }: Summa
   return (
     <article className="min-w-0 rounded-2xl border border-midnight/10 bg-white p-4 shadow-[0_8px_30px_rgba(16,24,39,0.025)] sm:p-5">
       <div className="flex items-center justify-between gap-3">
-        <span className="text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-midnight/50">
+        <span className="text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-muted">
           {eyebrow}
         </span>
         <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#f1f5ed] text-midnight">
@@ -301,7 +301,7 @@ type ProfileSummaryItemProps = {
 function ProfileSummaryItem({ label, value }: ProfileSummaryItemProps) {
   return (
     <div className="min-w-0">
-      <dt className="text-xs font-medium text-midnight/50">{label}</dt>
+      <dt className="text-xs font-medium text-muted">{label}</dt>
       <dd className="mt-1 break-words text-sm font-semibold text-midnight">{value}</dd>
     </div>
   );

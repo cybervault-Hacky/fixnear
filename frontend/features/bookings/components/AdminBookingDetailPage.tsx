@@ -13,6 +13,8 @@ import {
   UserRound,
 } from 'lucide-react';
 
+import { BookingOperationsTools } from '@/features/bookings/components/BookingOperationsTools';
+import { BookingMedia } from '@/features/bookings/components/BookingMedia';
 import { DashboardCard } from '@/features/dashboard/components/DashboardCard';
 import { DashboardPageHeader } from '@/features/dashboard/components/DashboardPageHeader';
 import { AdminShell } from '@/features/admin/components/AdminShell';
@@ -136,8 +138,10 @@ export function AdminBookingDetailPage({ bookingId }: AdminBookingDetailPageProp
 
   const assign = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!selectedTechnician) {
-      setActionError('Choose an eligible technician before assigning this booking.');
+    if (!selectedTechnician || assignmentNote.trim().length < 10) {
+      setActionError(
+        'Choose an eligible technician and enter a meaningful assignment reason (at least 10 characters).',
+      );
       return;
     }
     assignKey.current ??= newIdempotencyKey();
@@ -367,18 +371,16 @@ export function AdminBookingDetailPage({ bookingId }: AdminBookingDetailPageProp
           </div>
           <dl className="mt-5 grid gap-4 border-t border-midnight/8 pt-5 sm:grid-cols-2 lg:grid-cols-3">
             <div>
-              <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-midnight/45">
+              <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">
                 Customer
               </dt>
               <dd className="mt-1 text-sm text-midnight/75">
                 {booking.customer_display_name ?? 'Name not provided'}
               </dd>
-              <dd className="mt-1 break-all text-xs text-midnight/45">
-                {booking.customer_user_id}
-              </dd>
+              <dd className="mt-1 break-all text-xs text-muted">{booking.customer_user_id}</dd>
             </div>
             <div>
-              <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-midnight/45">
+              <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">
                 Preferred date and time
               </dt>
               <dd className="mt-1 text-sm leading-6 text-midnight/75">
@@ -388,7 +390,7 @@ export function AdminBookingDetailPage({ bookingId }: AdminBookingDetailPageProp
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-midnight/45">
+              <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">
                 Current quote
               </dt>
               <dd className="mt-1 text-sm text-midnight/75">
@@ -398,20 +400,20 @@ export function AdminBookingDetailPage({ bookingId }: AdminBookingDetailPageProp
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-midnight/45">
+              <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">
                 Assigned technician
               </dt>
               <dd className="mt-1 text-sm text-midnight/75">
                 {booking.assigned_technician_name ?? 'Unassigned'}
               </dd>
               {booking.assigned_technician_user_id ? (
-                <dd className="mt-1 break-all text-xs text-midnight/45">
+                <dd className="mt-1 break-all text-xs text-muted">
                   {booking.assigned_technician_user_id}
                 </dd>
               ) : null}
             </div>
             <div>
-              <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-midnight/45">
+              <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">
                 Service guide
               </dt>
               <dd className="mt-1 text-sm text-midnight/75">
@@ -419,7 +421,7 @@ export function AdminBookingDetailPage({ bookingId }: AdminBookingDetailPageProp
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-midnight/45">
+              <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">
                 Record version
               </dt>
               <dd className="mt-1 text-sm tabular-nums text-midnight/75">{booking.version}</dd>
@@ -455,7 +457,7 @@ export function AdminBookingDetailPage({ bookingId }: AdminBookingDetailPageProp
               ) : null}
             </address>
           ) : (
-            <p className="mt-4 border-t border-midnight/8 pt-4 text-sm text-midnight/55">
+            <p className="mt-4 border-t border-midnight/8 pt-4 text-sm text-muted">
               The exact customer service address is unavailable in this response.
             </p>
           )}
@@ -494,7 +496,7 @@ export function AdminBookingDetailPage({ bookingId }: AdminBookingDetailPageProp
               No manual visit status or ETA has been recorded.
             </p>
           )}
-          <p className="mt-3 rounded-xl bg-[#f8faf7] p-3 text-xs leading-5 text-midnight/55">
+          <p className="mt-3 rounded-xl bg-[#f8faf7] p-3 text-xs leading-5 text-muted">
             Continuous live tracking is unavailable. Technicians may separately share a one-time
             booking-scoped location; this visit workflow records only manual updates.
           </p>
@@ -545,7 +547,7 @@ export function AdminBookingDetailPage({ bookingId }: AdminBookingDetailPageProp
                 </label>
               ) : null}
               <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-xs leading-5 text-midnight/50">
+                <p className="text-xs leading-5 text-muted">
                   An ETA is a manual estimate, not live tracking or an availability guarantee.
                 </p>
                 <button
@@ -558,11 +560,11 @@ export function AdminBookingDetailPage({ bookingId }: AdminBookingDetailPageProp
               </div>
             </form>
           ) : canUpdateVisit ? (
-            <p className="mt-4 rounded-xl bg-[#f8faf7] p-3 text-xs leading-5 text-midnight/55">
+            <p className="mt-4 rounded-xl bg-[#f8faf7] p-3 text-xs leading-5 text-muted">
               This visit is {currentVisitStatus}. Further status changes are not allowed.
             </p>
           ) : !booking.visit ? (
-            <p className="mt-4 rounded-xl bg-[#f8faf7] p-3 text-xs leading-5 text-midnight/55">
+            <p className="mt-4 rounded-xl bg-[#f8faf7] p-3 text-xs leading-5 text-muted">
               Visit updates are available after the assigned technician accepts the booking.
             </p>
           ) : null}
@@ -571,7 +573,7 @@ export function AdminBookingDetailPage({ bookingId }: AdminBookingDetailPageProp
         {canAssign ? (
           <DashboardCard
             title={booking.assigned_technician_user_id ? 'Reassign booking' : 'Assign a technician'}
-            description="Only active, approved technicians with the relevant service skill and coverage are eligible. Assignment is admin-controlled; no time availability is implied."
+            description="Active approved technicians must match skills, active coverage and known recurring preferences. Overlapping active booking windows are blocked. These checks are not confirmed real-time availability."
             icon={UserRound}
           >
             {eligibleLoading ? (
@@ -622,10 +624,12 @@ export function AdminBookingDetailPage({ bookingId }: AdminBookingDetailPageProp
                 </div>
                 <div className="grid min-w-0 gap-2 sm:col-span-2">
                   <label htmlFor="assignment-note" className="text-sm font-semibold text-midnight">
-                    Admin assignment note · optional
+                    Admin assignment reason · required
                   </label>
                   <textarea
                     id="assignment-note"
+                    required
+                    minLength={10}
                     value={assignmentNote}
                     maxLength={500}
                     onChange={(event) => {
@@ -662,7 +666,7 @@ export function AdminBookingDetailPage({ bookingId }: AdminBookingDetailPageProp
               {booking.quotes.map((quote) => (
                 <div key={quote.id} className="grid gap-2">
                   <PriceLockQuoteCard quote={quote} />
-                  <p className="break-all text-xs leading-5 text-midnight/55">
+                  <p className="break-all text-xs leading-5 text-muted">
                     Prepared / revised by user {quote.created_by_user_id}
                     {quote.decision_by_user_id
                       ? ` · Decision recorded by user ${quote.decision_by_user_id}`
@@ -676,7 +680,7 @@ export function AdminBookingDetailPage({ bookingId }: AdminBookingDetailPageProp
               No quotation has been issued. No price is fabricated or inferred.
             </p>
           )}
-          <p className="mt-4 text-xs leading-5 text-midnight/50">
+          <p className="mt-4 text-xs leading-5 text-muted">
             Quote oversight is read-only here. The API stores quote totals and decisions; this
             interface does not process payments or refunds.
           </p>
@@ -769,6 +773,8 @@ export function AdminBookingDetailPage({ bookingId }: AdminBookingDetailPageProp
           description="The sequence is assigned by the booking record and includes sensitive administrative events for authorized admins."
           icon={CalendarDays}
         >
+          <BookingOperationsTools bookingId={bookingId} />
+          <BookingMedia bookingId={bookingId} />
           <BookingTimeline events={booking.events} showActors />
         </DashboardCard>
       </div>

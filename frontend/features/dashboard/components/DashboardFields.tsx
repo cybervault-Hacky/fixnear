@@ -48,14 +48,14 @@ export function DashboardTextField({
         maxLength={maxLength}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        className="min-h-12 w-full min-w-0 rounded-xl border border-midnight/15 bg-white px-3.5 text-sm text-midnight outline-none transition placeholder:text-midnight/40 hover:border-midnight/25 focus:border-midnight/50 focus:ring-2 focus:ring-lime/55 motion-reduce:transition-none"
+        className="ui-field"
       />
       {error ? (
         <p id={`${id}-error`} className="text-xs leading-5 text-[#a3332a]">
           {error}
         </p>
       ) : helperText ? (
-        <p id={`${id}-help`} className="text-xs leading-5 text-midnight/55">
+        <p id={`${id}-help`} className="text-xs leading-5 text-muted">
           {helperText}
         </p>
       ) : null}
@@ -96,7 +96,7 @@ export function DashboardSelectField({
         onChange={onChange}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        className="min-h-12 w-full min-w-0 rounded-xl border border-midnight/15 bg-white px-3.5 text-sm text-midnight outline-none transition hover:border-midnight/25 focus:border-midnight/50 focus:ring-2 focus:ring-lime/55 motion-reduce:transition-none"
+        className="ui-field"
       >
         {options.map((option) => (
           <option key={option} value={option}>
