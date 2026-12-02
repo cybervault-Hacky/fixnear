@@ -170,3 +170,16 @@ test('resend uses shared fail-closed rate gate', async (t) => {
   assert.equal(result.headers.get('retry-after'), '17');
   assert.equal(calls, 1);
 });
+
+for (const handler of [handleSignup, handleSignupResend]) {
+  test(`${handler.name} never presents a provider throttle as successful delivery`, async (t) => {
+    setup(t);
+    globalThis.fetch = async (url) =>
+      String(url).endsWith('/attempt')
+        ? new Response(null, { status: 204 })
+        : new Response('{}', { status: 429 });
+    const result = await handler(req(handler === handleSignup ? signup : { email: verify.email }));
+    assert.equal(result.status, 429);
+    assert.equal((await result.json()).error, 'rate_limited');
+  });
+}

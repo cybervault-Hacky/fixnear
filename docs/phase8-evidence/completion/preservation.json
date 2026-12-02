@@ -1,0 +1,8 @@
+{
+  "request_start_files": 652,
+  "missing": [],
+  "modified_existing": [
+    "docs/PHASE8_FINAL_VERIFICATION.md",
+    "frontend/features/bookings/components/TechnicianBookingListPage.tsx"
+  ]
+}

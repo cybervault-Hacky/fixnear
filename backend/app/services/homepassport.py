@@ -20,6 +20,8 @@ from app.models import (
     BookingQuote,
     BookingQuoteLineItem,
     CustomerProfile,
+    HouseholdProfile,
+    WarrantyRevision,
     HomePassportAuditEvent,
     MaintenanceReminder,
     ReplacedPart,
@@ -44,6 +46,7 @@ from app.schemas.homepassport import (
     WarrantyClaimRespondRequest,
     WarrantyCreateRequest,
     WarrantyUpdateRequest,
+    HouseholdRequest,
 )
 from app.services.document_storage import DocumentStorage
 
@@ -60,6 +63,40 @@ CLAIM_STATUS_TO_WARRANTY_STATUS = {
     "closed": "closed",
 }
 CLOSED_CLAIM_STATUSES = frozenset({"approved", "rejected", "closed"})
+
+
+def read_household(session: Session, actor: AppUser) -> HouseholdProfile | None:
+    _require_customer_profile(session, actor)
+    return session.get(HouseholdProfile, actor.id)
+
+
+def save_household(
+    session: Session, actor: AppUser, request: HouseholdRequest
+) -> HouseholdProfile:
+    # Parent row serializes first-create and updates, including concurrent tabs.
+    session.scalar(
+        select(CustomerProfile)
+        .where(CustomerProfile.user_id == actor.id)
+        .with_for_update()
+    )
+    _require_customer_profile(session, actor)
+    profile = session.get(HouseholdProfile, actor.id, populate_existing=True)
+    if profile is None:
+        profile = HouseholdProfile(customer_user_id=actor.id)
+        session.add(profile)
+    profile.name = request.name
+    profile.notes = request.notes
+    _audit(
+        session,
+        actor=actor,
+        entity_type="household",
+        entity_id=actor.id,
+        action="household.saved",
+        changed_fields=["name", "notes"],
+        note=None,
+    )
+    session.flush()
+    return profile
 
 
 def service_today() -> date:
@@ -287,9 +324,7 @@ def compute_warranty_status(
     return "expired"
 
 
-def _latest_claim(
-    session: Session, warranty_id: UUID
-) -> WarrantyClaim | None:
+def _latest_claim(session: Session, warranty_id: UUID) -> WarrantyClaim | None:
     return session.scalar(
         select(WarrantyClaim)
         .where(WarrantyClaim.warranty_id == warranty_id)
@@ -311,13 +346,41 @@ def _open_claim(session: Session, warranty_id: UUID) -> WarrantyClaim | None:
 
 
 def _warranty_payload(
-    session: Session, warranty: WarrantyRecord, *, as_of: date | None = None
+    session: Session,
+    warranty: WarrantyRecord,
+    *,
+    as_of: date | None = None,
+    context: dict | None = None,
 ) -> dict[str, Any]:
     today = as_of or service_today()
-    latest = _latest_claim(session, warranty.id)
-    open_claim = _open_claim(session, warranty.id)
-    appliance = session.get(Appliance, warranty.appliance_id) if warranty.appliance_id else None
-    part = session.get(ReplacedPart, warranty.part_id) if warranty.part_id else None
+    latest = (
+        _latest_claim(session, warranty.id)
+        if context is None
+        else context["latest"].get(warranty.id)
+    )
+    open_claim = (
+        _open_claim(session, warranty.id)
+        if context is None
+        else context["open"].get(warranty.id)
+    )
+    appliance = (
+        (
+            session.get(Appliance, warranty.appliance_id)
+            if context is None
+            else context["appliances"].get(warranty.appliance_id)
+        )
+        if warranty.appliance_id
+        else None
+    )
+    part = (
+        (
+            session.get(ReplacedPart, warranty.part_id)
+            if context is None
+            else context["parts"].get(warranty.part_id)
+        )
+        if warranty.part_id
+        else None
+    )
     status_value = compute_warranty_status(
         start_date=warranty.start_date,
         end_date=warranty.end_date,
@@ -340,12 +403,70 @@ def _warranty_payload(
         "verification_status": warranty.verification_status,
         "status": status_value,
         "days_remaining": (warranty.end_date - today).days,
+        "expiring_soon": warranty.start_date <= today <= warranty.end_date
+        and (warranty.end_date - today).days <= 30,
         "claim_eligible": today >= warranty.start_date and open_claim is None,
         "open_claim_id": open_claim.id if open_claim else None,
         "latest_claim_status": latest.status if latest else None,
         "created_at": warranty.created_at,
         "updated_at": warranty.updated_at,
     }
+
+
+def _warranty_batch(
+    session: Session, warranties: list[WarrantyRecord]
+) -> list[dict[str, Any]]:
+    if not warranties:
+        return []
+    ids = [w.id for w in warranties]
+    # Window rank bounds result size independently of a warranty's claim history.
+    ranked = (
+        select(
+            WarrantyClaim.id.label("id"),
+            func.row_number()
+            .over(
+                partition_by=WarrantyClaim.warranty_id,
+                order_by=(WarrantyClaim.submitted_at.desc(), WarrantyClaim.id.desc()),
+            )
+            .label("rank"),
+        )
+        .where(WarrantyClaim.warranty_id.in_(ids))
+        .subquery()
+    )
+    latest = session.scalars(
+        select(WarrantyClaim)
+        .join(ranked, ranked.c.id == WarrantyClaim.id)
+        .where(ranked.c.rank == 1)
+    ).all()
+    opened = session.scalars(
+        select(WarrantyClaim).where(
+            WarrantyClaim.warranty_id.in_(ids),
+            WarrantyClaim.status.in_(sorted(OPEN_CLAIM_STATUSES)),
+        )
+    ).all()
+    context = {
+        "latest": {c.warranty_id: c for c in latest},
+        "open": {c.warranty_id: c for c in opened},
+        "appliances": {
+            a.id: a
+            for a in session.scalars(
+                select(Appliance).where(
+                    Appliance.id.in_(
+                        [w.appliance_id for w in warranties if w.appliance_id]
+                    )
+                )
+            )
+        },
+        "parts": {
+            p.id: p
+            for p in session.scalars(
+                select(ReplacedPart).where(
+                    ReplacedPart.id.in_([w.part_id for w in warranties if w.part_id])
+                )
+            )
+        },
+    }
+    return [_warranty_payload(session, w, context=context) for w in warranties]
 
 
 def _claim_history_payload(entry: WarrantyClaimHistory) -> dict[str, Any]:
@@ -392,9 +513,7 @@ def _claim_payload(session: Session, claim: WarrantyClaim) -> dict[str, Any]:
     }
 
 
-def _claim_detail(
-    session: Session, claim: WarrantyClaim
-) -> dict[str, Any]:
+def _claim_detail(session: Session, claim: WarrantyClaim) -> dict[str, Any]:
     return _claim_payload(session, claim)
 
 
@@ -408,6 +527,9 @@ def list_appliances(
     actor: AppUser,
     *,
     include_archived: bool = False,
+    limit: int = 50,
+    offset: int = 0,
+    q: str = "",
 ) -> dict[str, Any]:
     _require_customer_profile(session, actor)
     statement = select(Appliance).where(Appliance.customer_user_id == actor.id)
@@ -419,9 +541,22 @@ def list_appliances(
     if not include_archived:
         statement = statement.where(Appliance.is_archived.is_(False))
         count_statement = count_statement.where(Appliance.is_archived.is_(False))
+    if q.strip():
+        term = q.strip().lower()
+        match = (
+            func.lower(Appliance.name).contains(term, autoescape=True)
+            | func.lower(Appliance.brand).contains(term, autoescape=True)
+            | func.lower(Appliance.model_number).contains(term, autoescape=True)
+        )
+        statement = statement.where(match)
+        count_statement = count_statement.where(match)
     total = session.scalar(count_statement) or 0
     items = list(
-        session.scalars(statement.order_by(Appliance.updated_at.desc())).all()
+        session.scalars(
+            statement.order_by(Appliance.updated_at.desc(), Appliance.id)
+            .limit(limit)
+            .offset(offset)
+        ).all()
     )
     return {"items": [_appliance_payload(item) for item in items], "total": total}
 
@@ -436,26 +571,52 @@ def create_appliance(
     )
     session.add(appliance)
     session.flush()
+    _audit(
+        session,
+        actor=actor,
+        entity_type="appliance",
+        entity_id=appliance.id,
+        action="appliance.created",
+        changed_fields=request.model_fields_set,
+        note=None,
+    )
     return appliance
 
 
 def get_appliance_detail(
-    session: Session, actor: AppUser, appliance_id: UUID
+    session: Session,
+    actor: AppUser,
+    appliance_id: UUID,
+    *,
+    limit: int = 25,
+    history_offset: int = 0,
+    parts_offset: int = 0,
+    warranties_offset: int = 0,
+    reminders_offset: int = 0,
+    documents_offset: int = 0,
 ) -> dict[str, Any]:
     _require_customer_profile(session, actor)
-    appliance = _get_owned_appliance(session, actor, appliance_id, include_archived=True)
+    appliance = _get_owned_appliance(
+        session, actor, appliance_id, include_archived=True
+    )
     history = list(
         session.scalars(
             select(ApplianceServiceHistory)
             .where(ApplianceServiceHistory.appliance_id == appliance.id)
-            .order_by(ApplianceServiceHistory.service_date.desc())
+            .order_by(
+                ApplianceServiceHistory.service_date.desc(), ApplianceServiceHistory.id
+            )
+            .limit(limit + 1)
+            .offset(history_offset)
         ).all()
     )
     parts = list(
         session.scalars(
             select(ReplacedPart)
             .where(ReplacedPart.appliance_id == appliance.id)
-            .order_by(ReplacedPart.replacement_date.desc())
+            .order_by(ReplacedPart.replacement_date.desc(), ReplacedPart.id)
+            .limit(limit + 1)
+            .offset(parts_offset)
         ).all()
     )
     warranties = list(
@@ -469,28 +630,51 @@ def get_appliance_detail(
                     )
                 )
             )
-            .order_by(WarrantyRecord.end_date.asc())
+            .order_by(WarrantyRecord.end_date.asc(), WarrantyRecord.id)
+            .limit(limit + 1)
+            .offset(warranties_offset)
         ).all()
     )
     reminders = list(
         session.scalars(
             select(MaintenanceReminder)
             .where(MaintenanceReminder.appliance_id == appliance.id)
-            .order_by(MaintenanceReminder.due_date.asc())
+            .order_by(MaintenanceReminder.due_date.asc(), MaintenanceReminder.id)
+            .limit(limit + 1)
+            .offset(reminders_offset)
         ).all()
     )
     documents = list(
         session.scalars(
             select(ApplianceDocument)
-            .where(ApplianceDocument.appliance_id == appliance.id, ApplianceDocument.status != "deleted")
-            .order_by(ApplianceDocument.created_at.desc())
+            .where(
+                ApplianceDocument.appliance_id == appliance.id,
+                ApplianceDocument.status != "deleted",
+            )
+            .order_by(ApplianceDocument.created_at.desc(), ApplianceDocument.id)
+            .limit(limit + 1)
+            .offset(documents_offset)
         ).all()
     )
+    pages = {
+        name: {"offset": offset, "limit": limit, "has_more": len(rows) > limit}
+        for name, rows, offset in [
+            ("service_history", history, history_offset),
+            ("parts", parts, parts_offset),
+            ("warranties", warranties, warranties_offset),
+            ("reminders", reminders, reminders_offset),
+            ("documents", documents, documents_offset),
+        ]
+    }
+    history, parts, warranties, reminders, documents = [
+        rows[:limit] for rows in [history, parts, warranties, reminders, documents]
+    ]
     return {
         **_appliance_payload(appliance),
+        "pages": pages,
         "service_history": [_service_history_payload(item) for item in history],
         "parts": [_part_payload(item) for item in parts],
-        "warranties": [_warranty_payload(session, item) for item in warranties],
+        "warranties": _warranty_batch(session, warranties),
         "reminders": [_reminder_payload(item) for item in reminders],
         "documents": [_document_payload(item) for item in documents],
     }
@@ -519,6 +703,15 @@ def update_appliance(
         )
     for field, value in changes.items():
         setattr(appliance, field, value)
+    _audit(
+        session,
+        actor=actor,
+        entity_type="appliance",
+        entity_id=appliance.id,
+        action="appliance.updated",
+        changed_fields=changes,
+        note=None,
+    )
     session.flush()
     return appliance
 
@@ -581,9 +774,7 @@ def unarchive_appliance(
     return appliance
 
 
-def delete_appliance(
-    session: Session, actor: AppUser, appliance_id: UUID
-) -> None:
+def delete_appliance(session: Session, actor: AppUser, appliance_id: UUID) -> None:
     """Hard delete only when retention rules allow it; otherwise archive instead."""
 
     _require_customer_profile(session, actor)
@@ -597,10 +788,15 @@ def delete_appliance(
         raise _not_found()
 
     def count(model: type, condition) -> int:  # type: ignore[valid-type]
-        return session.scalar(select(func.count()).select_from(model).where(condition)) or 0
+        return (
+            session.scalar(select(func.count()).select_from(model).where(condition))
+            or 0
+        )
 
     blockers: list[str] = []
-    if count(ApplianceServiceHistory, ApplianceServiceHistory.appliance_id == appliance.id):
+    if count(
+        ApplianceServiceHistory, ApplianceServiceHistory.appliance_id == appliance.id
+    ):
         blockers.append("service history")
     if count(ReplacedPart, ReplacedPart.appliance_id == appliance.id):
         blockers.append("replaced parts")
@@ -940,7 +1136,9 @@ def create_warranty(
     if request.create_expiry_reminder:
         reminder = MaintenanceReminder(
             customer_user_id=actor.id,
-            appliance_id=appliance.id if appliance else (part.appliance_id if part else None),
+            appliance_id=appliance.id
+            if appliance
+            else (part.appliance_id if part else None),
             warranty_id=warranty.id,
             reminder_type="warranty_expiry",
             title=f"Warranty ends · {warranty.provider}",
@@ -959,18 +1157,27 @@ def create_warranty(
 
 
 def list_warranties(
-    session: Session, actor: AppUser
+    session: Session, actor: AppUser, *, limit: int = 50, offset: int = 0, q: str = ""
 ) -> dict[str, Any]:
     _require_customer_profile(session, actor)
+    statement = select(WarrantyRecord).where(
+        WarrantyRecord.customer_user_id == actor.id
+    )
+    if q.strip():
+        statement = statement.where(
+            func.lower(WarrantyRecord.provider).contains(
+                q.strip().lower(), autoescape=True
+            )
+        )
+    total = session.scalar(select(func.count()).select_from(statement.subquery())) or 0
     warranties = list(
         session.scalars(
-            select(WarrantyRecord)
-            .where(WarrantyRecord.customer_user_id == actor.id)
-            .order_by(WarrantyRecord.end_date.asc(), WarrantyRecord.created_at.desc())
-        ).all()
+            statement.order_by(WarrantyRecord.end_date, WarrantyRecord.id)
+            .limit(limit)
+            .offset(offset)
+        )
     )
-    items = [_warranty_payload(session, item) for item in warranties]
-    return {"items": items, "total": len(items)}
+    return {"items": _warranty_batch(session, warranties), "total": total}
 
 
 def get_warranty_detail(
@@ -989,6 +1196,28 @@ def update_warranty(
 ) -> WarrantyRecord:
     _require_customer_profile(session, actor)
     warranty = _get_owned_warranty(session, actor, warranty_id)
+    session.refresh(warranty, with_for_update=True)
+    session.add(
+        WarrantyRevision(
+            warranty_id=warranty.id,
+            actor_user_id=actor.id,
+            previous_values={
+                field: (
+                    getattr(warranty, field).isoformat()
+                    if isinstance(getattr(warranty, field), date)
+                    else getattr(warranty, field)
+                )
+                for field in [
+                    "provider",
+                    "reference_number",
+                    "start_date",
+                    "end_date",
+                    "terms_summary",
+                    "verification_status",
+                ]
+            },
+        )
+    )
     changes = request.model_dump(exclude_unset=True)
     start_date = changes.get("start_date", warranty.start_date)
     end_date = changes.get("end_date", warranty.end_date)
@@ -998,6 +1227,8 @@ def update_warranty(
             "Warranty end date cannot be before the start date.",
             status.HTTP_422_UNPROCESSABLE_CONTENT,
         )
+    # Edits invalidate earlier verification of different terms.
+    warranty.verification_status = "unverified"
     changed_fields = sorted(changes)
     for field, value in changes.items():
         setattr(warranty, field, value)
@@ -1014,44 +1245,63 @@ def update_warranty(
     return warranty
 
 
-def get_overview(
-    session: Session, actor: AppUser
-) -> dict[str, Any]:
+def get_overview(session: Session, actor: AppUser) -> dict[str, Any]:
     _require_customer_profile(session, actor)
     today = service_today()
-    total_appliances = session.scalar(
-        select(func.count())
-        .select_from(Appliance)
-        .where(Appliance.customer_user_id == actor.id, Appliance.is_archived.is_(False))
-    ) or 0
-    warranties = list(
-        session.scalars(
-            select(WarrantyRecord).where(WarrantyRecord.customer_user_id == actor.id)
-        ).all()
+    total_appliances = (
+        session.scalar(
+            select(func.count())
+            .select_from(Appliance)
+            .where(
+                Appliance.customer_user_id == actor.id, Appliance.is_archived.is_(False)
+            )
+        )
+        or 0
     )
-    active = expiring = expired = 0
-    for warranty in warranties:
-        latest = _latest_claim(session, warranty.id)
-        computed = compute_warranty_status(
-            start_date=warranty.start_date,
-            end_date=warranty.end_date,
-            latest_claim_status=latest.status if latest else None,
-            as_of=today,
+    # Latest-claim subquery keeps overview aggregation independent of collection size.
+    latest_status = (
+        select(WarrantyClaim.status)
+        .where(WarrantyClaim.warranty_id == WarrantyRecord.id)
+        .order_by(WarrantyClaim.submitted_at.desc(), WarrantyClaim.id.desc())
+        .limit(1)
+        .scalar_subquery()
+    )
+    eligible = select(WarrantyRecord.id).where(
+        WarrantyRecord.customer_user_id == actor.id,
+        func.coalesce(latest_status, "").not_in(list(CLAIM_STATUS_TO_WARRANTY_STATUS)),
+    )
+    from datetime import timedelta
+
+    def count_period(*conditions):
+        return (
+            session.scalar(
+                select(func.count())
+                .select_from(WarrantyRecord)
+                .where(WarrantyRecord.id.in_(eligible), *conditions)
+            )
+            or 0
         )
-        if computed == "active":
-            active += 1
-            if 0 <= (warranty.end_date - today).days <= 30:
-                expiring += 1
-        elif computed == "expired":
-            expired += 1
-    open_claims = session.scalar(
-        select(func.count())
-        .select_from(WarrantyClaim)
-        .where(
-            WarrantyClaim.customer_user_id == actor.id,
-            WarrantyClaim.status.in_(sorted(OPEN_CLAIM_STATUSES)),
+
+    active = count_period(
+        WarrantyRecord.start_date <= today, WarrantyRecord.end_date >= today
+    )
+    expiring = count_period(
+        WarrantyRecord.start_date <= today,
+        WarrantyRecord.end_date >= today,
+        WarrantyRecord.end_date <= today + timedelta(days=30),
+    )
+    expired = count_period(WarrantyRecord.end_date < today)
+    open_claims = (
+        session.scalar(
+            select(func.count())
+            .select_from(WarrantyClaim)
+            .where(
+                WarrantyClaim.customer_user_id == actor.id,
+                WarrantyClaim.status.in_(sorted(OPEN_CLAIM_STATUSES)),
+            )
         )
-    ) or 0
+        or 0
+    )
     recent_history = list(
         session.scalars(
             select(ApplianceServiceHistory)
@@ -1080,7 +1330,9 @@ def get_overview(
         "expiring_warranties_30d": expiring,
         "expired_warranties": expired,
         "open_claims": open_claims,
-        "recent_service_history": [_service_history_payload(item) for item in recent_history],
+        "recent_service_history": [
+            _service_history_payload(item) for item in recent_history
+        ],
         "recent_parts": [_part_payload(item) for item in recent_parts],
     }
 
@@ -1142,9 +1394,7 @@ def create_claim(
     return claim
 
 
-def list_customer_claims(
-    session: Session, actor: AppUser
-) -> dict[str, Any]:
+def list_customer_claims(session: Session, actor: AppUser) -> dict[str, Any]:
     _require_customer_profile(session, actor)
     claims = list(
         session.scalars(
@@ -1160,7 +1410,11 @@ def list_customer_claims(
 
 
 def get_claim(
-    session: Session, actor: AppUser, claim_id: UUID, *, viewer: Literal["customer", "admin"]
+    session: Session,
+    actor: AppUser,
+    claim_id: UUID,
+    *,
+    viewer: Literal["customer", "admin"],
 ) -> dict[str, Any]:
     claim = session.get(WarrantyClaim, claim_id)
     if claim is None:
@@ -1212,9 +1466,18 @@ def respond_to_claim(
 
 
 _ADMIN_TRANSITIONS: dict[str, tuple[frozenset[str], str]] = {
-    "start_review": (frozenset({"submitted", "additional_information_requested"}), "under_review"),
-    "request_information": (frozenset({"submitted", "under_review"}), "additional_information_requested"),
-    "approve": (frozenset({"under_review", "additional_information_requested"}), "approved"),
+    "start_review": (
+        frozenset({"submitted", "additional_information_requested"}),
+        "under_review",
+    ),
+    "request_information": (
+        frozenset({"submitted", "under_review"}),
+        "additional_information_requested",
+    ),
+    "approve": (
+        frozenset({"under_review", "additional_information_requested"}),
+        "approved",
+    ),
     "reject": (
         frozenset({"submitted", "under_review", "additional_information_requested"}),
         "rejected",
@@ -1238,7 +1501,9 @@ def list_admin_claims(
     total = session.scalar(count_statement) or 0
     claims = list(
         session.scalars(
-            statement.order_by(WarrantyClaim.submitted_at.desc()).limit(limit).offset(offset)
+            statement.order_by(WarrantyClaim.submitted_at.desc())
+            .limit(limit)
+            .offset(offset)
         ).all()
     )
     return {
@@ -1256,9 +1521,7 @@ def transition_claim(
     if "admin" not in _roles(actor):
         raise _forbidden("An admin role is required.")
     claim = session.scalar(
-        select(WarrantyClaim)
-        .where(WarrantyClaim.id == claim_id)
-        .with_for_update()
+        select(WarrantyClaim).where(WarrantyClaim.id == claim_id).with_for_update()
     )
     if claim is None:
         raise _not_found()
@@ -1415,18 +1678,33 @@ def list_documents(
     actor: AppUser,
     *,
     storage_available: bool,
+    limit: int = 50,
+    offset: int = 0,
 ) -> dict[str, Any]:
     _require_customer_profile(session, actor)
     documents = list(
         session.scalars(
             select(ApplianceDocument)
-            .where(ApplianceDocument.owner_user_id == actor.id, ApplianceDocument.status != "deleted")
-            .order_by(ApplianceDocument.created_at.desc())
+            .where(
+                ApplianceDocument.owner_user_id == actor.id,
+                ApplianceDocument.status != "deleted",
+            )
+            .order_by(ApplianceDocument.created_at.desc(), ApplianceDocument.id)
+            .limit(limit)
+            .offset(offset)
         ).all()
     )
     return {
         "items": [_document_payload(document) for document in documents],
-        "total": len(documents),
+        "total": session.scalar(
+            select(func.count())
+            .select_from(ApplianceDocument)
+            .where(
+                ApplianceDocument.owner_user_id == actor.id,
+                ApplianceDocument.status != "deleted",
+            )
+        )
+        or 0,
         "upload_available": storage_available,
     }
 
@@ -1438,7 +1716,10 @@ def list_claim_evidence(
     documents = list(
         session.scalars(
             select(ApplianceDocument)
-            .where(ApplianceDocument.claim_id == claim_id, ApplianceDocument.status != "deleted")
+            .where(
+                ApplianceDocument.claim_id == claim_id,
+                ApplianceDocument.status != "deleted",
+            )
             .order_by(ApplianceDocument.created_at.asc())
         ).all()
     )
@@ -1454,7 +1735,7 @@ def delete_document(
     from app.services.private_media import soft_delete
 
     document = _get_owned_document(session, actor, document_id)
-    if document.status != 'deleted':
+    if document.status != "deleted":
         soft_delete(session, actor, document)
 
 
@@ -1629,7 +1910,9 @@ def list_admin_warranties(
     total = session.scalar(count_statement) or 0
     warranties = list(
         session.scalars(
-            statement.order_by(WarrantyRecord.created_at.desc()).limit(limit).offset(offset)
+            statement.order_by(WarrantyRecord.created_at.desc())
+            .limit(limit)
+            .offset(offset)
         ).all()
     )
     today = service_today()
@@ -1641,9 +1924,7 @@ def list_admin_warranties(
             if warranty.appliance_id
             else None
         )
-        part = (
-            session.get(ReplacedPart, warranty.part_id) if warranty.part_id else None
-        )
+        part = session.get(ReplacedPart, warranty.part_id) if warranty.part_id else None
         latest = _latest_claim(session, warranty.id)
         items.append(
             {
@@ -1715,7 +1996,9 @@ def list_audit_events(
     total = session.scalar(count_statement) or 0
     events = list(
         session.scalars(
-            statement.order_by(HomePassportAuditEvent.created_at.desc()).limit(limit).offset(offset)
+            statement.order_by(HomePassportAuditEvent.created_at.desc())
+            .limit(limit)
+            .offset(offset)
         ).all()
     )
     return {

@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 
-import { TechnicianOverview } from '@/features/technician/components/TechnicianOverview';
+import { TechnicianProOverview } from '@/features/technician/components/TechnicianProWorkspace';
 
 export const metadata: Metadata = {
-  title: { absolute: 'Technician Overview | FixNear Technician Demo' },
+  title: { absolute: 'Technician Overview | FixNear Pro' },
 };
 
 export default function TechnicianPage() {
-  return <TechnicianOverview />;
+  return <TechnicianProOverview />;
 }

@@ -38,8 +38,15 @@ def _not_found() -> HTTPException:
     )
 
 
-def _profile_for_user(session: Session, user_id: UUID) -> TechnicianProfile:
-    profile = session.get(TechnicianProfile, user_id)
+def _profile_for_user(session: Session, user_id: UUID, *, lock: bool = False) -> TechnicianProfile:
+    # Serialize owner writes and admin decisions on the same profile row.
+    statement = select(TechnicianProfile).where(TechnicianProfile.user_id == user_id)
+    if lock:
+        # Provisioning composes these helpers in one transaction; preserve its
+        # pending language/contact edits before refreshing the locked row.
+        session.flush()
+        statement = statement.with_for_update().execution_options(populate_existing=True)
+    profile = session.scalar(statement)
     if profile is None:
         raise _not_found()
     return profile
@@ -88,7 +95,8 @@ def _missing_onboarding_requirements(session: Session, profile: TechnicianProfil
 
     area_count = session.scalar(
         select(TechnicianCoverageArea.id)
-        .where(TechnicianCoverageArea.technician_user_id == profile.user_id)
+        .where(TechnicianCoverageArea.technician_user_id == profile.user_id,
+               TechnicianCoverageArea.is_active.is_(True))
         .limit(1)
     )
     if area_count is None:
@@ -108,6 +116,7 @@ def read_technician_profile(session: Session, user: AppUser) -> dict[str, object
     profile = _profile_for_user(session, user.id)
     return {
         'user_id': profile.user_id,
+        'preferred_language': profile.preferred_language,
         'display_name': profile.display_name,
         'email': user.email,
         'professional_description': profile.professional_description,
@@ -126,12 +135,14 @@ def update_technician_profile(
     user: AppUser,
     request: TechnicianProfileUpdateRequest,
 ) -> dict[str, object]:
-    profile = _profile_for_user(session, user.id)
+    profile = _profile_for_user(session, user.id, lock=True)
     changed = False
     for field, value in request.model_dump(exclude_unset=True).items():
         if getattr(profile, field) != value:
             setattr(profile, field, value)
-            changed = True
+            # A communication preference is not a professional credential change.
+            if field != 'preferred_language':
+                changed = True
     if changed:
         _verification_changed(profile)
     _refresh_onboarding(session, profile)
@@ -139,24 +150,28 @@ def update_technician_profile(
     return read_technician_profile(session, user)
 
 
-def read_technician_skills(session: Session, user: AppUser) -> list[dict[str, object]]:
+def read_technician_skills(
+    session: Session, user: AppUser, *, limit: int | None = None
+) -> list[dict[str, object]]:
     _profile_for_user(session, user.id)
     rows = session.execute(
-        select(TechnicianSkill, Service, ServiceCategory.is_active)
+        select(TechnicianSkill, Service, ServiceCategory.is_active, ServiceCategory.title)
         .join(Service, Service.id == TechnicianSkill.service_id)
         .join(ServiceCategory, ServiceCategory.id == Service.category_id)
         .where(TechnicianSkill.technician_user_id == user.id)
         .order_by(Service.display_order, Service.title)
+        .limit(limit)
     ).all()
     return [
         {
             'service_id': service.id,
             'service_slug': service.slug,
             'title': service.title,
+            'category_title': category_title,
             'is_active': service.is_active and category_is_active,
             'years_experience': skill.years_experience,
         }
-        for skill, service, category_is_active in rows
+        for skill, service, category_is_active, category_title in rows
     ]
 
 
@@ -165,7 +180,7 @@ def update_technician_skills(
     user: AppUser,
     request: TechnicianSkillsUpdateRequest,
 ) -> list[dict[str, object]]:
-    profile = _profile_for_user(session, user.id)
+    profile = _profile_for_user(session, user.id, lock=True)
     requested_slugs = [skill.service_slug for skill in request.skills]
     services = list(
         session.scalars(
@@ -241,7 +256,7 @@ def update_technician_coverage(
     user: AppUser,
     request: TechnicianCoverageUpdateRequest,
 ) -> list[dict[str, object]]:
-    profile = _profile_for_user(session, user.id)
+    profile = _profile_for_user(session, user.id, lock=True)
     current = list(
         session.scalars(
             select(TechnicianCoverageArea).where(
@@ -327,7 +342,7 @@ def update_technician_availability(
     user: AppUser,
     request: TechnicianAvailabilityUpdateRequest,
 ) -> dict[str, object]:
-    _profile_for_user(session, user.id)
+    _profile_for_user(session, user.id, lock=True)
     try:
         ZoneInfo(request.timezone_name)
     except (ZoneInfoNotFoundError, ValueError):
@@ -387,7 +402,7 @@ def read_verification_status(session: Session, user: AppUser) -> dict[str, objec
 
 
 def submit_for_verification(session: Session, user: AppUser) -> dict[str, object]:
-    profile = _profile_for_user(session, user.id)
+    profile = _profile_for_user(session, user.id, lock=True)
     _refresh_onboarding(session, profile)
     if profile.onboarding_status != 'complete':
         raise HTTPException(
@@ -412,10 +427,16 @@ def submit_for_verification(session: Session, user: AppUser) -> dict[str, object
     return read_verification_status(session, user)
 
 
-def _admin_technician_payload(session: Session, profile: TechnicianProfile) -> dict[str, object]:
-    user = session.get(AppUser, profile.user_id)
-    skills = read_technician_skills(session, user) if user else []
-    coverage = read_technician_coverage(session, user) if user else []
+def _admin_technician_payload(
+    session: Session, profile: TechnicianProfile, *,
+    skills: list[dict[str, object]] | None = None,
+    coverage: list[dict[str, object]] | None = None,
+) -> dict[str, object]:
+    user = profile.user
+    if skills is None:
+        skills = read_technician_skills(session, user)
+    if coverage is None:
+        coverage = read_technician_coverage(session, user)
     return {
         'user_id': profile.user_id,
         'email': user.email if user else None,
@@ -440,6 +461,8 @@ def list_admin_technicians(
     verification_status: str | None = None,
     search: str | None = None,
     account_status: str | None = None,
+    limit: int = 50,
+    offset: int = 0,
 ) -> list[dict[str, object]]:
     statement = (
         select(TechnicianProfile)
@@ -461,11 +484,45 @@ def list_admin_technicians(
                 TechnicianProfile.display_name.ilike(pattern),
             )
         )
-    profiles = session.scalars(statement).unique().all()
-    return [_admin_technician_payload(session, profile) for profile in profiles]
+    profiles = session.scalars(statement.limit(limit).offset(offset)).unique().all()
+    ids = [profile.user_id for profile in profiles]
+    if not ids:
+        return []
+    # Bulk projections: query count stays constant as the queue page grows.
+    skills_by_user: dict[UUID, list[dict[str, object]]] = {uid: [] for uid in ids}
+    for skill, service, category in session.execute(
+        select(TechnicianSkill, Service, ServiceCategory)
+        .join(Service, Service.id == TechnicianSkill.service_id)
+        .join(ServiceCategory, ServiceCategory.id == Service.category_id)
+        .where(TechnicianSkill.technician_user_id.in_(ids))
+        .order_by(Service.display_order, Service.title, Service.id)
+    ):
+        skills_by_user[skill.technician_user_id].append({
+            'service_id': service.id, 'service_slug': service.slug,
+            'title': service.title, 'category_title': category.title,
+            'is_active': service.is_active and category.is_active,
+            'years_experience': skill.years_experience,
+        })
+    coverage_by_user: dict[UUID, list[dict[str, object]]] = {uid: [] for uid in ids}
+    for area in session.scalars(
+        select(TechnicianCoverageArea)
+        .where(TechnicianCoverageArea.technician_user_id.in_(ids))
+        .order_by(TechnicianCoverageArea.city, TechnicianCoverageArea.area_name,
+                  TechnicianCoverageArea.id)
+    ):
+        coverage_by_user[area.technician_user_id].append({
+            'id': area.id, 'area_name': area.area_name, 'city': area.city,
+            'state': area.state, 'postal_code': area.postal_code,
+            'is_active': area.is_active, 'center_latitude': area.center_latitude,
+            'center_longitude': area.center_longitude,
+        })
+    return [_admin_technician_payload(
+        session, profile, skills=skills_by_user[profile.user_id],
+        coverage=coverage_by_user[profile.user_id],
+    ) for profile in profiles]
 
 
-def get_admin_technician(session: Session, technician_user_id: UUID) -> dict[str, object]:
+def get_admin_technician(session: Session, technician_user_id: UUID, *, review_offset: int = 0) -> dict[str, object]:
     profile = session.scalar(
         select(TechnicianProfile)
         .join(UserRole, UserRole.user_id == TechnicianProfile.user_id)
@@ -481,7 +538,8 @@ def get_admin_technician(session: Session, technician_user_id: UUID) -> dict[str
     reviews = session.scalars(
         select(TechnicianVerificationReview)
         .where(TechnicianVerificationReview.technician_user_id == technician_user_id)
-        .order_by(TechnicianVerificationReview.created_at.desc())
+        .order_by(TechnicianVerificationReview.created_at.desc(), TechnicianVerificationReview.id.desc())
+        .limit(50).offset(review_offset)
     ).all()
     payload['reviews'] = [
         {
@@ -511,7 +569,7 @@ def review_technician_verification(
             TechnicianProfile.user_id == technician_user_id,
             UserRole.role_code == RoleCode.TECHNICIAN.value,
         )
-        .with_for_update()
+        .with_for_update().execution_options(populate_existing=True)
     )
     if profile is None:
         raise _not_found()
@@ -528,6 +586,18 @@ def review_technician_verification(
 
     if not any(role.role_code == 'admin' for role in reviewer.roles) or reviewer.status != 'active':
         raise HTTPException(status_code=403, detail='Admin role required.')
+    if request.decision == 'approved':
+        subject = session.get(AppUser, technician_user_id)
+        if subject is None or subject.status != 'active':
+            raise HTTPException(status_code=409, detail={
+                'code': 'technician_not_active',
+                'message': 'Only an active technician account can be approved.',
+            })
+        if _missing_onboarding_requirements(session, profile):
+            raise HTTPException(status_code=409, detail={
+                'code': 'onboarding_incomplete',
+                'message': 'Required profile, active skills or active coverage changed. Ask the technician to update and resubmit.',
+            })
     profile.verification_status = request.decision
     profile.verification_reviewed_at = datetime.now(timezone.utc)  # noqa: UP017 - Python 3.10 support
     review = TechnicianVerificationReview(

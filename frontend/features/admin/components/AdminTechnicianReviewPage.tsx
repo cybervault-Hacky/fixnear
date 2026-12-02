@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
@@ -15,6 +15,7 @@ import { DashboardCard } from '@/features/dashboard/components/DashboardCard';
 import { DashboardPageHeader } from '@/features/dashboard/components/DashboardPageHeader';
 import { FixNearApiError } from '@/lib/api/client';
 import {
+  changeAdminTechnicianStatus,
   getAdminTechnician,
   listAdminTechnicians,
   reviewAdminTechnician,
@@ -56,6 +57,11 @@ function messageFor(error: unknown): string {
 
 export function AdminTechnicianReviewPage() {
   const [filter, setFilter] = useState<TechnicianVerificationStatus | 'all'>('pending_review');
+  const [offset, setOffset] = useState(0);
+  const [reviewOffset, setReviewOffset] = useState(0);
+  const queueRequest = useRef(0);
+  const detailRequest = useRef(0);
+  const actionPending = useRef(false);
   const [queue, setQueue] = useState<AdminTechnician[]>([]);
   const [selected, setSelected] = useState<AdminTechnicianDetail | null>(null);
   const [loadError, setLoadError] = useState('');
@@ -63,55 +69,92 @@ export function AdminTechnicianReviewPage() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [reviewNote, setReviewNote] = useState('');
+  const [statusReason, setStatusReason] = useState('');
   const [feedback, setFeedback] = useState('');
   const [actionError, setActionError] = useState('');
 
-  const loadQueue = async (currentFilter: TechnicianVerificationStatus | 'all') => {
-    setLoading(true);
-    setLoadError('');
-    try {
-      const result = await listAdminTechnicians(
-        currentFilter === 'all' ? undefined : currentFilter,
-      );
-      setQueue(result);
-      setSelected((current) => {
-        if (!current) return current;
-        return result.some((technician) => technician.user_id === current.user_id) ? current : null;
-      });
-    } catch (error) {
-      setQueue([]);
-      setSelected(null);
-      setLoadError(messageFor(error));
-    } finally {
-      setLoading(false);
-    }
-  };
+  const loadQueue = useCallback(
+    async (currentFilter: TechnicianVerificationStatus | 'all', pageOffset: number) => {
+      const request = ++queueRequest.current;
+      ++detailRequest.current;
+      setDetailLoading(false);
+      setLoading(true);
+      setLoadError('');
+      try {
+        const result = await listAdminTechnicians(
+          currentFilter === 'all' ? undefined : currentFilter,
+          pageOffset,
+        );
+        if (request !== queueRequest.current) return;
+        setQueue(result);
+        setSelected((current) => {
+          if (!current) return current;
+          return result.some((technician) => technician.user_id === current.user_id)
+            ? current
+            : null;
+        });
+      } catch (error) {
+        if (request !== queueRequest.current) return;
+        setQueue([]);
+        setSelected(null);
+        setLoadError(messageFor(error));
+      } finally {
+        if (request === queueRequest.current) setLoading(false);
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
-    void loadQueue(filter);
-  }, [filter]);
+    void loadQueue(filter, offset);
+    return () => {
+      ++queueRequest.current;
+      ++detailRequest.current;
+    };
+  }, [filter, offset, loadQueue]);
 
   const selectTechnician = async (technician: AdminTechnician) => {
+    const request = ++detailRequest.current;
+    setReviewOffset(0);
     setSelected(null);
     setDetailLoading(true);
     setReviewNote('');
+    setStatusReason('');
     setActionError('');
     try {
       const detail = await getAdminTechnician(technician.user_id);
-      setSelected(detail);
+      if (request === detailRequest.current) setSelected(detail);
     } catch (error) {
-      setActionError(messageFor(error));
+      if (request === detailRequest.current) setActionError(messageFor(error));
     } finally {
-      setDetailLoading(false);
+      if (request === detailRequest.current) setDetailLoading(false);
+    }
+  };
+
+  const loadReviews = async (nextOffset: number) => {
+    if (!selected) return;
+    const request = ++detailRequest.current;
+    setDetailLoading(true);
+    setActionError('');
+    try {
+      const detail = await getAdminTechnician(selected.user_id, nextOffset);
+      if (request !== detailRequest.current) return;
+      setSelected(detail);
+      setReviewOffset(nextOffset);
+    } catch (error) {
+      if (request === detailRequest.current) setActionError(messageFor(error));
+    } finally {
+      if (request === detailRequest.current) setDetailLoading(false);
     }
   };
 
   const decide = async (decision: 'approved' | 'rejected') => {
-    if (!selected) return;
+    if (!selected || actionPending.current) return;
     if (decision === 'rejected' && !reviewNote.trim()) {
       setActionError('Add a concise reason before rejecting a verification request.');
       return;
     }
+    actionPending.current = true;
     setBusy(true);
     setActionError('');
     setFeedback('');
@@ -127,11 +170,43 @@ export function AdminTechnicianReviewPage() {
           ? 'Admin review recorded as approved.'
           : 'Admin review recorded as rejected.',
       );
-      await loadQueue(filter);
+      await loadQueue(filter, offset);
+      setReviewOffset(0);
       setSelected(updated);
     } catch (error) {
       setActionError(messageFor(error));
     } finally {
+      actionPending.current = false;
+      setBusy(false);
+    }
+  };
+
+  const changeStatus = async (action: 'suspend' | 'reactivate') => {
+    if (!selected || actionPending.current) return;
+    if (statusReason.trim().length < 10 || statusReason.trim().length > 500) {
+      setActionError('Provide a factual account-status reason of 10–500 characters.');
+      return;
+    }
+    actionPending.current = true;
+    setBusy(true);
+    setActionError('');
+    setFeedback('');
+    try {
+      await changeAdminTechnicianStatus(selected.user_id, action, statusReason.trim());
+      const updated = await getAdminTechnician(selected.user_id);
+      await loadQueue(filter, offset);
+      setSelected(updated);
+      setStatusReason('');
+      setReviewOffset(0);
+      setFeedback(
+        action === 'suspend'
+          ? 'Account suspended. Reason recorded in audit history.'
+          : 'Account reactivated. Verification approval is unchanged.',
+      );
+    } catch (error) {
+      setActionError(messageFor(error));
+    } finally {
+      actionPending.current = false;
       setBusy(false);
     }
   };
@@ -170,6 +245,14 @@ export function AdminTechnicianReviewPage() {
             Private technician data is not displayed until the API confirms an authorized admin
             account.
           </p>
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => void loadQueue(filter, offset)}
+            className="mt-4 min-h-11 rounded-xl border px-4 text-sm disabled:opacity-50"
+          >
+            {loading ? 'Retrying…' : 'Retry queue'}
+          </button>
         </DashboardCard>
       ) : (
         <div className="grid min-w-0 gap-5 xl:grid-cols-[0.85fr_1.15fr]">
@@ -188,9 +271,12 @@ export function AdminTechnicianReviewPage() {
               <select
                 id="verification-filter"
                 value={filter}
-                onChange={(event) =>
-                  setFilter(event.currentTarget.value as TechnicianVerificationStatus | 'all')
-                }
+                disabled={busy}
+                onChange={(event) => {
+                  setOffset(0);
+                  setSelected(null);
+                  setFilter(event.currentTarget.value as TechnicianVerificationStatus | 'all');
+                }}
                 className="min-h-11 w-full rounded-xl border border-midnight/15 bg-white px-3 text-sm text-midnight outline-none focus:border-midnight/50 focus:ring-2 focus:ring-lime/55"
               >
                 {filters.map((item) => (
@@ -219,6 +305,7 @@ export function AdminTechnicianReviewPage() {
                   <li key={technician.user_id}>
                     <button
                       type="button"
+                      disabled={busy || loading}
                       onClick={() => void selectTechnician(technician)}
                       aria-current={selected?.user_id === technician.user_id ? 'true' : undefined}
                       className={`w-full rounded-xl border p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-midnight ${selected?.user_id === technician.user_id ? 'border-midnight/35 bg-[#f8faf7]' : 'border-midnight/10 bg-white hover:bg-[#f8faf7]'}`}
@@ -245,6 +332,42 @@ export function AdminTechnicianReviewPage() {
                 ))}
               </ul>
             )}
+            <div
+              className="mt-4 flex flex-wrap items-center gap-3"
+              aria-label="Technician queue pages"
+            >
+              <button
+                type="button"
+                disabled={busy || loading || offset === 0}
+                onClick={() => {
+                  setSelected(null);
+                  setOffset(Math.max(0, offset - 50));
+                }}
+                className="min-h-11 rounded-xl border px-3 text-sm disabled:opacity-50"
+              >
+                Previous technicians
+              </button>
+              <button
+                type="button"
+                disabled={busy || loading || queue.length < 50}
+                onClick={() => {
+                  setSelected(null);
+                  setOffset(offset + 50);
+                }}
+                className="min-h-11 rounded-xl border px-3 text-sm disabled:opacity-50"
+              >
+                Next technicians
+              </button>
+              <button
+                type="button"
+                disabled={busy || loading}
+                onClick={() => void loadQueue(filter, offset)}
+                className="min-h-11 rounded-xl border px-3 text-sm disabled:opacity-50"
+              >
+                Refresh queue
+              </button>
+              <span className="text-xs text-muted">Page {offset / 50 + 1}</span>
+            </div>
           </DashboardCard>
 
           <div className="grid min-w-0 content-start gap-5">
@@ -264,6 +387,43 @@ export function AdminTechnicianReviewPage() {
                   description="Visible only to an authorized admin via the protected review API."
                   icon={UserRound}
                 >
+                  <p className="mb-4 text-sm font-semibold">
+                    Account status: {selected.account_status ?? 'Unknown'}
+                  </p>
+                  {selected.account_status === 'active' ||
+                  selected.account_status === 'suspended' ? (
+                    <div className="mb-5 grid gap-2 rounded-xl border p-3">
+                      <label htmlFor="account-status-reason" className="text-sm font-semibold">
+                        Account-status reason
+                      </label>
+                      <textarea
+                        id="account-status-reason"
+                        value={statusReason}
+                        onChange={(event) => setStatusReason(event.currentTarget.value)}
+                        minLength={10}
+                        maxLength={500}
+                        rows={2}
+                        className="w-full rounded-xl border px-3 py-2 text-sm"
+                      />
+                      <p className="text-xs text-muted">
+                        10–500 characters. Reactivation does not approve professional verification.
+                      </p>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() =>
+                          void changeStatus(
+                            selected.account_status === 'active' ? 'suspend' : 'reactivate',
+                          )
+                        }
+                        className="min-h-11 rounded-xl border px-4 text-sm font-semibold disabled:opacity-50"
+                      >
+                        {selected.account_status === 'active'
+                          ? 'Suspend account'
+                          : 'Reactivate account'}
+                      </button>
+                    </div>
+                  ) : null}
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div>
                       <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
@@ -448,6 +608,24 @@ export function AdminTechnicianReviewPage() {
                       </ul>
                     </div>
                   ) : null}
+                  <div className="mt-3 flex flex-wrap gap-3" aria-label="Review history pages">
+                    <button
+                      type="button"
+                      disabled={busy || detailLoading || reviewOffset === 0}
+                      onClick={() => void loadReviews(Math.max(0, reviewOffset - 50))}
+                      className="min-h-11 rounded-xl border px-3 text-sm disabled:opacity-50"
+                    >
+                      Newer reviews
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy || detailLoading || selected.reviews.length < 50}
+                      onClick={() => void loadReviews(reviewOffset + 50)}
+                      className="min-h-11 rounded-xl border px-3 text-sm disabled:opacity-50"
+                    >
+                      Older reviews
+                    </button>
+                  </div>
                 </DashboardCard>
               </>
             ) : (

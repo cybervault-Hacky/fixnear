@@ -53,3 +53,21 @@ test('legacy Supabase JWT must be an anon key, not a service role', () => {
     ),
   );
 });
+
+for (const value of [undefined, '', '   ']) {
+  test(`production gate reports missing hosts (${String(value).length} characters) without throwing`, () => {
+    const errors = productionConfigurationErrors({ ...valid, FIXNEAR_ALLOWED_HOSTS: value });
+    assert.ok(errors.includes('FIXNEAR_ALLOWED_HOSTS'));
+    assert.ok(errors.includes('FRONTEND_HOST_MEMBERSHIP'));
+  });
+}
+
+test('production gate rejects legacy service-role JWT configuration without exposing it', () => {
+  // A synthetic shape-only key, not a provider response, credential or accepted JWT.
+  const privateMarker = 'private-marker-never-print';
+  const value = `${Buffer.from('{}').toString('base64url')}.${Buffer.from(JSON.stringify({ role: 'service_role', marker: privateMarker })).toString('base64url')}.synthetic`;
+  const errors = productionConfigurationErrors({ ...valid, SUPABASE_ANON_KEY: value });
+  assert.ok(errors.includes('SUPABASE_ANON_KEY_PUBLIC_ONLY'));
+  assert.equal(JSON.stringify(errors).includes(privateMarker), false);
+  assert.equal(JSON.stringify(errors).includes(value), false);
+});

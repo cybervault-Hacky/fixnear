@@ -45,11 +45,16 @@ def run_migrations_online() -> None:
         poolclass=pool.NullPool,
         pool_pre_ping=True,
     )
-    with connectable.connect() as connection:
-        context.configure(connection=connection, target_metadata=target_metadata, compare_type=True)
-        with context.begin_transaction():
-            context.run_migrations()
-    connectable.dispose()
+    try:
+        with connectable.connect() as connection:
+            context.configure(
+                connection=connection, target_metadata=target_metadata, compare_type=True
+            )
+            with context.begin_transaction():
+                context.run_migrations()
+    finally:
+        # Migration/configuration failures must release the one-shot engine too.
+        connectable.dispose()
 
 
 if context.is_offline_mode():

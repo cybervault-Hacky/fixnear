@@ -1,4 +1,8 @@
+import { authorizeTestWorkspace } from './fixtures/customer-dashboard';
 import { expect, test } from '@playwright/test';
+test.beforeEach(async ({ page }) => {
+  await authorizeTestWorkspace(page);
+});
 import type { Page } from '@playwright/test';
 
 const ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
@@ -14,6 +18,7 @@ async function mockVault(page: Page, { failUpload = false, configured = true } =
   await page.route('**/api/backend/v1/**', async (route) => {
     const request = route.request();
     const path = new URL(request.url()).pathname.replace('/api/backend/v1/', '');
+    if (path === 'customer/dashboard') return route.fallback();
     if (path === 'customer/homepassport/documents/upload-intents') {
       document = {
         id: ID,

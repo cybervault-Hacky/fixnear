@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import {
   Archive,
   ArrowUpRight,
@@ -211,6 +211,7 @@ export function AdminServiceCatalogPage() {
   const [editingServiceId, setEditingServiceId] = useState<string | null>(null);
   const [showInactive, setShowInactive] = useState(false);
   const [busy, setBusy] = useState(false);
+  const actionPending = useRef(false);
   const [feedback, setFeedback] = useState('');
   const [actionError, setActionError] = useState('');
   const categoryFormId = useId();
@@ -248,6 +249,8 @@ export function AdminServiceCatalogPage() {
   }, []);
 
   const runAction = async (action: () => Promise<void>, success: string) => {
+    if (actionPending.current) return;
+    actionPending.current = true;
     setBusy(true);
     setActionError('');
     setFeedback('');
@@ -257,6 +260,7 @@ export function AdminServiceCatalogPage() {
     } catch (error) {
       setActionError(formError(error));
     } finally {
+      actionPending.current = false;
       setBusy(false);
     }
   };
@@ -450,7 +454,9 @@ export function AdminServiceCatalogPage() {
           description="This screen reads and writes database catalog data. No local sample categories or services are presented as live records."
         />
         <DashboardCard
-          title="Admin access required"
+          title={
+            catalog.loadState === 'unauthorized' ? 'Admin access required' : 'Catalog unavailable'
+          }
           description={catalog.message}
           icon={CircleAlert}
         >
@@ -458,6 +464,19 @@ export function AdminServiceCatalogPage() {
             Only an authenticated user with a server-managed admin role can access catalog
             operations.
           </p>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void runAction(reload, 'Catalog refreshed.')}
+            className="mt-4 min-h-11 rounded-xl border border-midnight/20 px-4 text-sm font-semibold disabled:opacity-50"
+          >
+            {busy ? 'Retrying…' : 'Retry catalog'}
+          </button>
+          {actionError ? (
+            <p role="alert" className="mt-3 text-sm">
+              {actionError}
+            </p>
+          ) : null}
           <Link
             href="/services"
             className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-midnight px-4 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-midnight"
@@ -650,12 +669,10 @@ export function AdminServiceCatalogPage() {
                     id={`${serviceFormId}-category`}
                     required
                     value={serviceDraft.category_slug}
-                    onChange={(event) =>
-                      setServiceDraft((current) => ({
-                        ...current,
-                        category_slug: event.currentTarget.value,
-                      }))
-                    }
+                    onChange={(event) => {
+                      const categorySlug = event.currentTarget.value;
+                      setServiceDraft((current) => ({ ...current, category_slug: categorySlug }));
+                    }}
                     className="min-h-12 w-full rounded-xl border border-midnight/15 bg-white px-3.5 text-sm text-midnight outline-none focus:border-midnight/50 focus:ring-2 focus:ring-lime/55"
                   >
                     <option value="">Choose a category</option>
@@ -789,12 +806,10 @@ export function AdminServiceCatalogPage() {
                 <input
                   type="checkbox"
                   checked={serviceDraft.is_active}
-                  onChange={(event) =>
-                    setServiceDraft((current) => ({
-                      ...current,
-                      is_active: event.currentTarget.checked,
-                    }))
-                  }
+                  onChange={(event) => {
+                    const isActive = event.currentTarget.checked;
+                    setServiceDraft((current) => ({ ...current, is_active: isActive }));
+                  }}
                   className="size-5 accent-[#101827]"
                 />
                 Publish in the public catalog
@@ -899,7 +914,11 @@ export function AdminServiceCatalogPage() {
           <p className="flex items-start gap-2 text-xs leading-5 text-muted">
             <Database aria-hidden="true" className="mt-0.5 shrink-0" size={14} />
             Changes are stored through admin-only endpoints. Deactivation is reversible and public
-            reads remain active-only.
+            reads remain active-only.{' '}
+            <Link href="/admin/audit" className="underline">
+              View audit history
+            </Link>
+            .
           </p>
         </div>
       </div>

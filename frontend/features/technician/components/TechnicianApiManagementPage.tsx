@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import {
   AlertCircle,
@@ -60,6 +61,7 @@ type CoverageDraft = Omit<TechnicianCoverageArea, 'id' | 'center_latitude' | 'ce
   center_longitude: string;
 };
 type ProfileDraft = {
+  preferred_language: '' | 'en' | 'hi' | 'mr';
   display_name: string;
   professional_description: string;
   years_experience: string;
@@ -131,6 +133,8 @@ function statusLabel(status: TechnicianOnboarding['verification_status']): strin
 }
 
 export function TechnicianApiManagementPage() {
+  const router = useRouter();
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [page, setPage] = useState<PageState>({
     loadState: 'loading',
     loadMessage: '',
@@ -142,6 +146,7 @@ export function TechnicianApiManagementPage() {
     onboarding: null,
   });
   const [profileDraft, setProfileDraft] = useState<ProfileDraft>({
+    preferred_language: '',
     display_name: '',
     professional_description: '',
     years_experience: '',
@@ -160,6 +165,7 @@ export function TechnicianApiManagementPage() {
 
   useEffect(() => {
     let active = true;
+    setPage((current) => ({ ...current, loadState: 'loading' }));
     void Promise.all([
       getTechnicianProfile(),
       listPublicServices(),
@@ -200,6 +206,7 @@ export function TechnicianApiManagementPage() {
           onboarding,
         });
         setProfileDraft({
+          preferred_language: profile.preferred_language ?? '',
           display_name: profile.display_name,
           professional_description: profile.professional_description,
           years_experience:
@@ -212,6 +219,10 @@ export function TechnicianApiManagementPage() {
       })
       .catch((error: unknown) => {
         if (!active) return;
+        if (error instanceof FixNearApiError && error.status === 401) {
+          router.replace('/login?next=%2Ftechnician%2Fmanage');
+          return;
+        }
         const message = apiFailureMessage(error);
         const isUnauthorized =
           error instanceof FixNearApiError && [401, 403].includes(error.status);
@@ -224,7 +235,7 @@ export function TechnicianApiManagementPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [loadAttempt, router]);
 
   const refreshOnboarding = async () => {
     const onboarding = await getTechnicianOnboarding();
@@ -264,12 +275,16 @@ export function TechnicianApiManagementPage() {
     }
     void withAction('profile', async () => {
       const profile = await updateTechnicianProfile({
+        ...(profileDraft.preferred_language
+          ? { preferred_language: profileDraft.preferred_language }
+          : {}),
         display_name: displayName,
         professional_description: description,
         years_experience: experience ? Number(experience) : null,
       });
       setPage((current) => ({ ...current, profile }));
       setProfileDraft({
+        preferred_language: profile.preferred_language ?? '',
         display_name: profile.display_name,
         professional_description: profile.professional_description,
         years_experience: profile.years_experience === null ? '' : String(profile.years_experience),
@@ -496,11 +511,18 @@ export function TechnicianApiManagementPage() {
               displayed.
             </p>
           </div>
+          <button
+            type="button"
+            onClick={() => setLoadAttempt((value) => value + 1)}
+            className="mt-5 mr-4 min-h-12 rounded-xl border border-midnight/20 px-4 font-semibold"
+          >
+            Retry account management
+          </button>
           <a
             href="/technician"
             className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-midnight px-4 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-midnight"
           >
-            Return to the clearly labelled demo workspace
+            Return to FixNear Pro
           </a>
         </DashboardCard>
       </>
@@ -549,18 +571,36 @@ export function TechnicianApiManagementPage() {
           icon={UserRound}
         >
           <form noValidate onSubmit={saveProfile} className="grid gap-5">
+            <label className="grid gap-2 text-sm font-semibold">
+              Preferred language
+              <select
+                className="ui-field"
+                value={profileDraft.preferred_language}
+                onChange={(event) => {
+                  const value = event.currentTarget.value;
+                  if (value === '' || value === 'en' || value === 'hi' || value === 'mr')
+                    setProfileDraft((current) => ({ ...current, preferred_language: value }));
+                }}
+              >
+                <option value="" disabled>
+                  Not selected
+                </option>
+                <option value="en">English</option>
+                <option value="hi">Hindi</option>
+                <option value="mr">Marathi</option>
+              </select>
+            </label>
+
             <div className="grid gap-5 md:grid-cols-2">
               <TechnicianInput
                 id={profileNameId}
                 name="display_name"
                 label="Display name"
                 value={profileDraft.display_name}
-                onChange={(event) =>
-                  setProfileDraft((current) => ({
-                    ...current,
-                    display_name: event.currentTarget.value,
-                  }))
-                }
+                onChange={(event) => {
+                  const value = event.currentTarget.value;
+                  setProfileDraft((current) => ({ ...current, display_name: value }));
+                }}
                 maxLength={120}
               />
               <TechnicianInput
@@ -572,12 +612,10 @@ export function TechnicianApiManagementPage() {
                 max={60}
                 step={1}
                 value={profileDraft.years_experience}
-                onChange={(event) =>
-                  setProfileDraft((current) => ({
-                    ...current,
-                    years_experience: event.currentTarget.value,
-                  }))
-                }
+                onChange={(event) => {
+                  const value = event.currentTarget.value;
+                  setProfileDraft((current) => ({ ...current, years_experience: value }));
+                }}
                 helperText="Optional; this value is not verified by this form."
               />
             </div>
@@ -586,12 +624,10 @@ export function TechnicianApiManagementPage() {
               name="professional_description"
               label="Professional description"
               value={profileDraft.professional_description}
-              onChange={(event) =>
-                setProfileDraft((current) => ({
-                  ...current,
-                  professional_description: event.currentTarget.value,
-                }))
-              }
+              onChange={(event) => {
+                const value = event.currentTarget.value;
+                setProfileDraft((current) => ({ ...current, professional_description: value }));
+              }}
               maxLength={2000}
               helperText="At least 30 characters; describe your own experience accurately."
               rows={4}
@@ -660,12 +696,10 @@ export function TechnicianApiManagementPage() {
                                 ? ''
                                 : String(skill.years_experience))
                             }
-                            onChange={(event) =>
-                              setSkillYears((current) => ({
-                                ...current,
-                                [service.slug]: event.currentTarget.value,
-                              }))
-                            }
+                            onChange={(event) => {
+                              const value = event.currentTarget.value;
+                              setSkillYears((current) => ({ ...current, [service.slug]: value }));
+                            }}
                             helperText="Optional; not a qualification check."
                           />
                         </div>
@@ -707,13 +741,14 @@ export function TechnicianApiManagementPage() {
                   <input
                     type="checkbox"
                     checked={area.is_active ?? true}
-                    onChange={(event) =>
+                    onChange={(event) => {
+                      const checked = event.currentTarget.checked;
                       setCoverageDraft((current) =>
                         current.map((item, at) =>
-                          at === index ? { ...item, is_active: event.target.checked } : item,
+                          at === index ? { ...item, is_active: checked } : item,
                         ),
-                      )
-                    }
+                      );
+                    }}
                   />
                   Active approximate coverage (changes may require review)
                 </label>

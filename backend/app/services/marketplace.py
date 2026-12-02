@@ -84,9 +84,9 @@ def overview(
             .group_by(Booking.status)
         ).all()
     )
-    count = lambda model, *where: (
-        session.scalar(select(func.count()).select_from(model).where(*where)) or 0
-    )
+    def count(model, *where):
+        return session.scalar(select(func.count()).select_from(model).where(*where)) or 0
+
     rating = session.execute(
         select(func.count(), func.avg(Review.rating)).where(
             Review.booking_id.in_(ids), Review.status == "published"
@@ -272,8 +272,10 @@ def check_assignment_preferences(
             Booking.status.not_in(["completed", "cancelled"]),
             Booking.preferred_date >= booking.preferred_date - timedelta(days=2),
             Booking.preferred_date <= booking.preferred_date + timedelta(days=2),
-        )
+        ).limit(1001)
     ).all()
+    if len(neighbors) > 1000:
+        raise error(503, "Schedule checks are temporarily unavailable.")
     for other in neighbors:
         other_start = datetime.combine(
             other.preferred_date, other.preferred_start, ZoneInfo(other.timezone_name)

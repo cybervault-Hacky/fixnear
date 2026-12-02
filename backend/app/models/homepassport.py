@@ -41,7 +41,7 @@ APPLIANCE_CATEGORIES = (
 )
 
 SERVICE_HISTORY_SOURCES = ("fixnear_verified", "customer_reported")
-WARRANTY_TYPES = ("manufacturer", "extended", "service", "part")
+WARRANTY_TYPES = ("manufacturer", "seller", "extended", "service", "part")
 VERIFICATION_STATUSES = ("unverified", "pending_review", "verified")
 CLAIM_STATUSES = (
     "submitted",
@@ -301,7 +301,7 @@ class WarrantyRecord(Base):
     __tablename__ = "warranty_records"
     __table_args__ = (
         CheckConstraint(
-            "warranty_type IN ('manufacturer', 'extended', 'service', 'part')",
+            "warranty_type IN ('manufacturer', 'seller', 'extended', 'service', 'part')",
             name="ck_warranty_records_type",
         ),
         CheckConstraint(

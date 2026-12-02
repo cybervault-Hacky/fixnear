@@ -22,8 +22,9 @@ import {
   listCustomerAddresses,
   newIdempotencyKey,
 } from '@/lib/api/bookings';
-import type { CustomerAddress, CustomerAddressInput } from '@/lib/api/bookings';
+import type { BookingCreateInput, CustomerAddress, CustomerAddressInput } from '@/lib/api/bookings';
 import { BrowserLocationError, requestBrowserLocation } from '@/lib/location/browser-location';
+import { PassportRecordSelector } from '@/features/homepassport/components/PassportRecordSelector';
 import { listPublicServices } from '@/lib/api/service-catalog';
 import type { ServiceGuide } from '@/lib/api/service-catalog';
 
@@ -69,9 +70,13 @@ export function CustomerBookingCreatePage({
   initialServiceSlug = '',
 }: CustomerBookingCreatePageProps) {
   const router = useRouter();
+  const [applianceId, setApplianceId] = useState('');
   const [services, setServices] = useState<ServiceGuide[]>([]);
   const [addresses, setAddresses] = useState<CustomerAddress[]>([]);
   const [serviceSlug, setServiceSlug] = useState(initialServiceSlug);
+  const [categorySlug, setCategorySlug] = useState('');
+  const [review, setReview] = useState<BookingCreateInput | null>(null);
+  const submitting = useRef(false);
   const [selectedAddress, setSelectedAddress] = useState('new');
   const [addressDraft, setAddressDraft] = useState<CustomerAddressInput>(blankAddress);
   const [addressLocationState, setAddressLocationState] = useState<
@@ -98,9 +103,20 @@ export function CustomerBookingCreatePage({
         if (!active) return;
         setServices(serviceResults);
         setAddresses(addressResults);
+        setCategorySlug(
+          (serviceResults.find((item) => item.slug === initialServiceSlug) ?? serviceResults[0])
+            ?.category.slug ?? '',
+        );
+        if (
+          initialServiceSlug &&
+          !serviceResults.some((service) => service.slug === initialServiceSlug)
+        )
+          setSubmitError(
+            'The selected service is not currently available. Please choose an active service.',
+          );
         setServiceSlug((current) => {
           if (current && serviceResults.some((service) => service.slug === current)) return current;
-          return serviceResults[0]?.slug ?? '';
+          return initialServiceSlug ? '' : (serviceResults[0]?.slug ?? '');
         });
         setSelectedAddress((current) => {
           if (current !== 'new' && addressResults.some((address) => address.id === current)) {
@@ -112,7 +128,13 @@ export function CustomerBookingCreatePage({
         setLoadError('');
       })
       .catch((error: unknown) => {
-        if (active) setLoadError(messageForBookingError(error));
+        if (active) {
+          if (error instanceof Error && 'status' in error && error.status === 401) {
+            const destination = `/bookings/new${initialServiceSlug && /^[a-z0-9-]{1,80}$/.test(initialServiceSlug) ? `?service=${initialServiceSlug}` : ''}`;
+            router.replace(`/login?next=${encodeURIComponent(destination)}`);
+          }
+          setLoadError(messageForBookingError(error));
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -120,7 +142,7 @@ export function CustomerBookingCreatePage({
     return () => {
       active = false;
     };
-  }, [loadAttempt]);
+  }, [loadAttempt, initialServiceSlug, router]);
 
   useEffect(() => {
     if (initialServiceSlug && services.some((service) => service.slug === initialServiceSlug)) {
@@ -249,28 +271,35 @@ export function CustomerBookingCreatePage({
       return;
     }
 
+    setReview({
+      service_slug: serviceSlug,
+      ...(applianceId ? { appliance_id: applianceId } : {}),
+      category_slug: services.find((item) => item.slug === serviceSlug)?.category.slug,
+      ...(selectedAddress === 'new'
+        ? { new_address: requestAddress!, save_new_address: saveAddress }
+        : { address_id: selectedAddress }),
+      problem_description: problem.trim(),
+      preferred_date: preferredDate,
+      preferred_start: selectedWindow.start,
+      preferred_end: selectedWindow.end,
+      timezone_name: 'Asia/Kolkata',
+    });
+  };
+
+  const confirm = async () => {
+    if (!review || submitting.current) return;
+    submitting.current = true;
     idempotencyKey.current ??= newIdempotencyKey();
     setBusy(true);
+    setSubmitError('');
     try {
-      const created = await createCustomerBooking(
-        {
-          service_slug: serviceSlug,
-          ...(selectedAddress === 'new'
-            ? { new_address: requestAddress!, save_new_address: saveAddress }
-            : { address_id: selectedAddress }),
-          problem_description: problem.trim(),
-          preferred_date: preferredDate,
-          preferred_start: selectedWindow.start,
-          preferred_end: selectedWindow.end,
-          timezone_name: 'Asia/Kolkata',
-        },
-        idempotencyKey.current,
-      );
-      idempotencyKey.current = null;
+      const created = await createCustomerBooking(review, idempotencyKey.current);
+      // Keep both the key and guard until navigation; even a rapid second tap
+      // cannot become a second booking after the server has already succeeded.
       router.push(`/bookings/${created.id}`);
     } catch (error) {
       setSubmitError(messageForBookingError(error));
-    } finally {
+      submitting.current = false;
       setBusy(false);
     }
   };
@@ -324,6 +353,84 @@ export function CustomerBookingCreatePage({
     );
   }
 
+  if (review) {
+    const location = review.new_address ?? addresses.find((item) => item.id === review.address_id);
+    const service = services.find((item) => item.slug === review.service_slug);
+    return (
+      <BookingFrame narrow>
+        <DashboardPageHeader
+          eyebrow="Customer · review before submission"
+          title="Review your booking request."
+          description="Nothing has been booked yet. Confirm the details to create a persistent service request."
+        />
+        <DashboardCard
+          title="Booking review"
+          description="No charge, appointment, matching duration or arrival time is promised."
+          icon={ClipboardList}
+        >
+          <dl className="grid gap-4 text-sm">
+            <div>
+              <dt className="font-semibold">Category and service</dt>
+              <dd>
+                {service?.category.title} · {service?.title}
+              </dd>
+            </div>
+            <div>
+              <dt className="font-semibold">Linked appliance</dt>
+              <dd>{review.appliance_id ? 'Selected private appliance' : 'No appliance linked'}</dd>
+            </div>
+            <div>
+              <dt className="font-semibold">Problem description</dt>
+              <dd className="whitespace-pre-wrap break-words">{review.problem_description}</dd>
+            </div>
+            <div>
+              <dt className="font-semibold">Private service address</dt>
+              <dd>
+                {location?.recipient_name} · {location?.address_line1} {location?.address_line2} ·{' '}
+                {location?.locality}, {location?.city}, {location?.state} · {location?.postal_code}
+              </dd>
+            </div>
+            <div>
+              <dt className="font-semibold">Preferred window</dt>
+              <dd>
+                {review.preferred_date} · {review.preferred_start}–{review.preferred_end} (
+                {review.timezone_name})
+              </dd>
+            </div>
+          </dl>
+          <p className="mt-4 text-sm">
+            Your exact address is not shared with unassigned technicians. Matching starts only when
+            you choose Find Technician after confirmation.
+          </p>
+          {submitError ? (
+            <Notice kind="error">
+              {submitError} If the response was interrupted, retry confirmation unchanged; the same
+              request key prevents duplicates.
+            </Notice>
+          ) : null}
+          <div className="mt-5 flex flex-wrap gap-3">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => setReview(null)}
+              className="min-h-12 rounded-xl border px-4 text-sm font-semibold disabled:opacity-50"
+            >
+              Edit booking details
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void confirm()}
+              className="min-h-12 rounded-xl bg-midnight px-4 text-sm font-semibold text-white disabled:opacity-50"
+            >
+              {busy ? 'Confirming…' : 'Confirm booking request'}
+            </button>
+          </div>
+        </DashboardCard>
+      </BookingFrame>
+    );
+  }
+
   return (
     <BookingFrame narrow>
       <DashboardPageHeader
@@ -360,6 +467,44 @@ export function CustomerBookingCreatePage({
           >
             <div className="grid gap-5">
               <div className="grid gap-2">
+                <label htmlFor="booking-appliance" className="text-sm font-semibold">
+                  Link a HomePassport appliance · optional
+                </label>
+                <PassportRecordSelector
+                  id="booking-appliance"
+                  value={applianceId}
+                  onChange={(value) => {
+                    setApplianceId(value);
+                    resetRequestKey();
+                  }}
+                />
+              </div>
+              <div className="grid gap-2">
+                <label htmlFor="booking-category" className="text-sm font-semibold">
+                  Service category
+                </label>
+                <select
+                  id="booking-category"
+                  value={categorySlug}
+                  onChange={(event) => {
+                    resetRequestKey();
+                    setCategorySlug(event.currentTarget.value);
+                    setServiceSlug('');
+                  }}
+                  className="min-h-12 w-full rounded-xl border border-midnight/15 bg-white px-3 text-sm"
+                >
+                  {[
+                    ...new Map(
+                      services.map((item) => [item.category.slug, item.category]),
+                    ).values(),
+                  ].map((category) => (
+                    <option key={category.id} value={category.slug}>
+                      {category.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="grid gap-2">
                 <label htmlFor="booking-service" className="text-sm font-semibold text-midnight">
                   Active service guide
                 </label>
@@ -373,11 +518,16 @@ export function CustomerBookingCreatePage({
                   }}
                   className="min-h-12 w-full rounded-xl border border-midnight/15 bg-white px-3 text-sm text-midnight outline-none focus:border-midnight/50 focus:ring-2 focus:ring-lime/55"
                 >
-                  {services.map((service) => (
-                    <option key={service.id} value={service.slug}>
-                      {service.title}
-                    </option>
-                  ))}
+                  <option value="" disabled>
+                    Choose an active service
+                  </option>
+                  {services
+                    .filter((service) => service.category.slug === categorySlug)
+                    .map((service) => (
+                      <option key={service.id} value={service.slug}>
+                        {service.title}
+                      </option>
+                    ))}
                 </select>
                 <p className="text-xs leading-5 text-muted">
                   Only active catalog entries are available. No fixed price is shown here.
@@ -629,8 +779,10 @@ export function CustomerBookingCreatePage({
           </DashboardCard>
 
           <Notice kind="info">
-            Photo upload is being prepared through a storage-provider interface, but no file storage
-            is configured. Submit the request without an attachment for now.
+            Optional photos can be attached from your private booking details after confirmation,
+            when secure media storage is enabled. No upload is required. Maps are not required:
+            enter the service address manually or explicitly attach a device location. No map
+            results are invented.
           </Notice>
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
             <Button href="/services" variant="secondary">
@@ -641,7 +793,7 @@ export function CustomerBookingCreatePage({
               disabled={busy || services.length === 0}
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-midnight px-5 text-sm font-semibold text-white transition hover:bg-[#1d2a3f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-midnight disabled:cursor-wait disabled:opacity-60"
             >
-              {busy ? 'Submitting request…' : 'Submit service request'}
+              {busy ? 'Preparing review…' : 'Review booking request'}
             </button>
           </div>
           <p className="text-center text-xs leading-5 text-muted sm:text-right">

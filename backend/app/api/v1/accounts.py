@@ -17,6 +17,7 @@ from app.core.rate_limit import rate_limit
 from app.db.session import get_db_session
 from app.models import (
     AppUser,
+    AuthSessionRevocation,
     CustomerProfile,
     Service,
     ServiceCategory,
@@ -129,6 +130,7 @@ def provision_technician_application(
             status_code=409,
             detail={'code': 'application_exists', 'message': 'An application already exists.'},
         )
+    profile.preferred_language = request.preferred_language
     profile.phone_e164 = request.phone_e164
     update_technician_profile(session, user, TechnicianProfileUpdateRequest(
         display_name=request.display_name,
@@ -188,3 +190,29 @@ def read_technician_profile(
             detail={'code': 'profile_not_found', 'message': 'Account profile not found.'},
         )
     return AccountProfileResponse(user_id=user.id, display_name=profile.display_name)
+
+
+@router.post('/auth/logout', status_code=204)
+def revoke_current_session(
+    identity: Annotated[VerifiedIdentity, Depends(get_current_identity)],
+    session: Annotated[Session, Depends(get_db_session)],
+) -> None:
+    """Idempotently block the signed session in FixNear, independently of provider uptime.
+
+    No user/role required: partially provisioned accounts can log out too.
+    Signed session_id references remain blocked across token rotation. References
+    must not be purged while a corresponding provider session could be refreshed.
+    """
+    from sqlalchemy.exc import IntegrityError
+
+    if not identity.session_key:
+        raise HTTPException(status_code=401, detail={'code': 'unauthorized', 'message': 'Authentication required.'})
+    if session.get(AuthSessionRevocation, identity.session_key) is None:
+        try:
+            with session.begin_nested():
+                session.add(AuthSessionRevocation(session_key=identity.session_key))
+                session.flush()
+        except IntegrityError:
+            if session.get(AuthSessionRevocation, identity.session_key) is None:
+                raise
+    session.commit()

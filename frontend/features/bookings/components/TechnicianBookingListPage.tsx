@@ -15,6 +15,7 @@ import {
   messageForBookingError,
   Notice,
 } from '@/features/bookings/components/booking-ui';
+import { TechnicianJobRequests } from './TechnicianJobRequests';
 import { listTechnicianBookings } from '@/lib/api/bookings';
 import type { BookingList, BookingStatus } from '@/lib/api/bookings';
 
@@ -88,6 +89,7 @@ export function TechnicianBookingListPage() {
         description="Review work assigned to your authenticated technician account. Customer time preferences are not confirmed appointments, and nothing is routed to you automatically."
       />
 
+      <TechnicianJobRequests />
       <DashboardCard
         title="Assignment queue"
         description="Only server-authorized assignments for this technician are displayed."
@@ -144,23 +146,29 @@ export function TechnicianBookingListPage() {
                     </h3>
                     <p className="mt-1 text-xs text-muted">Booking · {booking.id}</p>
                     <dl className="mt-3 grid gap-2 text-sm text-midnight/65 sm:grid-cols-2">
-                      <div className="flex items-start gap-2">
-                        <CalendarDays aria-hidden="true" className="mt-0.5 shrink-0" size={15} />
-                        <span>
-                          {formatBookingDate(booking.preferred_date)} ·{' '}
-                          {formatWindow(booking.preferred_start, booking.preferred_end)} ·{' '}
-                          {booking.timezone_name}
-                        </span>
+                      <div>
+                        <dt className="sr-only">Preferred service window</dt>
+                        <dd className="flex items-start gap-2">
+                          <CalendarDays aria-hidden="true" className="mt-0.5 shrink-0" size={15} />
+                          <span>
+                            {formatBookingDate(booking.preferred_date)} ·{' '}
+                            {formatWindow(booking.preferred_start, booking.preferred_end)} ·{' '}
+                            {booking.timezone_name}
+                          </span>
+                        </dd>
                       </div>
-                      <div className="flex items-start gap-2">
-                        <MapPin aria-hidden="true" className="mt-0.5 shrink-0" size={15} />
-                        <span>
-                          {booking.address_locality && booking.city
-                            ? `${booking.address_locality}, ${booking.city}`
-                            : booking.status === 'assigned'
-                              ? 'Location shared after you accept the assignment.'
-                              : 'Open booking details to view the service location.'}
-                        </span>
+                      <div>
+                        <dt className="sr-only">Service location</dt>
+                        <dd className="flex items-start gap-2">
+                          <MapPin aria-hidden="true" className="mt-0.5 shrink-0" size={15} />
+                          <span>
+                            {booking.address_locality && booking.city
+                              ? `${booking.address_locality}, ${booking.city}`
+                              : booking.status === 'assigned'
+                                ? 'Location shared after you accept the assignment.'
+                                : 'Open booking details to view the service location.'}
+                          </span>
+                        </dd>
                       </div>
                     </dl>
                   </div>

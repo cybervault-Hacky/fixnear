@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { publicCatalog } from './fixtures/public-catalog';
 
 const responsiveViewports = [
   { name: 'small Android', width: 320, height: 740 },
@@ -73,22 +74,27 @@ test('mobile menu toggles, closes on Escape, and closes after section selection'
   await expect(mobileNavigation).toBeHidden();
 });
 
-test('search filters local service categories without implying live availability', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
-  await expect(page.getByText('Checking the active service catalog…')).toHaveCount(0);
-
-  await page.getByLabel('What needs fixing?').fill('AC repair');
-  await page.getByLabel('Your area').fill('Baner, Pune');
-  await page.getByRole('button', { name: 'Search', exact: true }).click();
-
-  await expect(page.getByRole('button', { name: 'Choose AC repair' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Choose Plumbing' })).toHaveCount(0);
-  await expect(page.getByRole('status').first()).toContainText(
-    'This preview does not show technician availability.',
+test('search requests the backend catalog without implying live availability', async ({ page }) => {
+  await page.route('**/api/backend/v1/services?*', (route) =>
+    route.fulfill({ json: [publicCatalog[0]] }),
   );
+  await page.route('**/api/backend/v1/services', (route) => route.fulfill({ json: publicCatalog }));
+  await page.goto('/');
+  await expect(page.locator('#services .home-service-card')).toHaveCount(6);
+  await page.getByLabel('What needs fixing?').fill('AC repair');
+  const request = page.waitForRequest((req) =>
+    req.url().includes('/api/backend/v1/services?q=AC+repair'),
+  );
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await request;
+  await expect(page.locator('#services .home-service-card')).toHaveCount(1);
+  await expect(page.locator('#services .home-service-card')).toHaveAttribute(
+    'href',
+    '/services/ac-repair',
+  );
+  await expect(
+    page.getByText('Technician availability is checked separately.', { exact: false }),
+  ).toBeVisible();
 });
 
 test('account and technician calls to action lead to the real account flows', async ({ page }) => {

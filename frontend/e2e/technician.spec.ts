@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 const technicianRoutes = [
-  { path: '/technician', heading: 'Welcome, Rohan.', navigationLabel: 'Overview' },
+  { path: '/technician/preview', heading: 'Welcome, Rohan.', navigationLabel: 'Overview' },
   {
     path: '/technician/profile',
     heading: 'Set up a professional profile preview.',
@@ -314,7 +314,7 @@ test('mobile technician navigation is keyboard-operable and navigates between se
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/technician');
+  await page.goto('/technician/preview');
 
   const openButton = page.getByRole('button', { name: 'Open technician navigation' });
   await openButton.click();
@@ -342,7 +342,7 @@ test('technician pages respect reduced motion and keep the mobile menu available
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/technician');
+  await page.goto('/technician/preview');
 
   expect(
     await page.evaluate(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches),
@@ -359,9 +359,12 @@ test('technician pages respect reduced motion and keep the mobile menu available
   expect(transitionDuration).toBeLessThanOrEqual(0.02);
 });
 
-test('homepage provides a clearly labeled entry to the technician demo', async ({ page }) => {
+test('homepage directs technicians to the real application, not a demo', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Preview the technician dashboard demo' }).click();
-  await expect(page).toHaveURL(/\/technician$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Welcome, Rohan.' })).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Preview the technician dashboard demo' }),
+  ).toHaveCount(0);
+  await page.getByRole('link', { name: /Join as a technician/ }).click();
+  await expect(page).toHaveURL(/\/signup\/technician$/);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });

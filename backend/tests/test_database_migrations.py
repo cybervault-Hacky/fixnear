@@ -12,6 +12,11 @@ from app.core.config import get_settings
 BACKEND_ROOT = Path(__file__).resolve().parents[1]
 ALEMBIC_CONFIG = BACKEND_ROOT / "alembic.ini"
 EXPECTED_TABLES = {
+    "warranty_revisions",
+    "household_profiles",
+    "booking_matching",
+    "booking_match_offers",
+    "auth_session_revocations",
     "refund_review_requests",
     "alembic_version",
     "appliance_documents",

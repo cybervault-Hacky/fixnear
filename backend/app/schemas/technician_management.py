@@ -16,6 +16,7 @@ Weekday = Literal['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'satur
 class TechnicianProfileUpdateRequest(BaseModel):
     model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
 
+    preferred_language: Literal['en', 'hi', 'mr'] | None = None
     display_name: Annotated[str, Field(min_length=1, max_length=120)] | None = None
     professional_description: Annotated[str, Field(max_length=2000)] | None = None
     years_experience: Annotated[int, Field(ge=0, le=60)] | None = None
@@ -38,6 +39,7 @@ class TechnicianProfileResponse(BaseModel):
     email: str | None
     professional_description: str
     years_experience: int | None
+    preferred_language: Literal['en', 'hi', 'mr'] | None = None
     onboarding_status: OnboardingStatus
     account_status: Literal['pending', 'active', 'suspended', 'disabled'] | None = None
     verification_status: VerificationStatus
@@ -225,6 +227,7 @@ class AdminVerificationReviewResponse(BaseModel):
 
 
 class AdminTechnicianResponse(BaseModel):
+    account_status: Literal['pending', 'active', 'suspended', 'disabled']
     user_id: UUID
     email: str | None
     display_name: str

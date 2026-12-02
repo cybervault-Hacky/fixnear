@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -9,9 +9,19 @@ export default function LoginPage() {
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [logoutNotice, setLogoutNotice] = useState('');
+  useEffect(() => {
+    const query = new URLSearchParams(window.location.search);
+    if (query.get('logout') === 'incomplete')
+      setLogoutNotice(
+        'Browser cookies were cleared, but full session revocation could not be confirmed. Do not reuse the old session. Contact your account administrator if you suspect unauthorized access.',
+      );
+    else if (query.get('loggedOut') === '1') setLogoutNotice('You have signed out.');
+  }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
     setError('');
     setBusy(true);
     try {
@@ -60,12 +70,32 @@ export default function LoginPage() {
         Array.isArray(details.role_codes)
           ? details.role_codes
           : [];
+      const next = new URLSearchParams(window.location.search).get('next');
+      const destination =
+        next &&
+        (/^\/bookings\/new(?:\?service=[a-z0-9-]{1,80})?$/.test(next) ||
+          /^\/dashboard(?:\/(?:account|history|homepassport|warranties|claims|documents|support|reviews|notifications)(?:\/[0-9a-f-]{36})?)?$/.test(
+            next,
+          )) &&
+        !roles.includes('admin') &&
+        !roles.includes('technician')
+          ? next
+          : null;
+      const technicianDestination =
+        next &&
+        /^\/technician(?:\/manage|\/bookings(?:\/[0-9a-f-]{36})?)?$/.test(next) &&
+        roles.includes('technician') &&
+        !roles.includes('admin')
+          ? next
+          : null;
       window.location.assign(
-        roles.includes('admin')
-          ? '/admin'
-          : roles.includes('technician')
-            ? '/technician/manage'
-            : '/dashboard',
+        technicianDestination ??
+          destination ??
+          (roles.includes('admin')
+            ? '/admin'
+            : roles.includes('technician')
+              ? '/technician'
+              : '/dashboard'),
       );
     } catch {
       setError('Sign in is temporarily unavailable. Please try again.');
@@ -85,6 +115,14 @@ export default function LoginPage() {
         </p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight">Sign in to your account</h1>
         <p className="mt-3 text-sm text-muted">Your home services, securely in one place.</p>
+        {logoutNotice && (
+          <p
+            role="status"
+            className="mt-5 rounded-xl border border-midnight/20 p-4 text-sm leading-6"
+          >
+            {logoutNotice}
+          </p>
+        )}
         <form onSubmit={submit} className="mt-8 space-y-5">
           <label className="block text-sm font-semibold">
             Email address
@@ -135,26 +173,27 @@ export default function LoginPage() {
         </form>
         <Link
           href="/forgot-password"
-          className="mt-5 inline-flex min-h-11 items-center text-sm font-semibold underline"
+          className="mt-5 flex min-h-11 items-center text-sm font-semibold underline"
         >
           Forgot password?
         </Link>
         <Link
           href="/verify-email"
-          className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold underline"
+          className="mt-2 flex min-h-11 items-center text-sm font-semibold underline"
         >
           Verify email or finish account setup
         </Link>
         <div className="mt-4 flex flex-wrap gap-4 text-sm font-semibold">
-          <Link href="/signup" className="underline">
+          <Link href="/signup" className="inline-flex min-h-11 items-center underline">
             Create account
           </Link>
-          <Link href="/signup/technician" className="underline">
+          <Link href="/signup/technician" className="inline-flex min-h-11 items-center underline">
             Join as a technician
           </Link>
         </div>
         <p className="mt-7 text-sm text-muted">
-          Need help accessing an existing account? Contact FixNear support.
+          If account setup was interrupted, use Verify email or finish account setup to retry
+          safely.
         </p>
       </section>
     </main>

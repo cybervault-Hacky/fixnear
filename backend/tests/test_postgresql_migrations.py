@@ -49,7 +49,7 @@ from tests.test_postgresql_readiness import (
     test_postgres_queue_competing_claim_and_stale_lease_fencing as assert_queue_fencing,
 )
 
-HEAD = "0018_operations_boolean_default"
+HEAD = "0021_household_seller_warranty"
 
 
 @pytest.fixture

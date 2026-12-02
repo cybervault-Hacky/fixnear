@@ -42,7 +42,7 @@ test('public services directory prefers published database catalog data when API
     'href',
     '/services/catalog-demo-guide',
   );
-  await expect(page.getByRole('link', { name: /AC Repair/ })).toHaveCount(0);
+  await expect(page.locator('main').getByRole('link', { name: /AC Repair/ })).toHaveCount(0);
 });
 
 test('homepage category discovery uses the active catalog API when it is available', async ({
@@ -54,9 +54,13 @@ test('homepage category discovery uses the active catalog API when it is availab
 
   await page.goto('/');
 
-  await expect(page.getByText('Search uses active database service guides.')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Choose Catalog guide' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Choose AC repair' })).toHaveCount(0);
+  await expect(page.locator('#services .home-service-card')).toHaveCount(1);
+  await expect(page.locator('#services .home-service-card')).toContainText('Catalog Demo Guide');
+  await expect(page.locator('#services .home-service-card')).toHaveAttribute(
+    'href',
+    '/services/catalog-demo-guide',
+  );
+  await expect(page.locator('#services .home-service-card')).not.toContainText('AC Repair');
 });
 
 test('dynamic database service guides use the active catalog for related guides', async ({

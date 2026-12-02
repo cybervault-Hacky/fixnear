@@ -184,3 +184,21 @@ test('provider session is signed out after an update error', async (t) => {
   assert.equal(result.status, 503);
   assert.ok(calls.at(-1).endsWith('/logout'));
 });
+
+test('password update reports recovery-session cleanup failure honestly', async (t) => {
+  setup(t);
+  globalThis.fetch = async (url) => {
+    if (String(url).endsWith('/verify'))
+      return Response.json({
+        access_token: 'isolated',
+        refresh_token: 'isolated-refresh',
+        expires_in: 300,
+        user: { id: 'isolated-user' },
+      });
+    if (String(url).endsWith('/logout')) return new Response(null, { status: 503 });
+    return new Response(null, { status: 204 });
+  };
+  const response = await handlePasswordReset(request(body));
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).recoverySessionRevoked, false);
+});

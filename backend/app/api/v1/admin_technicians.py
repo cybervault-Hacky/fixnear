@@ -39,6 +39,8 @@ def list_technician_reviews(
         Query(),
     ] = None,
     search: Annotated[str | None, Query(max_length=200)] = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+    offset: Annotated[int, Query(ge=0, le=100000)] = 0,
     account_status: Annotated[
         Literal['pending', 'active', 'suspended', 'disabled'] | None, Query()
     ] = None,
@@ -53,6 +55,7 @@ def list_technician_reviews(
             verification_status=verification_status,
             search=search,
             account_status=account_status,
+            limit=limit, offset=offset,
         )
     ]
 
@@ -62,11 +65,12 @@ def read_technician_review(
     technician_user_id: UUID,
     _actor: AdminActor,
     session: DatabaseSession,
+    review_offset: Annotated[int, Query(ge=0, le=100000)] = 0,
 ) -> AdminTechnicianDetailResponse:
     """Read a private technician dossier and its append-only review history."""
 
     return AdminTechnicianDetailResponse.model_validate(
-        get_admin_technician(session, technician_user_id)
+        get_admin_technician(session, technician_user_id, review_offset=review_offset)
     )
 
 

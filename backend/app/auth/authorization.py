@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.auth.dependencies import get_current_identity
 from app.auth.tokens import VerifiedIdentity
 from app.db.session import get_db_session
-from app.models import AppUser, TechnicianProfile
+from app.models import AppUser, AuthSessionRevocation, TechnicianProfile
 from app.schemas.accounts import RoleCode
 
 
@@ -27,6 +27,7 @@ def get_current_app_user(
 ) -> AppUser:
     """Resolve a validated external subject to an active application account."""
 
+    require_live_session(session, identity)
     user = session.scalar(
         select(AppUser)
         .where(
@@ -72,3 +73,9 @@ def require_approved_technician(
     if profile is None or profile.verification_status != 'approved':
         raise _access_denied()
     return user
+
+
+def require_live_session(session: Session, identity: VerifiedIdentity) -> None:
+    """Every account operation checks durable local revocation, even after refresh."""
+    if identity.session_key and session.get(AuthSessionRevocation, identity.session_key) is not None:
+        raise HTTPException(status_code=401, detail={'code': 'unauthorized', 'message': 'Authentication required.'}, headers={'WWW-Authenticate': 'Bearer'})

@@ -14,10 +14,45 @@ const navigationItems = [
   { label: 'Home', href: '#home' },
   { label: 'Services', href: '#services' },
   { label: 'How it works', href: '#how-it-works' },
-  { label: 'For technicians', href: '#for-technicians' },
+  { label: 'About', href: '#about' },
+  { label: 'Help', href: '#faq' },
 ] as const;
 
 export function Navbar() {
+  const [account, setAccount] = useState<'loading' | 'signed-in' | 'anonymous' | 'unavailable'>(
+    'loading',
+  );
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetch('/api/auth/session', {
+      credentials: 'same-origin',
+      cache: 'no-store',
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error('Session unavailable');
+        const payload: unknown = await response.json();
+        if (!controller.signal.aborted)
+          setAccount(
+            payload && typeof payload === 'object' && 'user' in payload && payload.user
+              ? 'signed-in'
+              : 'anonymous',
+          );
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setAccount('unavailable');
+      });
+    return () => controller.abort();
+  }, []);
+  const accountLabel =
+    account === 'signed-in'
+      ? 'My requests'
+      : account === 'anonymous'
+        ? 'Login'
+        : account === 'unavailable'
+          ? 'Account access'
+          : 'Account';
+  const accountHref = account === 'signed-in' ? '/bookings' : '/login';
   const [activeSection, setActiveSection] = useState('#home');
   const [mobileOpen, setMobileOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -109,11 +144,15 @@ export function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
-          <Button href="/bookings" variant="secondary" size="small">
-            My requests
+          <Button href={accountHref} variant="secondary" size="small">
+            {accountLabel}
           </Button>
-          <Button href={homeAnchor('#services')} size="small" className="gap-1.5">
-            Get started
+          <Button
+            href="/bookings/new"
+            size="small"
+            className={isHomePage ? 'home-primary gap-1.5' : 'gap-1.5'}
+          >
+            Book a Service
             <ArrowUpRight aria-hidden="true" size={16} />
           </Button>
         </div>
@@ -159,21 +198,21 @@ export function Navbar() {
                 ))}
                 <div className="mt-3 grid grid-cols-2 items-start gap-3 border-t border-midnight/8 pt-4">
                   <Button
-                    href="/bookings"
+                    href={accountHref}
                     variant="secondary"
                     size="small"
                     className="w-full"
                     onClick={() => closeMobileMenu('/bookings')}
                   >
-                    My requests
+                    {accountLabel}
                   </Button>
                   <Button
-                    href={homeAnchor('#services')}
+                    href="/bookings/new"
                     size="small"
                     className="w-full"
                     onClick={() => closeMobileMenu('#services')}
                   >
-                    Get started
+                    Book a Service
                     <ArrowUpRight aria-hidden="true" size={16} />
                   </Button>
                 </div>

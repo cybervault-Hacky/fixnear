@@ -54,6 +54,11 @@ def create_app() -> FastAPI:
         title="FixNear API",
         version=settings.app_version,
         description="Foundation API for the FixNear home-services platform.",
+        # Keep development documentation available without publishing the API
+        # inventory or interactive explorer on production hosts.
+        docs_url=None if settings.app_env == "production" else "/docs",
+        redoc_url=None if settings.app_env == "production" else "/redoc",
+        openapi_url=None if settings.app_env == "production" else "/openapi.json",
     )
     # Middleware order: last added is outermost, so the security headers set on
     # everything (including rate-limit 429/503 and CORS preflight responses).

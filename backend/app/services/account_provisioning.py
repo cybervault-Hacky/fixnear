@@ -8,6 +8,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.auth.tokens import VerifiedIdentity
+from app.auth.authorization import require_live_session
 from app.models import (
     AppUser,
     CustomerProfile,
@@ -31,6 +32,7 @@ def _lookup_external_user(session: Session, identity: VerifiedIdentity) -> AppUs
 
 
 def _get_or_create_user(session: Session, identity: VerifiedIdentity) -> AppUser:
+    require_live_session(session, identity)
     user = _lookup_external_user(session, identity)
     if user is not None:
         if user.status != AccountStatus.ACTIVE.value:

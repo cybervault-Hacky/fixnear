@@ -85,6 +85,7 @@ function CollapsibleSection({
 
 export function ApplianceDetailPage({ applianceId }: { applianceId: string }) {
   const router = useRouter();
+  const [pages, setPages] = useState<Record<string, number>>({});
   const [appliance, setAppliance] = useState<ApplianceDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -128,7 +129,7 @@ export function ApplianceDetailPage({ applianceId }: { applianceId: string }) {
   const load = useCallback(async () => {
     setError(null);
     try {
-      const body = await getAppliance(applianceId);
+      const body = await getAppliance(applianceId, pages);
       setAppliance(body);
     } catch (caught) {
       setError(messageForPassportError(caught));
@@ -136,7 +137,7 @@ export function ApplianceDetailPage({ applianceId }: { applianceId: string }) {
     } finally {
       setLoading(false);
     }
-  }, [applianceId]);
+  }, [applianceId, pages]);
 
   useEffect(() => {
     setLoading(true);
@@ -329,6 +330,55 @@ export function ApplianceDetailPage({ applianceId }: { applianceId: string }) {
         <ArrowLeft size={16} aria-hidden="true" /> Back to HomePassport
       </Link>
 
+      {appliance.pages ? (
+        <section
+          aria-label="Related record pages"
+          className="mb-5 grid gap-3 rounded-xl border bg-white p-4"
+        >
+          <h2 className="font-semibold">Related record pages</h2>
+          <p className="text-sm">
+            Each section below shows one bounded page. Use its controls to view earlier or later
+            records.
+          </p>
+          {Object.entries(appliance.pages).map(([name, page]) => {
+            const parameter = name === 'service_history' ? 'history_offset' : `${name}_offset`;
+            return (
+              <nav
+                key={name}
+                aria-label={`${name.replaceAll('_', ' ')} pages`}
+                className="flex flex-wrap items-center gap-2"
+              >
+                <span className="text-sm">
+                  {name.replaceAll('_', ' ')} · page {Math.floor(page.offset / page.limit) + 1}
+                </span>
+                <button
+                  type="button"
+                  disabled={page.offset === 0 || busy}
+                  onClick={() =>
+                    setPages((current) => ({
+                      ...current,
+                      [parameter]: Math.max(0, page.offset - page.limit),
+                    }))
+                  }
+                  className="min-h-11 rounded-lg border px-3 disabled:opacity-50"
+                >
+                  Previous {name.replaceAll('_', ' ')}
+                </button>
+                <button
+                  type="button"
+                  disabled={!page.has_more || busy}
+                  onClick={() =>
+                    setPages((current) => ({ ...current, [parameter]: page.offset + page.limit }))
+                  }
+                  className="min-h-11 rounded-lg border px-3 disabled:opacity-50"
+                >
+                  Next {name.replaceAll('_', ' ')}
+                </button>
+              </nav>
+            );
+          })}
+        </section>
+      ) : null}
       <DashboardPageHeader
         eyebrow="HomePassport · appliance record"
         title={appliance.name}
@@ -929,6 +979,9 @@ export function ApplianceDetailPage({ applianceId }: { applianceId: string }) {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="text-sm font-semibold text-midnight">{warranty.provider}</p>
                       <WarrantyStatusPill status={warranty.status} />
+                      {warranty.expiring_soon ? (
+                        <span className="text-sm font-semibold">Expires within 30 days</span>
+                      ) : null}
                     </div>
                     <p className="mt-0.5 text-xs text-muted">
                       {warranty.start_date} → {warranty.end_date}

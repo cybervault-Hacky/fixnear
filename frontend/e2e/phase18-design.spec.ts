@@ -1,4 +1,8 @@
+import { authorizeTestWorkspace } from './fixtures/customer-dashboard';
 import { expect, test } from '@playwright/test';
+test.beforeEach(async ({ page }) => {
+  await authorizeTestWorkspace(page);
+});
 import AxeBuilder from '@axe-core/playwright';
 
 const routes = [
@@ -61,6 +65,9 @@ for (const width of [390, 1440]) {
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       // Wait for deterministic disconnected/loaded API state, not transient skeletons.
       await expect(page.getByRole('status').filter({ hasText: /Loading|Checking/ })).toHaveCount(0);
+      // Next may finish streamed metadata after the visible body. Assert that
+      // the document title is present before scanning the settled page.
+      await expect(page).toHaveTitle(/\S+/);
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
         .analyze();
@@ -96,7 +103,7 @@ test('FAQ uses keyboard disclosures and states approval limits honestly', async 
 for (const role of ['dashboard', 'technician']) {
   test(`${role} drawer contains keyboard focus and restores it on Escape`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 740 });
-    await page.goto(`/${role}`);
+    await page.goto(role === 'technician' ? '/technician/preview' : `/${role}`);
     const trigger = page.getByRole('button', { name: `Open ${role} navigation` });
     await trigger.click();
     const dialog = page.getByRole('dialog');
@@ -198,6 +205,7 @@ for (const fails of [false, true]) {
     );
     await page.route('**/api/backend/v1/**', (route) => {
       const path = new URL(route.request().url()).pathname;
+      if (path.endsWith('/customer/dashboard')) return route.fallback();
       if (path.endsWith('/read-all')) {
         if (fails) return route.fulfill({ status: 503, json: { detail: 'Unavailable' } });
         read = true;

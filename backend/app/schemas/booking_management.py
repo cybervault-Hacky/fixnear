@@ -137,6 +137,7 @@ class BookingCreateRequest(BaseModel):
     service_slug: Annotated[
         str, Field(min_length=1, max_length=80, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
     ]
+    category_slug: Annotated[str, Field(min_length=1, max_length=80)] | None = None
     appliance_id: UUID | None = None
     address_id: UUID | None = None
     new_address: CustomerAddressInput | None = None
@@ -358,6 +359,7 @@ class BookingAddressSnapshotResponse(BaseModel):
 
 
 class BookingSummaryResponse(BaseModel):
+    booking_reference: str
     id: UUID
     service_slug: str
     service_title: str
@@ -379,7 +381,15 @@ class BookingSummaryResponse(BaseModel):
     version: int
 
 
+class BookingApplianceResponse(BaseModel):
+    name: str
+    category: str
+    brand: str
+    model_number: str
+
+
 class BookingDetailResponse(BookingSummaryResponse):
+    appliance: BookingApplianceResponse | None = None
     customer_user_id: UUID
     customer_display_name: str | None
     service_id: UUID

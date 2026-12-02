@@ -60,6 +60,7 @@ export function VerifyEmailForm() {
   }
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (busy) return;
     setBusy(true);
     setMessage('');
     try {
@@ -91,7 +92,10 @@ export function VerifyEmailForm() {
             'Your email is verified, but the application was not submitted. Retry or complete onboarding in your technician dashboard.',
           );
         }
-      } else setReady(profileReady);
+      } else {
+        setReady(profileReady);
+        if (profileReady) sessionStorage.removeItem('fixnear-signup');
+      }
     } catch {
       setMessage('Verification is temporarily unavailable.');
     } finally {
@@ -99,6 +103,7 @@ export function VerifyEmailForm() {
     }
   }
   async function resend() {
+    if (busy) return;
     setBusy(true);
     setMessage('');
     try {
@@ -117,6 +122,7 @@ export function VerifyEmailForm() {
     }
   }
   async function retry() {
+    if (busy) return;
     setBusy(true);
     setMessage('');
     try {
@@ -210,7 +216,7 @@ export function VerifyEmailForm() {
               type="button"
               disabled={busy || !email}
               onClick={resend}
-              className="text-sm font-semibold underline"
+              className="inline-flex min-h-11 items-center text-sm font-semibold underline"
             >
               Resend code
             </button>
@@ -218,7 +224,7 @@ export function VerifyEmailForm() {
               type="button"
               disabled={busy || fullName.trim().length < 2}
               onClick={retry}
-              className="block text-sm font-semibold underline"
+              className="flex min-h-11 items-center text-sm font-semibold underline"
             >
               Already verified? Retry profile setup
             </button>
@@ -256,7 +262,10 @@ export function VerifyEmailForm() {
           </p>
         )}
         <div className="mt-7">
-          <Link href="/login" className="text-sm font-semibold underline">
+          <Link
+            href="/login"
+            className="inline-flex min-h-11 items-center text-sm font-semibold underline"
+          >
             Back to sign in
           </Link>
         </div>

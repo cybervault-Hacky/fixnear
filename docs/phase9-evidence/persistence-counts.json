@@ -1,0 +1,6 @@
+{
+  "migration": "0021_household_seller_warranty",
+  "households": 1,
+  "seller_warranties": 4,
+  "warranty_revisions": 4
+}

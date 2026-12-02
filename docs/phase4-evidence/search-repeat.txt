@@ -1,0 +1,19 @@
+
+> @fixnear/frontend@0.1.0 test:e2e
+> playwright test e2e/services.spec.ts --grep empty search --repeat-each=10 --workers=2
+
+
+Running 10 tests using 2 workers
+
+  ✓   1 [chromium] › e2e/services.spec.ts:127:1 › empty search state offers a working reset (3.1s)
+  ✓   2 [chromium] › e2e/services.spec.ts:127:1 › empty search state offers a working reset (3.6s)
+  ✓   3 [chromium] › e2e/services.spec.ts:127:1 › empty search state offers a working reset (3.1s)
+  ✓   4 [chromium] › e2e/services.spec.ts:127:1 › empty search state offers a working reset (3.1s)
+  ✓   5 [chromium] › e2e/services.spec.ts:127:1 › empty search state offers a working reset (3.5s)
+  ✓   6 [chromium] › e2e/services.spec.ts:127:1 › empty search state offers a working reset (3.1s)
+  ✓   8 [chromium] › e2e/services.spec.ts:127:1 › empty search state offers a working reset (3.3s)
+  ✓   7 [chromium] › e2e/services.spec.ts:127:1 › empty search state offers a working reset (3.9s)
+  ✓   9 [chromium] › e2e/services.spec.ts:127:1 › empty search state offers a working reset (3.5s)
+  ✓  10 [chromium] › e2e/services.spec.ts:127:1 › empty search state offers a working reset (3.2s)
+
+  10 passed (25.7s)

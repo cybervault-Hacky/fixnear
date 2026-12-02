@@ -1,0 +1,83 @@
+
+> @fixnear/frontend@0.1.0 test:e2e
+> playwright test e2e/phase9-acceptance.spec.ts --workers=1
+
+
+Running 4 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/phase9-acceptance.spec.ts:70:3 › @phase9 closure real booking repair private filesystem documents and selectors 320px (18.1s)
+  ✘  2 [chromium] › e2e/phase9-acceptance.spec.ts:70:3 › @phase9 closure real booking repair private filesystem documents and selectors 390px (11.3s)
+  ✓  3 [chromium] › e2e/phase9-acceptance.spec.ts:70:3 › @phase9 closure real booking repair private filesystem documents and selectors 768px (21.3s)
+  ✘  4 [chromium] › e2e/phase9-acceptance.spec.ts:70:3 › @phase9 closure real booking repair private filesystem documents and selectors 1440px (14.6s)
+
+
+  1) [chromium] › e2e/phase9-acceptance.spec.ts:70:3 › @phase9 closure real booking repair private filesystem documents and selectors 390px 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('service history · page 2', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('service history · page 2', { exact: true }) with timeout 5000ms
+      - waiting for getByText('service history · page 2', { exact: true })
+
+
+      112 |       await axe(page);
+      113 |       await page.getByRole('button', { name: 'Next service history', exact: true }).click();
+    > 114 |       await expect(page.getByText('service history · page 2', { exact: true })).toBeVisible();
+          |                                                                                 ^
+      115 |       await expect(
+      116 |         page.getByRole('button', { name: 'Next service history', exact: true }),
+      117 |       ).toBeDisabled();
+        at /home/user/fixnear/frontend/e2e/phase9-acceptance.spec.ts:114:81
+
+    Error Context: test-results/phase9-acceptance--phase9--4f393-cuments-and-selectors-390px-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/phase9-acceptance--phase9--4f393-cuments-and-selectors-390px-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/phase9-acceptance--phase9--4f393-cuments-and-selectors-390px-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › e2e/phase9-acceptance.spec.ts:70:3 › @phase9 closure real booking repair private filesystem documents and selectors 1440px 
+
+    Error: expect(locator).toBeEnabled() failed
+
+    Locator: locator('#booking-appliance')
+    Expected: enabled
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeEnabled" locator('#booking-appliance') with timeout 5000ms
+      - waiting for locator('#booking-appliance')
+
+
+      118 |       await axe(page);
+      119 |       await page.goto('/bookings/new?service=ac-repair');
+    > 120 |       await expect(page.locator('#booking-appliance')).toBeEnabled();
+          |                                                        ^
+      121 |       await page.getByRole('button', { name: 'Next appliances', exact: true }).click();
+      122 |       await expect(page.locator('#booking-appliance-state')).toContainText('Showing 26');
+      123 |       await page.locator('#booking-appliance-search').fill(`Closure ${width} equipment 00`);
+        at /home/user/fixnear/frontend/e2e/phase9-acceptance.spec.ts:120:56
+
+    Error Context: test-results/phase9-acceptance--phase9--80c04-uments-and-selectors-1440px-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/phase9-acceptance--phase9--80c04-uments-and-selectors-1440px-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/phase9-acceptance--phase9--80c04-uments-and-selectors-1440px-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [chromium] › e2e/phase9-acceptance.spec.ts:70:3 › @phase9 closure real booking repair private filesystem documents and selectors 390px 
+    [chromium] › e2e/phase9-acceptance.spec.ts:70:3 › @phase9 closure real booking repair private filesystem documents and selectors 1440px 
+  2 passed (1.1m)

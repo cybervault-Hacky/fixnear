@@ -15,6 +15,7 @@ from app.api.v1.booking_location_sharing import router as location_sharing_route
 from app.api.v1.bookings import admin_router as admin_bookings_router
 from app.api.v1.bookings import customer_router as customer_bookings_router
 from app.api.v1.bookings import technician_router as technician_bookings_router
+from app.api.v1.customer_dashboard import router as customer_dashboard_router
 from app.api.v1.health import router as health_router
 from app.api.v1.homepassport import admin_router as admin_homepassport_router
 from app.api.v1.homepassport import customer_router as customer_homepassport_router
@@ -30,9 +31,15 @@ from app.api.v1.services import router as services_router
 from app.api.v1.simulated_payments import router as simulated_payments_router
 from app.api.v1.support import admin_router as admin_support_router
 from app.api.v1.support import customer_router as customer_support_router
+from app.api.v1.technician_dashboard import router as technician_dashboard_router
 from app.api.v1.technicians import router as technicians_router
 
+from app.api.v1.booking_matching import router as booking_matching_router
+
 router = APIRouter()
+router.include_router(booking_matching_router)
+router.include_router(technician_dashboard_router)
+router.include_router(customer_dashboard_router)
 router.include_router(marketplace_router)
 router.include_router(media_router)
 router.include_router(health_router)

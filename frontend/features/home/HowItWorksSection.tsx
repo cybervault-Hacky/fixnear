@@ -23,7 +23,7 @@ export function HowItWorksSection() {
           />
         </Reveal>
 
-        <ol className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-5 lg:gap-4">
+        <ol className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
           {howItWorksSteps.map((step, index) => (
             <li key={step.number} className="h-full">
               <Reveal delay={index * 0.06} className="h-full">

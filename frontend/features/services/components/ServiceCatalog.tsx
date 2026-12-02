@@ -5,57 +5,100 @@ import Link from 'next/link';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useId, useMemo, useState } from 'react';
 
+import { HowItWorksSection } from '@/features/home/HowItWorksSection';
 import { Container } from '@/components/layout/Container';
 import { Reveal } from '@/components/shared/Reveal';
 import { ServiceCard } from '@/features/services/components/ServiceCard';
 import { mapApiServiceToDefinition } from '@/features/services/data/service-api-mapper';
-import { services } from '@/features/services/data/services';
+import type { ServiceDefinition } from '@/features/services/types/service';
 import type { ServiceGroup } from '@/features/services/types/service';
 import { listPublicServices } from '@/lib/api/service-catalog';
-import { serviceMatchesQuery } from '@/features/services/utils/search';
 
 const allServicesFilter = 'all' as const;
 
 export function ServiceCatalog() {
   const [query, setQuery] = useState('');
+  const [queryRestored, setQueryRestored] = useState(false);
   const [activeGroup, setActiveGroup] = useState<ServiceGroup | typeof allServicesFilter>(
     allServicesFilter,
   );
-  const [catalogServices, setCatalogServices] = useState<typeof services>([]);
-  const [catalogSource, setCatalogSource] = useState<'api' | 'preview' | 'loading'>('loading');
+  const [catalogServices, setCatalogServices] = useState<ServiceDefinition[]>([]);
+  const [catalogSource, setCatalogSource] = useState<'api' | 'error' | 'loading'>('loading');
   const queryInputId = useId();
   const resultsStatusId = useId();
   const reducedMotion = useReducedMotion();
 
+  const [total, setTotal] = useState(0);
+  const [groups, setGroups] = useState<string[]>([]);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    let active = true;
-    void listPublicServices()
+    const controller = new AbortController();
+    void listPublicServices({}, { signal: controller.signal })
       .then((result) => {
-        if (!active) return;
-        setCatalogServices(result.map(mapApiServiceToDefinition));
-        setCatalogSource('api');
+        if (controller.signal.aborted) return;
+        setTotal(result.length);
+        setGroups([...new Set(result.map((service) => service.category.title))]);
       })
       .catch(() => {
-        if (!active) return;
-        setCatalogServices(services);
-        setCatalogSource('preview');
+        /* Main request supplies the visible retryable error state. */
       });
-    return () => {
-      active = false;
+    return () => controller.abort();
+  }, [attempt]);
+
+  useEffect(() => {
+    const restore = () => {
+      const params = new URLSearchParams(window.location.search);
+      setQuery(params.get('q') ?? '');
+      setActiveGroup(params.get('group') ?? allServicesFilter);
     };
+    restore();
+    setQueryRestored(true);
+    window.addEventListener('popstate', restore);
+    return () => window.removeEventListener('popstate', restore);
   }, []);
 
+  useEffect(() => {
+    if (!queryRestored) return;
+    const controller = new AbortController();
+    setCatalogSource('loading');
+    const timer = setTimeout(() => {
+      const url = new URL(window.location.href);
+      if (query.trim()) url.searchParams.set('q', query.trim());
+      else url.searchParams.delete('q');
+      if (activeGroup !== allServicesFilter) url.searchParams.set('group', activeGroup);
+      else url.searchParams.delete('group');
+      window.history.replaceState(null, '', url);
+      void listPublicServices({ q: query.trim() }, { signal: controller.signal })
+        .then((result) => {
+          if (controller.signal.aborted) return;
+          if (!query.trim()) {
+            setTotal(result.length);
+            setGroups([...new Set(result.map((service) => service.category.title))]);
+          }
+          setCatalogServices(result.map(mapApiServiceToDefinition));
+          setCatalogSource('api');
+        })
+        .catch(() => {
+          if (controller.signal.aborted) return;
+          setCatalogServices([]);
+          setCatalogSource('error');
+        });
+    }, 250);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query, activeGroup, attempt, queryRestored]);
+
   const serviceGroups = useMemo(
-    () => [...new Set(catalogServices.map((service) => service.group))],
-    [catalogServices],
+    () => [...new Set([...groups, ...catalogServices.map((service) => service.group)])],
+    [catalogServices, groups],
   );
 
   const filteredServices = useMemo(
     () =>
       catalogServices.filter(
-        (service) =>
-          (activeGroup === allServicesFilter || service.group === activeGroup) &&
-          serviceMatchesQuery(service, query),
+        (service) => activeGroup === allServicesFilter || service.group === activeGroup,
       ),
     [activeGroup, catalogServices, query],
   );
@@ -77,17 +120,17 @@ export function ServiceCatalog() {
                 ? 'Service discovery · active catalog'
                 : catalogSource === 'loading'
                   ? 'Service discovery · loading catalog'
-                  : 'Service discovery · illustrative guides'}
+                  : 'Service discovery · catalog unavailable'}
             </div>
             <h1
               id="services-title"
               className="mt-6 max-w-3xl text-balance text-[2.7rem] font-semibold leading-[1.04] tracking-[-0.065em] text-midnight sm:text-6xl lg:text-[4.3rem]"
             >
-              Find a clearer path to a home repair.
+              Find the right service for your home.
             </h1>
             <p className="mt-6 max-w-2xl text-base leading-7 text-midnight/70 sm:text-lg sm:leading-8">
-              Browse practical service guides, search by a symptom, and learn what an itemised
-              repair conversation can cover—before deciding what to do next.
+              Explore home repair services, understand what each service covers, and connect with
+              the appropriate professional through FixNear.
             </p>
             <p className="mt-4 max-w-2xl text-sm leading-6 text-muted">
               These guides are general information, not a diagnosis or confirmation that a provider,
@@ -122,6 +165,8 @@ export function ServiceCatalog() {
                   type="search"
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
+                  disabled={!queryRestored}
+                  maxLength={100}
                   placeholder="Try “not cooling” or “leaking tap”"
                   aria-describedby={resultsStatusId}
                   className="min-w-0 flex-1 bg-transparent py-2 text-sm text-midnight outline-none placeholder:text-muted"
@@ -151,7 +196,7 @@ export function ServiceCatalog() {
                   ? 'Connected to the active FixNear service catalog.'
                   : catalogSource === 'loading'
                     ? 'Checking the active database catalog…'
-                    : 'Illustrative local guides · database catalog not connected.'}
+                    : 'The service catalog could not be loaded.'}
               </p>
             </div>
             {filtersAreActive && (
@@ -201,18 +246,32 @@ export function ServiceCatalog() {
             >
               {catalogSource === 'loading'
                 ? 'Loading active service guides…'
-                : `Showing ${filteredServices.length} of ${catalogServices.length} service guides${query.trim() ? ` for “${query.trim()}”` : ''}.`}
+                : `Showing ${filteredServices.length} of ${total || catalogServices.length} service guides${query.trim() ? ` for “${query.trim()}”` : ''}.`}
             </p>
             <p className="text-xs leading-5 text-muted">
               {catalogSource === 'api'
                 ? 'Filter and search results use published database guide content.'
                 : catalogSource === 'loading'
                   ? 'Loading published catalog content.'
-                  : 'Filter and search results use illustrative local guide content only.'}
+                  : 'Please retry the catalog request.'}
             </p>
           </div>
 
-          {catalogSource === 'loading' ? (
+          {catalogSource === 'error' ? (
+            <div role="alert" className="mt-6 rounded-2xl border border-midnight/10 p-8">
+              <h3 className="text-lg font-semibold">Service catalog unavailable</h3>
+              <p className="mt-2 text-muted">
+                We could not load published services. No availability is inferred.
+              </p>
+              <button
+                type="button"
+                className="mt-4 min-h-11 rounded-xl bg-midnight px-5 text-white"
+                onClick={() => setAttempt((value) => value + 1)}
+              >
+                Retry catalog
+              </button>
+            </div>
+          ) : catalogSource === 'loading' ? (
             <div className="mt-6 rounded-2xl border border-midnight/10 bg-[#f8faf7] px-5 py-12 text-center text-sm text-muted">
               Checking the active service catalog…
             </div>
@@ -278,6 +337,7 @@ export function ServiceCatalog() {
           </Link>
         </Container>
       </section>
+      <HowItWorksSection />
     </main>
   );
 }

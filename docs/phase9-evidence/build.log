@@ -1,0 +1,98 @@
+
+> @fixnear/frontend@0.1.0 build
+> next build
+
+▲ Next.js 16.4.6 (Turbopack)
+✓ Running next.config.ts took 27ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 896ms
+  Running TypeScript ...
+  Finished TypeScript in 4.4s ...
+  Collecting page data using 1 worker ...
+  Generating static pages using 1 worker (0/56) ...
+  Generating static pages using 1 worker (14/56) 
+  Generating static pages using 1 worker (28/56) 
+  Generating static pages using 1 worker (42/56) 
+✓ Generating static pages using 1 worker (56/56) in 1148ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /admin
+├ ○ /admin/audit
+├ ○ /admin/bookings
+├ ƒ /admin/bookings/[bookingId]
+├ ○ /admin/customers
+├ ○ /admin/homepassport
+├ ○ /admin/notification-deliveries
+├ ○ /admin/operations
+├ ○ /admin/reviews
+├ ○ /admin/service-catalog
+├ ○ /admin/support
+├ ○ /admin/technicians
+├ ƒ /api/auth/login
+├ ƒ /api/auth/logout
+├ ƒ /api/auth/recover
+├ ƒ /api/auth/resend
+├ ƒ /api/auth/reset-password
+├ ƒ /api/auth/session
+├ ƒ /api/auth/signup
+├ ƒ /api/auth/verify/customer
+├ ƒ /api/auth/verify/technician
+├ ƒ /api/backend/[...path]
+├ ○ /bookings
+├ ƒ /bookings/[bookingId]
+├ ƒ /bookings/new
+├ ○ /dashboard
+├ ○ /dashboard/account
+├ ○ /dashboard/activity
+├ ○ /dashboard/addresses
+├ ○ /dashboard/claims
+├ ○ /dashboard/documents
+├ ○ /dashboard/history
+├ ○ /dashboard/homepassport
+├ ƒ /dashboard/homepassport/[applianceId]
+├ ○ /dashboard/notifications
+├ ○ /dashboard/profile
+├ ○ /dashboard/reviews
+├ ○ /dashboard/simulated-payments
+├ ○ /dashboard/support
+├ ○ /dashboard/warranties
+├ ƒ /dashboard/warranties/[warrantyId]
+├ ○ /forgot-password
+├ ○ /login
+├ ○ /reset-password
+├ ○ /services
+├   /services/[slug]
+│ ├ ● /services/ac-repair
+│ ├ ● /services/refrigerator-repair
+│ ├ ● /services/washing-machine-repair
+│ └ ● [+3 more paths]
+├ ○ /signup
+├ ○ /signup/technician
+├ ○ /technician
+├ ○ /technician/availability
+├ ○ /technician/bookings
+├ ƒ /technician/bookings/[bookingId]
+├ ○ /technician/coverage
+├ ○ /technician/earnings
+├ ○ /technician/jobs
+├ ○ /technician/manage
+├ ○ /technician/notifications
+├ ○ /technician/preview
+├ ○ /technician/profile
+├ ○ /technician/reviews
+├ ○ /technician/services
+├ ○ /technician/verification
+├ ƒ /technicians/[technicianId]/services/[serviceSlug]
+└ ○ /verify-email
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand
+

@@ -23,15 +23,15 @@ export function FinalCtaSection() {
                 id="final-cta-title"
                 className="text-balance text-3xl font-semibold leading-tight tracking-[-0.045em] sm:text-4xl lg:text-[3.25rem]"
               >
-                A better repair experience starts with a clearer conversation.
+                Take better care of your home.
               </h2>
               <p className="mt-4 max-w-xl text-sm leading-6 text-white/70 sm:text-base sm:leading-7">
-                Explore a service guide, then request a repair through your account. A preferred
-                visit window is not a confirmed appointment.
+                A clearer way to discover services, understand repairs and organize home
+                maintenance.
               </p>
             </div>
             <Button href="#services" variant="lime" size="large" className="w-fit shrink-0">
-              Explore services <ArrowUpRight aria-hidden="true" size={18} />
+              Explore Services <ArrowUpRight aria-hidden="true" size={18} />
             </Button>
           </div>
         </div>

@@ -76,16 +76,35 @@ export type ServiceCreate = {
 
 export type ServiceUpdate = Partial<ServiceCreate>;
 
-export async function listPublicServiceCategories(): Promise<ServiceCategory[]> {
-  return apiRequest('services/categories');
+// Preserve the existing array contract while fetching bounded backend pages.
+// Abort propagates and a failed later page never becomes a partial-success catalog.
+async function catalogPages<T>(path: string, signal?: AbortSignal): Promise<T[]> {
+  const result: T[] = [];
+  for (let offset = 0; offset <= 100000; offset += 100) {
+    const separator = path.includes('?') ? '&' : '?';
+    const page = await apiRequest<T[]>(
+      offset === 0 ? path : `${path}${separator}limit=100&offset=${offset}`,
+      { signal },
+    );
+    result.push(...page);
+    if (page.length < 100) return result;
+  }
+  throw new Error('The catalog is too large to load. Please narrow the search.');
 }
 
-export async function listPublicServices(filters: { category?: string; q?: string } = {}) {
+export async function listPublicServiceCategories(): Promise<ServiceCategory[]> {
+  return catalogPages<ServiceCategory>('services/categories');
+}
+
+export async function listPublicServices(
+  filters: { category?: string; q?: string } = {},
+  options: { signal?: AbortSignal } = {},
+) {
   const search = new URLSearchParams();
   if (filters.category) search.set('category', filters.category);
   if (filters.q) search.set('q', filters.q);
   const suffix = search.size > 0 ? `?${search.toString()}` : '';
-  return apiRequest<ServiceGuide[]>(`services${suffix}`);
+  return catalogPages<ServiceGuide>(`services${suffix}`, options.signal);
 }
 
 export async function getPublicService(slug: string) {
@@ -93,7 +112,7 @@ export async function getPublicService(slug: string) {
 }
 
 export async function listAdminServiceCategories() {
-  return apiRequest<AdminServiceCategory[]>('admin/service-catalog/categories');
+  return catalogPages<AdminServiceCategory>('admin/service-catalog/categories');
 }
 
 export async function createServiceCategory(body: ServiceCategoryCreate) {
@@ -117,7 +136,7 @@ export async function deactivateServiceCategory(id: string) {
 }
 
 export async function listAdminServices() {
-  return apiRequest<AdminServiceGuide[]>('admin/service-catalog/services');
+  return catalogPages<AdminServiceGuide>('admin/service-catalog/services');
 }
 
 export async function createService(body: ServiceCreate) {

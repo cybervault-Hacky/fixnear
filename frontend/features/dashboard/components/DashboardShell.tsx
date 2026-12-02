@@ -23,6 +23,7 @@ import type { ReactNode } from 'react';
 
 import { useDrawerFocus } from '@/components/navigation/useDrawerFocus';
 import { PageEntrance } from '@/components/shared/PageEntrance';
+import { LogoutButton } from '@/features/auth/components/LogoutButton';
 import { Brand } from '@/components/shared/Brand';
 import { DemoDataNotice } from '@/features/dashboard/components/DemoDataNotice';
 import { useDashboardDemo } from '@/features/dashboard/context/DashboardDemoContext';
@@ -53,6 +54,18 @@ const dashboardLinks = [
   { label: 'Support', href: '/dashboard/support', icon: LifeBuoy },
 ] as const;
 
+const customerLinks = [
+  { label: 'Overview', href: '/dashboard', icon: LayoutDashboard },
+  { label: 'My bookings', href: '/bookings', icon: ClipboardList },
+  { label: 'HomePassport', href: '/dashboard/homepassport', icon: House },
+  { label: 'Service history', href: '/dashboard/history', icon: FileText },
+  { label: 'Warranties', href: '/dashboard/warranties', icon: ShieldCheck },
+  { label: 'Claims', href: '/dashboard/claims', icon: NotebookTabs },
+  { label: 'Documents', href: '/dashboard/documents', icon: FileText },
+  { label: 'Account settings', href: '/dashboard/account', icon: UserRound },
+  { label: 'Help & support', href: '/dashboard/support', icon: LifeBuoy },
+] as const;
+
 type DashboardShellProps = {
   children: ReactNode;
 };
@@ -62,50 +75,67 @@ type DashboardNavigationProps = {
   onNavigate?: () => void;
   id?: string;
   label: string;
+  customer?: boolean;
 };
 
-function DashboardNavigation({ pathname, onNavigate, id, label }: DashboardNavigationProps) {
+function DashboardNavigation({
+  pathname,
+  onNavigate,
+  id,
+  label,
+  customer = false,
+}: DashboardNavigationProps) {
   return (
     <nav id={id} aria-label={label}>
       <ul className="grid gap-1.5">
-        {dashboardLinks.map(({ label: itemLabel, href, icon: Icon }) => {
-          const active = pathname === href;
+        {(customer ? customerLinks : dashboardLinks).map(
+          ({ label: itemLabel, href, icon: Icon }) => {
+            const active = pathname === href;
 
-          return (
-            <li key={href}>
-              <Link
-                href={href}
-                aria-current={active ? 'page' : undefined}
-                onClick={onNavigate}
-                className={`group flex min-h-11 items-center gap-3 rounded-xl px-3.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-midnight motion-reduce:transition-none ${active ? 'bg-midnight text-white shadow-sm' : 'text-midnight/65 hover:bg-midnight/[0.05] hover:text-midnight'}`}
-              >
-                <Icon
-                  aria-hidden="true"
-                  size={18}
-                  strokeWidth={1.8}
-                  className={active ? 'text-lime' : 'text-muted group-hover:text-midnight'}
-                />
-                {itemLabel}
-                {active ? (
-                  <span aria-hidden="true" className="ml-auto size-1.5 rounded-full bg-lime" />
-                ) : null}
-              </Link>
-            </li>
-          );
-        })}
+            return (
+              <li key={href}>
+                <Link
+                  href={href}
+                  aria-current={active ? 'page' : undefined}
+                  onClick={onNavigate}
+                  className={`group flex min-h-11 items-center gap-3 rounded-xl px-3.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-midnight motion-reduce:transition-none ${active ? 'bg-midnight text-white shadow-sm' : 'text-midnight/65 hover:bg-midnight/[0.05] hover:text-midnight'}`}
+                >
+                  <Icon
+                    aria-hidden="true"
+                    size={18}
+                    strokeWidth={1.8}
+                    className={active ? 'text-lime' : 'text-muted group-hover:text-midnight'}
+                  />
+                  {itemLabel}
+                  {active ? (
+                    <span aria-hidden="true" className="ml-auto size-1.5 rounded-full bg-lime" />
+                  ) : null}
+                </Link>
+              </li>
+            );
+          },
+        )}
       </ul>
     </nav>
   );
 }
 
 export function DashboardShell({ children }: DashboardShellProps) {
+  const { profile } = useDashboardDemo();
+  return <DashboardFrame displayName={profile.fullName}>{children}</DashboardFrame>;
+}
+
+export function DashboardFrame({
+  children,
+  displayName = 'Your account',
+  customer = false,
+}: DashboardShellProps & { displayName?: string; customer?: boolean }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLElement>(null);
   useDrawerFocus(mobileOpen, panelRef, triggerRef);
   const pathname = usePathname();
   const reducedMotion = useReducedMotion();
-  const { profile } = useDashboardDemo();
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -131,12 +161,16 @@ export function DashboardShell({ children }: DashboardShellProps) {
 
   const closeMobileNavigation = () => setMobileOpen(false);
 
-  const accountLinked = accountLinkedPrefixes.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
-  );
+  const accountLinked =
+    customer ||
+    accountLinkedPrefixes.some(
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+    );
 
   return (
-    <div className="workspace min-h-screen bg-paper text-midnight">
+    <div
+      className={`workspace min-h-screen bg-paper text-midnight ${customer ? 'public-home customer-dashboard' : ''}`}
+    >
       <a href="#dashboard-main" className="skip-link">
         Skip to dashboard content
       </a>
@@ -152,7 +186,16 @@ export function DashboardShell({ children }: DashboardShellProps) {
             </p>
           </div>
           <div className="mt-7">
-            <DashboardNavigation pathname={pathname} label="Customer dashboard" />
+            <DashboardNavigation
+              customer={customer}
+              pathname={pathname}
+              label="Customer dashboard"
+            />
+            {customer && (
+              <div className="mt-5">
+                <LogoutButton />
+              </div>
+            )}
           </div>
           <div className="mt-auto rounded-2xl border border-midnight/10 bg-[#f8faf7] p-4">
             {accountLinked ? (
@@ -164,8 +207,9 @@ export function DashboardShell({ children }: DashboardShellProps) {
                   Records from your FixNear account
                 </p>
                 <p className="mt-1 text-xs leading-5 text-muted">
-                  HomePassport, warranties, claims and documents use your session. Profile,
-                  addresses and activity examples remain session-only.
+                  {customer
+                    ? 'Your records are private to your authenticated customer account.'
+                    : 'HomePassport, warranties, claims and documents use your session. Profile, addresses and activity examples remain session-only.'}
                 </p>
               </>
             ) : (
@@ -173,9 +217,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
                 <p className="text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-muted">
                   Demo profile
                 </p>
-                <p className="mt-2 truncate text-sm font-semibold text-midnight">
-                  {profile.fullName}
-                </p>
+                <p className="mt-2 truncate text-sm font-semibold text-midnight">{displayName}</p>
                 <p className="mt-1 text-xs leading-5 text-muted">Session-only sample details</p>
               </>
             )}
@@ -248,9 +290,11 @@ export function DashboardShell({ children }: DashboardShellProps) {
           </main>
 
           <footer className="border-t border-midnight/8 bg-white px-4 py-5 text-center text-xs leading-5 text-muted sm:px-6 lg:px-8">
-            {accountLinked
-              ? 'HomePassport, warranties, claims and documents are connected to your FixNear account. Other dashboard sections remain session-only samples.'
-              : 'FixNear demo workspace · Profile, addresses and activity examples are not connected to an account.'}
+            {customer
+              ? 'FixNear — Home repairs. Without the guesswork. Your private customer workspace.'
+              : accountLinked
+                ? 'HomePassport, warranties, claims and documents are connected to your FixNear account. Other dashboard sections remain session-only samples.'
+                : 'FixNear demo workspace · Profile, addresses and activity examples are not connected to an account.'}
           </footer>
         </div>
       </div>
@@ -287,7 +331,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
                   <p className="text-[0.65rem] font-semibold uppercase tracking-[0.15em] text-muted">
                     Customer workspace
                   </p>
-                  <p className="mt-1 text-sm font-semibold text-midnight">{profile.fullName}</p>
+                  <p className="mt-1 text-sm font-semibold text-midnight">{displayName}</p>
                 </div>
                 <button
                   type="button"
@@ -300,11 +344,17 @@ export function DashboardShell({ children }: DashboardShellProps) {
               </div>
               <div className="mt-5 min-h-0 overflow-y-auto">
                 <DashboardNavigation
+                  customer={customer}
                   id="dashboard-mobile-navigation"
                   label="Customer dashboard mobile"
                   pathname={pathname}
                   onNavigate={closeMobileNavigation}
                 />
+                {customer && (
+                  <div className="mt-5">
+                    <LogoutButton />
+                  </div>
+                )}
               </div>
               <div className="mt-auto border-t border-midnight/8 pt-4">
                 <Link

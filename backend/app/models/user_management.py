@@ -149,6 +149,10 @@ class TechnicianProfile(Base):
             "verification_status IN ('not_submitted', 'pending_review', 'approved', 'rejected')",
             name='ck_technician_profiles_verification_status',
         ),
+        CheckConstraint(
+            "preferred_language IS NULL OR preferred_language IN ('en', 'hi', 'mr')",
+            name='ck_technician_profiles_language',
+        ),
         Index('ix_technician_profiles_verification_status', 'verification_status'),
     )
 
@@ -167,6 +171,8 @@ class TechnicianProfile(Base):
     verification_status: Mapped[str] = mapped_column(
         String(20), nullable=False, server_default=text("'not_submitted'")
     )
+    preferred_language: Mapped[str | None] = mapped_column(String(2), nullable=True)
+
     verification_submitted_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
@@ -210,3 +216,11 @@ class UserAuditEvent(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
+
+
+class AuthSessionRevocation(Base):
+    """Hashed signed session reference; no credential, email or provider secret."""
+
+    __tablename__ = 'auth_session_revocations'
+    session_key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    revoked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)

@@ -1,0 +1,22 @@
+{
+  "baseline_files": 629,
+  "missing": [],
+  "changed": [
+    "docs/phase7-evidence/service-catalog-390.png",
+    "backend/app/api/v1/__init__.py",
+    "backend/app/services/booking_management.py",
+    "backend/app/services/technician_discovery.py",
+    "frontend/e2e/phase8-bookings.spec.ts",
+    "backend/tests/test_postgresql_migrations.py",
+    "backend/app/api/v1/health.py",
+    "backend/app/services/marketplace.py",
+    "frontend/features/bookings/components/CustomerBookingDetailPage.tsx",
+    "frontend/features/bookings/components/TechnicianBookingListPage.tsx",
+    "backend/app/models/__init__.py",
+    "backend/app/schemas/booking_management.py",
+    "backend/tests/test_database_migrations.py",
+    "backend/tests/test_production_readiness.py",
+    "frontend/lib/api/bookings.ts",
+    "frontend/features/bookings/components/CustomerBookingCreatePage.tsx"
+  ]
+}

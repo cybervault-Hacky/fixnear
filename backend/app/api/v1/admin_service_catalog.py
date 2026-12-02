@@ -3,7 +3,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.auth.authorization import require_admin_role
@@ -34,10 +34,14 @@ DatabaseSession = Annotated[Session, Depends(get_db_session)]
 
 
 @router.get('/categories', response_model=list[ServiceCategoryAdminResponse])
-def read_categories(_actor: AdminActor, session: DatabaseSession):
+def read_categories(
+    _actor: AdminActor, session: DatabaseSession,
+    limit: Annotated[int, Query(ge=1, le=100)] = 100,
+    offset: Annotated[int, Query(ge=0, le=100000)] = 0,
+) -> list[ServiceCategoryAdminResponse]:
     return [
         ServiceCategoryAdminResponse.model_validate(category)
-        for category in list_admin_categories(session)
+        for category in list_admin_categories(session, limit=limit, offset=offset)
     ]
 
 
@@ -82,9 +86,13 @@ def disable_category(
 
 
 @router.get('/services', response_model=list[ServiceAdminResponse])
-def read_services(_actor: AdminActor, session: DatabaseSession):
+def read_services(
+    _actor: AdminActor, session: DatabaseSession,
+    limit: Annotated[int, Query(ge=1, le=100)] = 100,
+    offset: Annotated[int, Query(ge=0, le=100000)] = 0,
+) -> list[ServiceAdminResponse]:
     return [
-        ServiceAdminResponse.model_validate(service) for service in list_admin_services(session)
+        ServiceAdminResponse.model_validate(service) for service in list_admin_services(session, limit=limit, offset=offset)
     ]
 
 

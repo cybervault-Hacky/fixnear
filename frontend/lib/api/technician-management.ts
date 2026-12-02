@@ -7,6 +7,7 @@ export type TechnicianWeekday =
   'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
 
 export type TechnicianProfile = {
+  preferred_language?: 'en' | 'hi' | 'mr' | null;
   user_id: string;
   display_name: string;
   email: string | null;
@@ -21,6 +22,7 @@ export type TechnicianProfile = {
 };
 
 export type TechnicianProfileUpdate = {
+  preferred_language?: 'en' | 'hi' | 'mr';
   display_name?: string;
   professional_description?: string;
   years_experience?: number | null;
@@ -88,6 +90,7 @@ export type AdminVerificationReview = {
 };
 
 export type AdminTechnician = {
+  account_status?: 'pending' | 'active' | 'suspended' | 'disabled';
   user_id: string;
   email: string | null;
   display_name: string;
@@ -147,15 +150,22 @@ export async function submitTechnicianVerification() {
   );
 }
 
-export async function listAdminTechnicians(verificationStatus?: TechnicianVerificationStatus) {
+export async function listAdminTechnicians(
+  verificationStatus?: TechnicianVerificationStatus,
+  offset = 0,
+) {
   const query = verificationStatus
     ? `?${new URLSearchParams({ verification_status: verificationStatus }).toString()}`
     : '';
-  return apiRequest<AdminTechnician[]>(`admin/technicians${query}`);
+  const paging = offset ? `${query ? '&' : '?'}offset=${offset}` : '';
+  return apiRequest<AdminTechnician[]>(`admin/technicians${query}${paging}`);
 }
 
-export async function getAdminTechnician(userId: string) {
-  return apiRequest<AdminTechnicianDetail>(`admin/technicians/${encodeURIComponent(userId)}`);
+export async function getAdminTechnician(userId: string, reviewOffset = 0) {
+  const query = reviewOffset ? `?review_offset=${reviewOffset}` : '';
+  return apiRequest<AdminTechnicianDetail>(
+    `admin/technicians/${encodeURIComponent(userId)}${query}`,
+  );
 }
 
 export async function reviewAdminTechnician(
@@ -165,5 +175,16 @@ export async function reviewAdminTechnician(
   return apiRequest<AdminVerificationReview>(
     `admin/technicians/${encodeURIComponent(userId)}/verification`,
     jsonRequest('PATCH', body),
+  );
+}
+
+export async function changeAdminTechnicianStatus(
+  userId: string,
+  action: 'suspend' | 'reactivate',
+  reason: string,
+): Promise<void> {
+  await apiRequest(
+    `admin/technicians/${encodeURIComponent(userId)}/${action}`,
+    jsonRequest('POST', { reason }),
   );
 }

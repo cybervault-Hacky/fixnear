@@ -12,9 +12,11 @@ export function RecoveryForm({ mode }: { mode: 'request' | 'reset' }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [success, setSuccess] = useState(false);
+  const [cleanupWarning, setCleanupWarning] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
     setMessage('');
     if (mode === 'reset' && (password.length < 12 || password !== confirmation)) {
       setMessage('Use at least 12 characters and make sure your passwords match.');
@@ -55,6 +57,15 @@ export function RecoveryForm({ mode }: { mode: 'request' | 'reset' }) {
         );
         return;
       }
+      if (mode === 'reset') {
+        const payload: unknown = await response.json();
+        setCleanupWarning(
+          !payload ||
+            typeof payload !== 'object' ||
+            !('recoverySessionRevoked' in payload) ||
+            payload.recoverySessionRevoked !== true,
+        );
+      }
       setOtp('');
       setPassword('');
       setConfirmation('');
@@ -84,7 +95,9 @@ export function RecoveryForm({ mode }: { mode: 'request' | 'reset' }) {
           <div role="status" className="mt-8 rounded-xl bg-[#ecf8e5] p-4 text-sm">
             {mode === 'request'
               ? 'If an account exists, recovery instructions will be sent.'
-              : 'Your password was updated. Sign in with your new password.'}
+              : cleanupWarning
+                ? 'Your password was updated, but recovery-session revocation could not be confirmed. Sign in with your new password and review account access.'
+                : 'Your password was updated. Sign in with your new password.'}
           </div>
         ) : (
           <form onSubmit={submit} className="mt-8 space-y-5">
@@ -145,7 +158,7 @@ export function RecoveryForm({ mode }: { mode: 'request' | 'reset' }) {
                   type="button"
                   onClick={() => setVisible(!visible)}
                   aria-pressed={visible}
-                  className="text-sm font-semibold underline"
+                  className="inline-flex min-h-11 items-center text-sm font-semibold underline"
                 >
                   {visible ? 'Hide passwords' : 'Show passwords'}
                 </button>
@@ -169,16 +182,16 @@ export function RecoveryForm({ mode }: { mode: 'request' | 'reset' }) {
           </form>
         )}
         <div className="mt-7 flex flex-wrap gap-4 text-sm font-semibold">
-          <Link href="/login" className="underline">
+          <Link href="/login" className="inline-flex min-h-11 items-center underline">
             Back to sign in
           </Link>
           {mode === 'request' && (
-            <Link href="/reset-password" className="underline">
+            <Link href="/reset-password" className="inline-flex min-h-11 items-center underline">
               I have a recovery code
             </Link>
           )}
           {mode === 'reset' && (
-            <Link href="/forgot-password" className="underline">
+            <Link href="/forgot-password" className="inline-flex min-h-11 items-center underline">
               Request a new code
             </Link>
           )}

@@ -1,0 +1,50 @@
+
+> @fixnear/frontend@0.1.0 test:e2e
+> playwright test e2e/phase7-management.spec.ts --workers=1
+
+
+Running 10 tests using 1 worker
+
+  ✓   1 [chromium] › e2e/phase7-management.spec.ts:49:3 › @phase7 admin catalog and queue fit 320px with accessible controls (3.3s)
+  ✓   2 [chromium] › e2e/phase7-management.spec.ts:49:3 › @phase7 admin catalog and queue fit 390px with accessible controls (2.6s)
+  ✓   3 [chromium] › e2e/phase7-management.spec.ts:49:3 › @phase7 admin catalog and queue fit 768px with accessible controls (3.1s)
+  ✓   4 [chromium] › e2e/phase7-management.spec.ts:49:3 › @phase7 admin catalog and queue fit 1440px with accessible controls (3.9s)
+  ✘   5 [chromium] › e2e/phase7-management.spec.ts:79:1 › @phase7 admin creates edits activates and deactivates real catalog records with audit (30.2s)
+  ✓   6 [chromium] › e2e/phase7-management.spec.ts:137:1 › @phase7 unavailable catalog and queue retry without substituting fixtures (2.6s)
+  ✓   7 [chromium] › e2e/phase7-management.spec.ts:163:3 › @phase7 customer cannot modify the catalog or read admin dossiers (810ms)
+  ✓   8 [chromium] › e2e/phase7-management.spec.ts:163:3 › @phase7 technician cannot modify the catalog or read admin dossiers (709ms)
+  ✓   9 [chromium] › e2e/phase7-management.spec.ts:163:3 › @phase7 technician_inactive cannot modify the catalog or read admin dossiers (708ms)
+  ✓  10 [chromium] › e2e/phase7-management.spec.ts:181:1 › @phase7 real applicant submission admin review suspension and reactivation (2.8s)
+
+
+  1) [chromium] › e2e/phase7-management.spec.ts:79:1 › @phase7 admin creates edits activates and deactivates real catalog records with audit 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('listitem').filter({ has: getByRole('heading', { name: 'Phase7 isolated category', exact: true }) }).getByRole('button', { name: 'Deactivate', exact: true })
+
+
+      127 |     .getByRole('listitem')
+      128 |     .filter({ has: page.getByRole('heading', { name: 'Phase7 isolated category', exact: true }) });
+    > 129 |   await category.getByRole('button', { name: 'Deactivate', exact: true }).click();
+          |                                                                           ^
+      130 |   await expect(page.getByRole('status')).toContainText('Category deactivated.');
+      131 |   await category.getByRole('button', { name: /Restore/ }).click();
+      132 |   await expect(page.getByRole('status')).toContainText('Category restored.');
+        at /home/user/fixnear/frontend/e2e/phase7-management.spec.ts:129:75
+
+    Error Context: test-results/phase7-management--phase7--d6705--catalog-records-with-audit-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/phase7-management--phase7--d6705--catalog-records-with-audit-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/phase7-management--phase7--d6705--catalog-records-with-audit-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › e2e/phase7-management.spec.ts:79:1 › @phase7 admin creates edits activates and deactivates real catalog records with audit 
+  9 passed (53.0s)

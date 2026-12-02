@@ -1,5 +1,6 @@
 'use client';
 
+import { HouseholdProfilePanel } from './HouseholdProfilePanel';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -27,6 +28,8 @@ import { CategoryIcon, LoadingNotice, messageForPassportError, Notice } from './
 
 export function HomePassportPageContent() {
   const [overview, setOverview] = useState<HomePassportOverview | null>(null);
+  const [offset, setOffset] = useState(0);
+  const [total, setTotal] = useState(0);
   const [appliances, setAppliances] = useState<Appliance[]>([]);
   const [showArchived, setShowArchived] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -36,21 +39,25 @@ export function HomePassportPageContent() {
   const [confirmingDelete, setConfirmingDelete] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
-  const load = useCallback(async (includeArchived: boolean) => {
-    setError(null);
-    try {
-      const [overviewBody, applianceBody] = await Promise.all([
-        getOverview(),
-        listAppliances(includeArchived),
-      ]);
-      setOverview(overviewBody);
-      setAppliances(applianceBody.items);
-    } catch (caught) {
-      setError(messageForPassportError(caught));
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const load = useCallback(
+    async (includeArchived: boolean) => {
+      setError(null);
+      try {
+        const [overviewBody, applianceBody] = await Promise.all([
+          getOverview(),
+          listAppliances(includeArchived, offset),
+        ]);
+        setOverview(overviewBody);
+        setAppliances(applianceBody.items);
+        setTotal(applianceBody.total);
+      } catch (caught) {
+        setError(messageForPassportError(caught));
+      } finally {
+        setLoading(false);
+      }
+    },
+    [offset],
+  );
 
   useEffect(() => {
     setLoading(true);
@@ -94,6 +101,27 @@ export function HomePassportPageContent() {
         description="Appliance records are linked to the warranties, service history, parts, documents and reminders stored for your FixNear account. Warranty coverage is always subject to the provider’s recorded terms."
       />
 
+      {total > 50 ? (
+        <nav aria-label="Appliance pages" className="flex gap-3">
+          <button
+            type="button"
+            disabled={offset === 0}
+            onClick={() => setOffset(Math.max(0, offset - 50))}
+            className="min-h-11 rounded-xl border px-3"
+          >
+            Previous appliances
+          </button>
+          <button
+            type="button"
+            disabled={offset + 50 >= total}
+            onClick={() => setOffset(offset + 50)}
+            className="min-h-11 rounded-xl border px-3"
+          >
+            Next appliances
+          </button>
+        </nav>
+      ) : null}
+      <HouseholdProfilePanel />
       {error ? <Notice kind="error">{error}</Notice> : null}
       {success ? <Notice kind="success">{success}</Notice> : null}
 

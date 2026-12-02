@@ -446,6 +446,18 @@ export function TechnicianBookingDetailPage({ bookingId }: TechnicianBookingDeta
 
   return (
     <div className="grid gap-5">
+      {booking.appliance ? (
+        <section aria-label="Linked appliance" className="mb-4 rounded-xl border bg-white p-4">
+          <h2 className="font-semibold">Linked appliance</h2>
+          <p className="text-sm">
+            {booking.appliance.name} · {booking.appliance.brand} {booking.appliance.model_number}
+          </p>
+          <p className="text-xs">
+            Customer-entered equipment details. Private serial numbers and documents are not
+            included.
+          </p>
+        </section>
+      ) : null}
       <DashboardPageHeader
         eyebrow="Technician · private assignment"
         title={booking.service_title}

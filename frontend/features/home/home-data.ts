@@ -53,17 +53,24 @@ export const howItWorksSteps = [
   },
   {
     number: '03',
-    title: 'Review an estimate',
-    description: 'Understand the proposed work and the items included before deciding.',
+    title: 'Review the assignment',
+    description:
+      'Operations assigns an eligible professional. A request does not promise instant matching.',
   },
   {
     number: '04',
-    title: 'Approve the work',
+    title: 'Approve the quote',
     description: 'Move forward with the agreed scope; additional work needs your approval.',
   },
   {
     number: '05',
-    title: 'Track completion',
-    description: 'Keep service notes and relevant warranty information with your home record.',
+    title: 'Follow job updates',
+    description:
+      'View recorded booking progress and manual visit updates—not continuous live tracking.',
+  },
+  {
+    number: '06',
+    title: 'Keep the history',
+    description: 'Review completed service records and appliance-linked history in your account.',
   },
 ] as const;

@@ -4,7 +4,7 @@ import re
 from uuid import UUID
 
 from fastapi import HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import String, cast, func, literal, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
@@ -61,12 +61,13 @@ def _audit_catalog_change(
     )
 
 
-def list_public_categories(session: Session) -> list[ServiceCategory]:
+def list_public_categories(session: Session, *, limit: int = 100, offset: int = 0) -> list[ServiceCategory]:
     return list(
         session.scalars(
             select(ServiceCategory)
             .where(ServiceCategory.is_active.is_(True))
-            .order_by(ServiceCategory.display_order, ServiceCategory.title)
+            .order_by(ServiceCategory.display_order, ServiceCategory.title, ServiceCategory.id)
+            .limit(limit).offset(offset)
         ).all()
     )
 
@@ -76,52 +77,34 @@ def list_public_services(
     *,
     category_slug: str | None = None,
     query: str | None = None,
+    limit: int = 100,
+    offset: int = 0,
 ) -> list[Service]:
     statement = (
         select(Service)
         .join(ServiceCategory)
         .where(Service.is_active.is_(True), ServiceCategory.is_active.is_(True))
         .options(selectinload(Service.category))
-        .order_by(ServiceCategory.display_order, Service.display_order, Service.title)
+        .order_by(ServiceCategory.display_order, Service.display_order, Service.title, Service.id)
     )
     if category_slug:
         statement = statement.where(ServiceCategory.slug == category_slug)
 
-    services = list(session.scalars(statement).all())
-    normalized_query = _normalize(query or '')
-    if not normalized_query:
-        return services
-
-    terms = normalized_query.split(' ')
-    return [
-        service
-        for service in services
-        if all(
-            term in _normalize(
-                ' '.join(
-                    [
-                        service.title,
-                        service.home_title,
-                        service.home_description,
-                        service.description,
-                        service.listing_description,
-                        service.category.title,
-                        *service.keywords,
-                        *service.inspection_scope,
-                        *[
-                            f"{problem.get('title', '')} {problem.get('description', '')}"
-                            for problem in service.common_problems
-                        ],
-                        *[
-                            f"{question.get('question', '')} {question.get('answer', '')}"
-                            for question in service.questions
-                        ],
-                    ]
-                )
-            )
-            for term in terms
-        )
-    ]
+    # Filter in SQL before pagination: no whole-catalog materialization/search.
+    # JSON guide fields remain searchable without introducing a second search store.
+    searchable = func.lower(
+        Service.title + literal(' ') + Service.home_title + literal(' ')
+        + Service.home_description + literal(' ') + Service.description + literal(' ')
+        + Service.listing_description + literal(' ') + ServiceCategory.title + literal(' ')
+        + cast(Service.keywords, String) + literal(' ')
+        + cast(Service.inspection_scope, String) + literal(' ')
+        + cast(Service.common_problems, String) + literal(' ')
+        + cast(Service.questions, String)
+    )
+    for term in _normalize(query or '').split():
+        escaped = term.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_')
+        statement = statement.where(searchable.like(f'%{escaped}%', escape='\\'))
+    return list(session.scalars(statement.limit(limit).offset(offset)).all())
 
 
 def get_public_service(session: Session, slug: str) -> Service:
@@ -140,10 +123,11 @@ def get_public_service(session: Session, slug: str) -> Service:
     return service
 
 
-def list_admin_categories(session: Session) -> list[ServiceCategory]:
+def list_admin_categories(session: Session, *, limit: int = 100, offset: int = 0) -> list[ServiceCategory]:
     return list(
         session.scalars(
-            select(ServiceCategory).order_by(ServiceCategory.display_order, ServiceCategory.title)
+            select(ServiceCategory).order_by(ServiceCategory.display_order, ServiceCategory.title, ServiceCategory.id)
+            .limit(limit).offset(offset)
         ).all()
     )
 
@@ -211,13 +195,14 @@ def update_category(
     return category
 
 
-def list_admin_services(session: Session) -> list[Service]:
+def list_admin_services(session: Session, *, limit: int = 100, offset: int = 0) -> list[Service]:
     return list(
         session.scalars(
             select(Service)
             .options(selectinload(Service.category))
-            .order_by(ServiceCategory.display_order, Service.display_order, Service.title)
+            .order_by(ServiceCategory.display_order, Service.display_order, Service.title, Service.id)
             .join(ServiceCategory)
+            .limit(limit).offset(offset)
         ).all()
     )
 
@@ -361,8 +346,8 @@ def update_service(
 
     if service.slug != old_slug:
         related_services = session.scalars(
-            select(Service).where(Service.id != service.id)
-        ).all()
+            select(Service).where(Service.id != service.id).execution_options(yield_per=100)
+        )
         for related_service in related_services:
             related_slugs = related_service.related_service_slugs
             if old_slug not in related_slugs:
