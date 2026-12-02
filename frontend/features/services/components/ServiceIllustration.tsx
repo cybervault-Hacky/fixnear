@@ -1,5 +1,6 @@
 import { ArrowDownRight, Check, CircleDot } from 'lucide-react';
 
+import { professionalGuidance } from '@/features/services/data/professional-guidance';
 import type { ServiceDefinition } from '@/features/services/types/service';
 
 type ServiceIllustrationProps = {
@@ -12,8 +13,9 @@ export function ServiceIllustration({ service }: ServiceIllustrationProps) {
 
   return (
     <figure
+      style={{ borderTop: `5px solid ${professionalGuidance[service.slug]?.accent ?? '#6366f1'}` }}
       role="img"
-      aria-label={`Illustration for ${service.title}: an example service checklist, not a live job or estimate.`}
+      aria-label={`Illustration for ${service.title}: common inspection topics, not a live job or estimate.`}
       className="relative isolate mx-auto w-full max-w-[580px] overflow-hidden rounded-[2rem] bg-midnight p-5 shadow-[0_26px_70px_rgba(16,24,39,0.18)] sm:p-7"
     >
       <div aria-hidden="true" className="service-illustration-grid absolute inset-0" />
@@ -77,7 +79,7 @@ export function ServiceIllustration({ service }: ServiceIllustrationProps) {
       </div>
 
       <p className="relative z-10 mt-4 text-center text-xs text-white/70">
-        Product concept only · no live provider or price information
+        Guide topics only · no provider or price information
       </p>
     </figure>
   );

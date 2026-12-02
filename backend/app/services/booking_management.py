@@ -438,6 +438,11 @@ def create_booking(
             status.HTTP_422_UNPROCESSABLE_CONTENT,
         )
 
+    if request.category_slug is not None:
+        category = session.get(ServiceCategory, service.category_id)
+        if category is None or category.slug != request.category_slug:
+            raise _error('invalid_category', 'The selected category does not match this service.', 422)
+
     appliance_id: UUID | None = None
     if request.appliance_id is not None:
         appliance = session.scalar(
@@ -1220,6 +1225,7 @@ def _summary_payload(
         quote_status = _quote_payload(quote)["status"]
     return {
         "id": booking.id,
+        "booking_reference": f"FN-{str(booking.id).upper()}",
         "service_slug": booking.service_slug_snapshot,
         "service_title": booking.service_title_snapshot,
         "appliance_id": booking.appliance_id,
@@ -1298,12 +1304,15 @@ def read_booking_detail(
         events_statement = events_statement.where(BookingEvent.is_internal.is_(False))
     events = session.scalars(events_statement).all()
     customer = session.get(CustomerProfile, booking.customer_user_id)
+    appliance = session.scalar(select(Appliance).where(Appliance.id == booking.appliance_id,
+        Appliance.customer_user_id == booking.customer_user_id)) if booking.appliance_id and can_view_exact_location else None
     return {
         **_summary_payload(
             session,
             booking,
             include_location=can_view_exact_location,
         ),
+        "appliance": {field: getattr(appliance, field) for field in ['name', 'category', 'brand', 'model_number']} if appliance else None,
         "customer_user_id": booking.customer_user_id,
         "customer_display_name": customer.display_name if customer else None,
         "service_id": booking.service_id,

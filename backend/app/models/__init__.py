@@ -66,6 +66,7 @@ from app.models.technician_management import (
 )
 from app.models.user_management import (
     AppUser,
+    AuthSessionRevocation,
     CustomerProfile,
     Role,
     TechnicianProfile,
@@ -82,6 +83,7 @@ __all__ = [
     'VERIFICATION_STATUSES',
     'WARRANTY_TYPES',
     'AppUser',
+    'AuthSessionRevocation',
     'Appliance',
     'ApplianceDocument',
     'ApplianceServiceHistory',
@@ -132,3 +134,8 @@ __all__ = [
     'WarrantyClaimHistory',
     'WarrantyRecord',
 ]
+
+from app.models.booking_matching import BookingMatching as BookingMatching, BookingMatchOffer as BookingMatchOffer
+from app.models.household import HouseholdProfile as HouseholdProfile
+
+from app.models.household import WarrantyRevision as WarrantyRevision

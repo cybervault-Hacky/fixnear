@@ -43,7 +43,7 @@ for (const viewport of responsiveViewports) {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await page.goto('/services');
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Find a clearer path to a home repair.' }),
+      page.getByRole('heading', { level: 1, name: 'Find the right service for your home.' }),
     ).toBeVisible();
     await expectNoHorizontalOverflow(page, `${viewport.name} service directory`);
   });
@@ -105,13 +105,13 @@ test('service directory filters by category and searches service names and commo
   await applianceFilter.click();
   await expect(applianceFilter).toHaveAttribute('aria-pressed', 'true');
   await expect(status).toHaveText('Showing 4 of 6 service guides.');
-  await expect(page.locator('a[href="/services/washing-machine-repair"]')).toBeVisible();
-  await expect(page.locator('a[href="/services/plumbing"]')).toHaveCount(0);
+  await expect(page.locator('main a[href="/services/washing-machine-repair"]')).toBeVisible();
+  await expect(page.locator('main a[href="/services/plumbing"]')).toHaveCount(0);
 
   await search.fill('front load');
   await expect(status).toHaveText('Showing 1 of 6 service guides for “front load”.');
-  await expect(page.locator('a[href="/services/washing-machine-repair"]')).toBeVisible();
-  await expect(page.locator('a[href="/services/ac-repair"]')).toHaveCount(0);
+  await expect(page.locator('main a[href="/services/washing-machine-repair"]')).toBeVisible();
+  await expect(page.locator('main a[href="/services/ac-repair"]')).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await expect(search).toHaveValue('');
@@ -119,9 +119,9 @@ test('service directory filters by category and searches service names and commo
 
   await search.fill('not cooling');
   await expect(status).toHaveText('Showing 2 of 6 service guides for “not cooling”.');
-  await expect(page.locator('a[href="/services/ac-repair"]')).toBeVisible();
-  await expect(page.locator('a[href="/services/refrigerator-repair"]')).toBeVisible();
-  await expect(page.locator('a[href="/services/electrical"]')).toHaveCount(0);
+  await expect(page.locator('main a[href="/services/ac-repair"]')).toBeVisible();
+  await expect(page.locator('main a[href="/services/refrigerator-repair"]')).toBeVisible();
+  await expect(page.locator('main a[href="/services/electrical"]')).toHaveCount(0);
 });
 
 test('empty search state offers a working reset', async ({ page }) => {
@@ -151,7 +151,7 @@ test('mobile service navigation returns to the directory from a detail guide', a
 
   await expect(page).toHaveURL(/\/services$/);
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Find a clearer path to a home repair.' }),
+    page.getByRole('heading', { level: 1, name: 'Find the right service for your home.' }),
   ).toBeVisible();
 });
 
@@ -166,7 +166,7 @@ test('service discovery keeps reduced-motion users on a zero-motion path', async
   await page.goto('/services');
 
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Find a clearer path to a home repair.' }),
+    page.getByRole('heading', { level: 1, name: 'Find the right service for your home.' }),
   ).toHaveCSS('opacity', '1');
   expect(
     await page.evaluate(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches),

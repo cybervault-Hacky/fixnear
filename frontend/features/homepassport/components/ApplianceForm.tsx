@@ -6,6 +6,7 @@ import { LoaderCircle, Save } from 'lucide-react';
 
 import {
   applianceCategoryLabels,
+  readApplianceCategories,
   createAppliance,
   rupeesToPaise,
   updateAppliance,
@@ -18,8 +19,6 @@ import {
   Notice,
   selectClass,
 } from './passport-ui';
-
-const CATEGORIES = Object.entries(applianceCategoryLabels) as [ApplianceCategory, string][];
 
 const blankForm = {
   name: '',
@@ -43,6 +42,24 @@ export function ApplianceForm({
   onSaved: () => void | Promise<void>;
   onCancel?: () => void;
 }) {
+  const [categories, setCategories] = useState<[ApplianceCategory, string][]>([]);
+  const [categoryError, setCategoryError] = useState('');
+  useEffect(() => {
+    let active = true;
+    readApplianceCategories()
+      .then((items) => {
+        if (active) setCategories(items.map((item) => [item, applianceCategoryLabels[item]]));
+      })
+      .catch(() => {
+        if (active)
+          setCategoryError(
+            'Appliance categories could not be loaded. Please close and reopen this form.',
+          );
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
   const [form, setForm] = useState(blankForm);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -113,6 +130,8 @@ export function ApplianceForm({
       className="grid gap-4"
       aria-label={appliance ? 'Edit appliance' : 'Add appliance'}
     >
+      {categoryError ? <p role="alert">{categoryError}</p> : null}
+
       {error ? <Notice kind="error">{error}</Notice> : null}
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -142,7 +161,7 @@ export function ApplianceForm({
               setForm({ ...form, category: event.target.value as ApplianceCategory })
             }
           >
-            {CATEGORIES.map(([value, label]) => (
+            {categories.map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
               </option>

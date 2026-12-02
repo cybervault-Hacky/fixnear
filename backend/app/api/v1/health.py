@@ -1,11 +1,14 @@
 """Versioned health-check endpoint."""
 
+import logging
+
 from fastapi import APIRouter
 
 from app.schemas.health import HealthResponse
 from app.services.health import get_health_response
 
 router = APIRouter(tags=["health"])
+logger = logging.getLogger(__name__)
 
 
 @router.get("/health", response_model=HealthResponse)
@@ -31,12 +34,16 @@ def readiness_check():
                 .scalars()
                 .all()
             )
-            if revision != ["0018_operations_boolean_default"]:
+            if revision != ["0021_household_seller_warranty"]:
                 raise RuntimeError("Schema not ready")
         if not get_settings().rate_limit_enabled:
             raise RuntimeError("Limiter disabled")
         get_rate_limit_store().hit("readiness:shared", 60)
-    except Exception:  # noqa: BLE001 - dependency details must never reach a public probe
+    except Exception as exc:  # noqa: BLE001 - never expose dependency details
+        logger.warning(
+            "Readiness dependency check failed",
+            extra={"exception_type": type(exc).__name__},
+        )
         return JSONResponse(
             {"status": "not_ready"},
             status_code=503,

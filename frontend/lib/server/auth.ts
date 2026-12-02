@@ -385,19 +385,40 @@ export async function handleLogout(request: Request): Promise<Response> {
   }
 
   const accessToken = readAuthToken(readCookie(request, getAuthCookieNames().access));
+  const refreshToken = readAuthToken(readCookie(request, getAuthCookieNames().refresh));
   const config = getSupabaseAuthConfig();
+  const gate = loginRateGateUrl();
+  let localRevoked = !accessToken;
+  let providerRevoked = !accessToken && !refreshToken;
+  if (accessToken && gate) {
+    try {
+      const result = await upstreamRequest(gate.replace(/\/auth\/attempt$/, '/auth/logout'), {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      localRevoked = result.ok;
+    } catch {
+      /* Cookie clearing still occurs; failure is returned honestly. */
+    }
+  }
   if (accessToken && config) {
     try {
-      await upstreamRequest(endpoint(config, 'logout'), {
+      const result = await upstreamRequest(endpoint(config, 'logout'), {
         method: 'POST',
-        headers: {
-          apikey: config.anonKey,
-          Authorization: `Bearer ${accessToken}`,
-        },
+        headers: { apikey: config.anonKey, Authorization: `Bearer ${accessToken}` },
       });
+      providerRevoked = result.ok;
     } catch {
-      // Local logout still clears browser cookies when the provider is unavailable.
+      /* A failed provider revoke must never be reported as successful. */
     }
+  }
+  if (!localRevoked || !providerRevoked) {
+    const response = createJsonResponse(
+      { error: 'logout_incomplete', localRevoked, providerRevoked, cookiesCleared: true },
+      503,
+    );
+    clearAuthCookies(response, true);
+    return response;
   }
 
   const response = new Response(null, {
@@ -611,7 +632,8 @@ export async function handleRecoveryRequest(request: Request): Promise<Response>
       body: JSON.stringify({ email }),
     });
     // Do not disclose whether an address exists, even if the provider distinguishes it.
-    if (result.status >= 500)
+    if (result.status === 429) return createJsonResponse({ error: 'rate_limited' }, 429);
+    if (result.status >= 500 || [401, 403, 404].includes(result.status))
       return createJsonResponse({ error: 'authentication_unavailable' }, 503);
     return createJsonResponse({
       message: 'If the account exists, recovery instructions will be sent.',
@@ -656,6 +678,7 @@ export async function handlePasswordReset(request: Request): Promise<Response> {
     const tokens = readTokenResponse(await verification.json());
     if (!tokens) return createJsonResponse({ error: 'authentication_unavailable' }, 503);
     let updated: Response;
+    let recoverySessionRevoked = false;
     try {
       updated = await upstreamRequest(endpoint(config, 'user'), {
         method: 'PUT',
@@ -670,17 +693,19 @@ export async function handlePasswordReset(request: Request): Promise<Response> {
       // Recovery access is never exposed to the browser. Revoke the provider session
       // even when updating fails; otherwise it expires under provider policy.
       try {
-        await upstreamRequest(endpoint(config, 'logout'), {
+        const revoked = await upstreamRequest(endpoint(config, 'logout'), {
           method: 'POST',
           headers: { apikey: config.anonKey, Authorization: `Bearer ${tokens.accessToken}` },
         });
+        recoverySessionRevoked = revoked.ok;
       } catch {
-        /* Best effort only. */
+        /* Report incomplete cleanup in the response; never expose credentials. */
       }
     }
     if (!updated.ok) return createJsonResponse({ error: 'authentication_unavailable' }, 503);
     const response = createJsonResponse({
       message: 'Password updated. Sign in with your new password.',
+      recoverySessionRevoked,
     });
     clearAuthCookies(response);
     return response;
@@ -722,7 +747,8 @@ export async function handleSignup(request: Request): Promise<Response> {
       headers: { apikey: config.anonKey, 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password: body.password }),
     });
-    if (result.status >= 500)
+    if (result.status === 429) return createJsonResponse({ error: 'rate_limited' }, 429);
+    if (result.status >= 500 || [401, 403, 404].includes(result.status))
       return createJsonResponse({ error: 'authentication_unavailable' }, 503);
     // Provider responses for duplicate addresses must not disclose account existence.
     return createJsonResponse({
@@ -750,7 +776,8 @@ export async function handleSignupResend(request: Request): Promise<Response> {
       headers: { apikey: config.anonKey, 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, type: 'signup' }),
     });
-    if (result.status >= 500)
+    if (result.status === 429) return createJsonResponse({ error: 'rate_limited' }, 429);
+    if (result.status >= 500 || [401, 403, 404].includes(result.status))
       return createJsonResponse({ error: 'authentication_unavailable' }, 503);
     return createJsonResponse({
       message: 'If registration can proceed, a verification code will be sent.',

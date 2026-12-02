@@ -1,6 +1,7 @@
 """Strict, network-injectable Supabase access-token verification."""
 
 from dataclasses import dataclass
+from hashlib import sha256
 from typing import Protocol
 from uuid import UUID
 
@@ -39,6 +40,7 @@ class VerifiedIdentity:
     issuer: str
     issued_at: int
     expires_at: int
+    session_key: str | None = None
 
 
 class SupabaseAccessTokenVerifier:
@@ -122,11 +124,23 @@ class SupabaseAccessTokenVerifier:
             ):
                 raise InvalidAccessToken()
 
+            if claims.get('is_anonymous') is True:
+                raise InvalidAccessToken()
+            session_id = claims.get('session_id')
+            if session_id is not None:
+                if not isinstance(session_id, str):
+                    raise InvalidAccessToken()
+                session_id = str(UUID(session_id))
+            # Supabase keeps session_id across refresh rotation. Legacy providers
+            # without that claim can revoke only the exact bearer token.
+            reference = f"session:{session_id}" if session_id else f"token:{token}"
+            session_key = sha256(f"{issuer_claim}|{UUID(subject_claim)}|{reference}".encode()).hexdigest()
             return VerifiedIdentity(
                 subject=UUID(subject_claim),
                 issuer=issuer_claim,
                 issued_at=issued_at_claim,
                 expires_at=expires_at_claim,
+                session_key=session_key,
             )
         except InvalidAccessToken:
             raise

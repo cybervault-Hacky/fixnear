@@ -12,6 +12,8 @@ export function SignupForm({ technician = false }: { technician?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
+  const [language, setLanguage] = useState('');
+  const [catalogError, setCatalogError] = useState(false);
   const [phone, setPhone] = useState('');
   const [description, setDescription] = useState('');
   const [years, setYears] = useState('');
@@ -34,11 +36,15 @@ export function SignupForm({ technician = false }: { technician?: boolean }) {
             ),
           );
       })
-      .catch(() => setServices([]));
+      .catch(() => {
+        setServices([]);
+        setCatalogError(true);
+      });
   }, [technician]);
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (busy) return;
     setError('');
     if (password.length < 12 || password !== confirmPassword || !acceptedTerms) {
       setError(
@@ -48,7 +54,8 @@ export function SignupForm({ technician = false }: { technician?: boolean }) {
     }
     if (
       technician &&
-      (!/^\+[1-9][0-9]{7,14}$/.test(phone) ||
+      (!['en', 'hi', 'mr'].includes(language) ||
+        !/^\+[1-9][0-9]{7,14}$/.test(phone) ||
         !/^[1-9][0-9]{5}$/.test(pin) ||
         !selected.length ||
         !area.trim() ||
@@ -101,6 +108,7 @@ export function SignupForm({ technician = false }: { technician?: boolean }) {
             ? {
                 application: {
                   display_name: fullName,
+                  preferred_language: language,
                   phone_e164: phone,
                   professional_description: description,
                   years_experience: Number(years),
@@ -150,6 +158,29 @@ export function SignupForm({ technician = false }: { technician?: boolean }) {
           </div>
         ) : (
           <form onSubmit={submit} className="mt-8 space-y-5">
+            {technician && (
+              <label className="block text-sm font-semibold">
+                Preferred language
+                <select
+                  required
+                  className={field}
+                  value={language}
+                  onChange={(e) => setLanguage(e.target.value)}
+                >
+                  <option value="">Choose a language</option>
+                  <option value="en">English</option>
+                  <option value="hi">Hindi</option>
+                  <option value="mr">Marathi</option>
+                </select>
+              </label>
+            )}
+            {technician && catalogError && (
+              <p role="alert">
+                Service choices could not be loaded. Reload this page to try again. No sample
+                services are shown.
+              </p>
+            )}
+
             <label className="block text-sm font-semibold">
               Full name
               <input
@@ -311,11 +342,11 @@ export function SignupForm({ technician = false }: { technician?: boolean }) {
               type="button"
               aria-pressed={visible}
               onClick={() => setVisible(!visible)}
-              className="text-sm font-semibold underline"
+              className="inline-flex min-h-11 items-center text-sm font-semibold underline"
             >
               {visible ? 'Hide passwords' : 'Show passwords'}
             </button>
-            <label className="flex gap-3 text-sm">
+            <label className="flex min-h-11 items-center gap-3 text-sm">
               <input
                 type="checkbox"
                 checked={acceptedTerms}
@@ -338,10 +369,13 @@ export function SignupForm({ technician = false }: { technician?: boolean }) {
           </form>
         )}
         <div className="mt-7 flex flex-wrap gap-4 text-sm font-semibold">
-          <Link href="/login" className="underline">
+          <Link href="/login" className="inline-flex min-h-11 items-center underline">
             Sign in
           </Link>
-          <Link href={technician ? '/signup' : '/signup/technician'} className="underline">
+          <Link
+            href={technician ? '/signup' : '/signup/technician'}
+            className="inline-flex min-h-11 items-center underline"
+          >
             {technician ? 'Customer signup' : 'Technician signup'}
           </Link>
         </div>

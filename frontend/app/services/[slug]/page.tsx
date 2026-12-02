@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+import { notFound } from 'next/navigation';
 import { ServiceDetailLoader } from '@/features/services/components/ServiceDetailLoader';
 import { getServiceBySlug, services } from '@/features/services/data/services';
 
@@ -29,10 +30,16 @@ export async function generateMetadata({ params }: ServiceRouteProps): Promise<M
   return {
     title: `${service.title} Guide`,
     description: service.description,
+    openGraph: {
+      title: `${service.title} — FixNear`,
+      description: service.description,
+      type: 'website',
+    },
   };
 }
 
 export default async function ServicePage({ params }: ServiceRouteProps) {
   const { slug } = await params;
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 80) notFound();
   return <ServiceDetailLoader slug={slug} />;
 }

@@ -7,7 +7,13 @@ import { ArrowLeft, LoaderCircle, ShieldCheck } from 'lucide-react';
 
 import { DashboardCard } from '@/features/dashboard/components/DashboardCard';
 import { DashboardPageHeader } from '@/features/dashboard/components/DashboardPageHeader';
-import { fileClaim, getWarranty, updateWarranty } from '@/lib/api/homepassport';
+import {
+  fileClaim,
+  getWarranty,
+  updateWarranty,
+  readWarrantyHistory,
+  type WarrantyRevision,
+} from '@/lib/api/homepassport';
 import type { Warranty } from '@/lib/api/homepassport';
 import { warrantyTypeLabels, claimStatusLabels } from '@/lib/api/homepassport';
 import {
@@ -21,6 +27,26 @@ import {
 } from './passport-ui';
 
 export function WarrantyDetailPage({ warrantyId }: { warrantyId: string }) {
+  const [history, setHistory] = useState<WarrantyRevision[]>([]);
+  const [historyOffset, setHistoryOffset] = useState(0);
+  const [historyError, setHistoryError] = useState('');
+  const [historyReload, setHistoryReload] = useState(0);
+  useEffect(() => {
+    let active = true;
+    readWarrantyHistory(warrantyId, historyOffset)
+      .then((items) => {
+        if (active) {
+          setHistory(items);
+          setHistoryError('');
+        }
+      })
+      .catch(() => {
+        if (active) setHistoryError('Warranty history could not be loaded.');
+      });
+    return () => {
+      active = false;
+    };
+  }, [warrantyId, historyOffset, historyReload]);
   const [warranty, setWarranty] = useState<Warranty | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -77,7 +103,10 @@ export function WarrantyDetailPage({ warrantyId }: { warrantyId: string }) {
         terms_summary: editForm.terms_summary.trim() || null,
       });
       setEditing(false);
-      setSuccess('Warranty record updated. Admin-visible changes are audited.');
+      setSuccess(
+        'Warranty record updated. Previous terms retained; verification reset to unverified.',
+      );
+      setHistoryReload((value) => value + 1);
       await load();
     } catch (caught) {
       setError(messageForPassportError(caught));
@@ -154,6 +183,58 @@ export function WarrantyDetailPage({ warrantyId }: { warrantyId: string }) {
       />
 
       {error ? <Notice kind="error">{error}</Notice> : null}
+      <section aria-labelledby="warranty-history-title" className="my-5 rounded-xl border p-4">
+        <h2 id="warranty-history-title" className="font-semibold">
+          Warranty update history
+        </h2>
+        <p className="text-sm">
+          Previous customer-entered terms. These records do not guarantee coverage or document
+          authenticity.
+        </p>
+        {historyError ? <p role="alert">{historyError}</p> : null}
+        {history.length === 0 && !historyError ? (
+          <p className="text-sm">No earlier updates recorded.</p>
+        ) : null}
+        <ul className="mt-3 space-y-3">
+          {history.map((row) => (
+            <li key={row.id} className="rounded-lg border p-3 text-sm">
+              <p>{new Date(row.created_at).toLocaleString()}</p>
+              <p>
+                {row.previous_values.provider} · {row.previous_values.start_date}–
+                {row.previous_values.end_date}
+              </p>
+              <p className="break-words">
+                Reference: {row.previous_values.reference_number ?? 'Not provided'}
+              </p>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button
+            type="button"
+            disabled={historyOffset === 0}
+            onClick={() => setHistoryOffset(Math.max(0, historyOffset - 25))}
+            className="min-h-11 rounded-xl border px-3"
+          >
+            Previous history
+          </button>
+          <button
+            type="button"
+            disabled={history.length < 25}
+            onClick={() => setHistoryOffset(historyOffset + 25)}
+            className="min-h-11 rounded-xl border px-3"
+          >
+            Next history
+          </button>
+          <button
+            type="button"
+            onClick={() => setHistoryReload((value) => value + 1)}
+            className="min-h-11 rounded-xl border px-3"
+          >
+            Reload history
+          </button>
+        </div>
+      </section>
       {success ? <Notice kind="success">{success}</Notice> : null}
 
       <DashboardCard

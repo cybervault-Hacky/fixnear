@@ -3,7 +3,13 @@ import { test } from 'node:test';
 
 import { getAuthCookieNames, handleLogout, handleSession } from '../lib/server/auth.ts';
 
-const ENVIRONMENT_KEYS = ['NODE_ENV', 'FRONTEND_URL', 'SUPABASE_URL', 'SUPABASE_ANON_KEY'];
+const ENVIRONMENT_KEYS = [
+  'NODE_ENV',
+  'FRONTEND_URL',
+  'SUPABASE_URL',
+  'SUPABASE_ANON_KEY',
+  'FIXNEAR_API_BASE_URL',
+];
 
 function setTestEnvironment(t) {
   const previous = Object.fromEntries(ENVIRONMENT_KEYS.map((key) => [key, process.env[key]]));
@@ -12,6 +18,7 @@ function setTestEnvironment(t) {
     FRONTEND_URL: 'https://fixnear.example',
     SUPABASE_URL: 'https://supabase.mock.invalid',
     SUPABASE_ANON_KEY: 'synthetic-anon-key',
+    FIXNEAR_API_BASE_URL: 'https://api.mock.invalid',
   });
   t.after(() => {
     for (const [key, value] of Object.entries(previous)) {
@@ -351,4 +358,66 @@ test('logout rejects cross-origin or missing-CSRF requests before contacting Sup
   assert.equal(fetchCount, 0);
   assert.deepEqual(readSetCookies(forgedOrigin), []);
   assert.deepEqual(readSetCookies(forgedCsrf), []);
+});
+
+for (const failing of ['backend', 'provider', 'network']) {
+  test(`logout reports ${failing} failure but clears cookies`, async (t) => {
+    setTestEnvironment(t);
+    const names = getAuthCookieNames();
+    const calls = [];
+    mockFetch(t, async (url) => {
+      calls.push(String(url));
+      if (failing === 'network') throw Error('isolated network outage');
+      const backend = String(url).startsWith('https://api.mock.invalid/');
+      return new Response(null, { status: backend === (failing === 'backend') ? 503 : 204 });
+    });
+    const result = await handleLogout(
+      requestWithCookies(
+        PATH_LOGOUT,
+        {
+          [names.access]: 'isolated-access',
+          [names.refresh]: 'isolated-refresh',
+          [names.csrf]: CSRF,
+        },
+        {
+          origin: 'https://fixnear.example',
+          'sec-fetch-site': 'same-origin',
+          'x-csrf-token': CSRF,
+        },
+      ),
+    );
+    assert.equal(result.status, 503);
+    const body = await result.json();
+    assert.equal(body.error, 'logout_incomplete');
+    assert.equal(body.cookiesCleared, true);
+    assert.equal(calls.length, 2);
+    assert.equal(readSetCookies(result).length, 3);
+    assert.ok(readSetCookies(result).every((cookie) => cookie.attributes.get('max-age') === '0'));
+    assert.equal(JSON.stringify(body).includes('isolated-access'), false);
+  });
+}
+
+test('logout revokes application session before external provider', async (t) => {
+  setTestEnvironment(t);
+  const names = getAuthCookieNames();
+  const calls = [];
+  mockFetch(t, async (url) => {
+    calls.push(String(url));
+    return new Response(null, { status: 204 });
+  });
+  const result = await handleLogout(
+    requestWithCookies(
+      PATH_LOGOUT,
+      {
+        [names.access]: 'isolated-access',
+        [names.csrf]: CSRF,
+      },
+      { origin: 'https://fixnear.example', 'x-csrf-token': CSRF },
+    ),
+  );
+  assert.equal(result.status, 204);
+  assert.deepEqual(calls, [
+    'https://api.mock.invalid/api/v1/auth/logout',
+    'https://supabase.mock.invalid/auth/v1/logout',
+  ]);
 });

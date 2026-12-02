@@ -27,6 +27,8 @@ from app.schemas.homepassport import (
     DocumentUploadIntentRequest,
     DocumentUploadIntentResponse,
     HomePassportOverviewResponse,
+    HouseholdRequest,
+    HouseholdResponse,
     PartCreateRequest,
     PartResponse,
     ReminderCreateRequest,
@@ -47,13 +49,13 @@ from app.services import homepassport as service
 from app.services.booking_management import execute_idempotent
 from app.services.document_storage import DocumentStorage, get_document_storage
 
-customer_router = APIRouter(prefix='/customer/homepassport', tags=['homepassport'])
-admin_router = APIRouter(prefix='/admin/homepassport', tags=['admin homepassport'])
+customer_router = APIRouter(prefix="/customer/homepassport", tags=["homepassport"])
+admin_router = APIRouter(prefix="/admin/homepassport", tags=["admin homepassport"])
 
 DatabaseSession = Annotated[Session, Depends(get_db_session)]
 CustomerActor = Annotated[AppUser, Depends(require_customer_role)]
 AdminActor = Annotated[AppUser, Depends(require_admin_role)]
-IdempotencyKey = Annotated[UUID, Header(alias='Idempotency-Key')]
+IdempotencyKey = Annotated[UUID, Header(alias="Idempotency-Key")]
 DocumentStorageDep = Annotated[DocumentStorage | None, Depends(get_document_storage)]
 
 
@@ -62,22 +64,55 @@ DocumentStorageDep = Annotated[DocumentStorage | None, Depends(get_document_stor
 # ---------------------------------------------------------------------------
 
 
-@customer_router.get('/overview', response_model=HomePassportOverviewResponse)
+@customer_router.get("/household", response_model=HouseholdResponse | None)
+def read_household(actor: CustomerActor, session: DatabaseSession):
+    return service.read_household(session, actor)
+
+
+@customer_router.put("/household", response_model=HouseholdResponse)
+def save_household(
+    request: HouseholdRequest, actor: CustomerActor, session: DatabaseSession
+):
+    result = service.save_household(session, actor, request)
+    session.commit()
+    return result
+
+
+@customer_router.get("/categories")
+def read_categories(actor: CustomerActor):
+    from app.models.homepassport import APPLIANCE_CATEGORIES
+
+    return list(APPLIANCE_CATEGORIES)
+
+
+@customer_router.get("/overview", response_model=HomePassportOverviewResponse)
 def read_overview(actor: CustomerActor, session: DatabaseSession):
-    return HomePassportOverviewResponse.model_validate(service.get_overview(session, actor))
+    return HomePassportOverviewResponse.model_validate(
+        service.get_overview(session, actor)
+    )
 
 
-@customer_router.get('/appliances', response_model=ApplianceListResponse)
+@customer_router.get("/appliances", response_model=ApplianceListResponse)
 def read_appliances(
     actor: CustomerActor,
     session: DatabaseSession,
     include_archived: bool = False,
+    q: Annotated[str, Query(max_length=120)] = "",
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+    offset: Annotated[int, Query(ge=0, le=100000)] = 0,
 ):
-    return service.list_appliances(session, actor, include_archived=include_archived)
+    return service.list_appliances(
+        session,
+        actor,
+        include_archived=include_archived,
+        limit=limit,
+        offset=offset,
+        q=q,
+    )
 
 
 @customer_router.post(
-    '/appliances', response_model=ApplianceResponse, status_code=status.HTTP_201_CREATED
+    "/appliances", response_model=ApplianceResponse, status_code=status.HTTP_201_CREATED
 )
 def create_appliance(
     request: ApplianceCreateRequest,
@@ -88,10 +123,10 @@ def create_appliance(
     appliance_id = execute_idempotent(
         session,
         actor=actor,
-        operation='homepassport.appliance.create',
+        operation="homepassport.appliance.create",
         key=idempotency_key,
-        payload=request.model_dump(mode='json'),
-        resource_type='appliance',
+        payload=request.model_dump(mode="json"),
+        resource_type="appliance",
         mutation=lambda: service.create_appliance(session, actor, request).id,
     )
     appliance = service._get_owned_appliance(
@@ -100,16 +135,36 @@ def create_appliance(
     return ApplianceResponse.model_validate(service._appliance_payload(appliance))
 
 
-@customer_router.get('/appliances/{appliance_id}', response_model=ApplianceDetailResponse)
+@customer_router.get(
+    "/appliances/{appliance_id}", response_model=ApplianceDetailResponse
+)
 def read_appliance(
-    appliance_id: UUID, actor: CustomerActor, session: DatabaseSession
+    appliance_id: UUID,
+    actor: CustomerActor,
+    session: DatabaseSession,
+    limit: Annotated[int, Query(ge=1, le=100)] = 25,
+    history_offset: Annotated[int, Query(ge=0, le=100000)] = 0,
+    parts_offset: Annotated[int, Query(ge=0, le=100000)] = 0,
+    warranties_offset: Annotated[int, Query(ge=0, le=100000)] = 0,
+    reminders_offset: Annotated[int, Query(ge=0, le=100000)] = 0,
+    documents_offset: Annotated[int, Query(ge=0, le=100000)] = 0,
 ):
     return ApplianceDetailResponse.model_validate(
-        service.get_appliance_detail(session, actor, appliance_id)
+        service.get_appliance_detail(
+            session,
+            actor,
+            appliance_id,
+            limit=limit,
+            history_offset=history_offset,
+            parts_offset=parts_offset,
+            warranties_offset=warranties_offset,
+            reminders_offset=reminders_offset,
+            documents_offset=documents_offset,
+        )
     )
 
 
-@customer_router.patch('/appliances/{appliance_id}', response_model=ApplianceResponse)
+@customer_router.patch("/appliances/{appliance_id}", response_model=ApplianceResponse)
 def patch_appliance(
     appliance_id: UUID,
     request: ApplianceUpdateRequest,
@@ -122,7 +177,7 @@ def patch_appliance(
 
 
 @customer_router.post(
-    '/appliances/{appliance_id}/archive', response_model=ApplianceResponse
+    "/appliances/{appliance_id}/archive", response_model=ApplianceResponse
 )
 def archive_appliance(
     appliance_id: UUID, actor: CustomerActor, session: DatabaseSession
@@ -133,7 +188,7 @@ def archive_appliance(
 
 
 @customer_router.post(
-    '/appliances/{appliance_id}/unarchive', response_model=ApplianceResponse
+    "/appliances/{appliance_id}/unarchive", response_model=ApplianceResponse
 )
 def unarchive_appliance(
     appliance_id: UUID, actor: CustomerActor, session: DatabaseSession
@@ -144,7 +199,7 @@ def unarchive_appliance(
 
 
 @customer_router.delete(
-    '/appliances/{appliance_id}', status_code=status.HTTP_204_NO_CONTENT
+    "/appliances/{appliance_id}", status_code=status.HTTP_204_NO_CONTENT
 )
 def delete_appliance(
     appliance_id: UUID, actor: CustomerActor, session: DatabaseSession
@@ -160,7 +215,7 @@ def delete_appliance(
 
 
 @customer_router.post(
-    '/appliances/{appliance_id}/service-history',
+    "/appliances/{appliance_id}/service-history",
     response_model=ServiceHistoryResponse,
     status_code=status.HTTP_201_CREATED,
 )
@@ -174,13 +229,15 @@ def create_service_history(
     history_id = execute_idempotent(
         session,
         actor=actor,
-        operation='homepassport.service-history.create',
+        operation="homepassport.service-history.create",
         key=idempotency_key,
-        payload={'appliance_id': str(appliance_id), **request.model_dump(mode='json')},
-        resource_type='service_history',
-        mutation=lambda: service.create_customer_service_history(
-            session, actor, appliance_id, request
-        ).id,
+        payload={"appliance_id": str(appliance_id), **request.model_dump(mode="json")},
+        resource_type="service_history",
+        mutation=lambda: (
+            service.create_customer_service_history(
+                session, actor, appliance_id, request
+            ).id
+        ),
     )
     record = session.get(service.ApplianceServiceHistory, history_id)
     assert record is not None
@@ -190,7 +247,7 @@ def create_service_history(
 
 
 @customer_router.patch(
-    '/service-history/{history_id}/feedback', response_model=ServiceHistoryResponse
+    "/service-history/{history_id}/feedback", response_model=ServiceHistoryResponse
 )
 def set_service_history_feedback(
     history_id: UUID,
@@ -206,7 +263,7 @@ def set_service_history_feedback(
 
 
 @customer_router.delete(
-    '/service-history/{history_id}', status_code=status.HTTP_204_NO_CONTENT
+    "/service-history/{history_id}", status_code=status.HTTP_204_NO_CONTENT
 )
 def delete_service_history(
     history_id: UUID, actor: CustomerActor, session: DatabaseSession
@@ -217,7 +274,7 @@ def delete_service_history(
 
 
 @customer_router.post(
-    '/appliances/{appliance_id}/parts',
+    "/appliances/{appliance_id}/parts",
     response_model=PartResponse,
     status_code=status.HTTP_201_CREATED,
 )
@@ -231,20 +288,20 @@ def create_part(
     part_id = execute_idempotent(
         session,
         actor=actor,
-        operation='homepassport.part.create',
+        operation="homepassport.part.create",
         key=idempotency_key,
-        payload={'appliance_id': str(appliance_id), **request.model_dump(mode='json')},
-        resource_type='part',
-        mutation=lambda: service.create_customer_part(
-            session, actor, appliance_id, request
-        ).id,
+        payload={"appliance_id": str(appliance_id), **request.model_dump(mode="json")},
+        resource_type="part",
+        mutation=lambda: (
+            service.create_customer_part(session, actor, appliance_id, request).id
+        ),
     )
     part = session.get(service.ReplacedPart, part_id)
     assert part is not None
     return PartResponse.model_validate(service._part_payload(part))
 
 
-@customer_router.delete('/parts/{part_id}', status_code=status.HTTP_204_NO_CONTENT)
+@customer_router.delete("/parts/{part_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_part(part_id: UUID, actor: CustomerActor, session: DatabaseSession):
     service.delete_customer_part(session, actor, part_id)
     session.commit()
@@ -256,13 +313,19 @@ def delete_part(part_id: UUID, actor: CustomerActor, session: DatabaseSession):
 # ---------------------------------------------------------------------------
 
 
-@customer_router.get('/warranties', response_model=WarrantyListResponse)
-def read_warranties(actor: CustomerActor, session: DatabaseSession):
-    return service.list_warranties(session, actor)
+@customer_router.get("/warranties", response_model=WarrantyListResponse)
+def read_warranties(
+    actor: CustomerActor,
+    session: DatabaseSession,
+    q: Annotated[str, Query(max_length=120)] = "",
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+    offset: Annotated[int, Query(ge=0, le=100000)] = 0,
+):
+    return service.list_warranties(session, actor, limit=limit, offset=offset, q=q)
 
 
 @customer_router.post(
-    '/warranties', response_model=WarrantyResponse, status_code=status.HTTP_201_CREATED
+    "/warranties", response_model=WarrantyResponse, status_code=status.HTTP_201_CREATED
 )
 def create_warranty(
     request: WarrantyCreateRequest,
@@ -273,10 +336,10 @@ def create_warranty(
     warranty_id = execute_idempotent(
         session,
         actor=actor,
-        operation='homepassport.warranty.create',
+        operation="homepassport.warranty.create",
         key=idempotency_key,
-        payload=request.model_dump(mode='json'),
-        resource_type='warranty',
+        payload=request.model_dump(mode="json"),
+        resource_type="warranty",
         mutation=lambda: service.create_warranty(session, actor, request).id,
     )
     warranty = session.get(service.WarrantyRecord, warranty_id)
@@ -284,15 +347,13 @@ def create_warranty(
     return WarrantyResponse.model_validate(service._warranty_payload(session, warranty))
 
 
-@customer_router.get('/warranties/{warranty_id}', response_model=WarrantyResponse)
-def read_warranty(
-    warranty_id: UUID, actor: CustomerActor, session: DatabaseSession
-):
+@customer_router.get("/warranties/{warranty_id}", response_model=WarrantyResponse)
+def read_warranty(warranty_id: UUID, actor: CustomerActor, session: DatabaseSession):
     warranty = service._get_owned_warranty(session, actor, warranty_id)
     return WarrantyResponse.model_validate(service._warranty_payload(session, warranty))
 
 
-@customer_router.patch('/warranties/{warranty_id}', response_model=WarrantyResponse)
+@customer_router.patch("/warranties/{warranty_id}", response_model=WarrantyResponse)
 def patch_warranty(
     warranty_id: UUID,
     request: WarrantyUpdateRequest,
@@ -310,7 +371,7 @@ def patch_warranty(
 
 
 @customer_router.post(
-    '/warranties/{warranty_id}/claims',
+    "/warranties/{warranty_id}/claims",
     response_model=ClaimResponse,
     status_code=status.HTTP_201_CREATED,
 )
@@ -324,10 +385,10 @@ def create_claim(
     claim_id = execute_idempotent(
         session,
         actor=actor,
-        operation='homepassport.claim.create',
+        operation="homepassport.claim.create",
         key=idempotency_key,
-        payload={'warranty_id': str(warranty_id), **request.model_dump(mode='json')},
-        resource_type='warranty_claim',
+        payload={"warranty_id": str(warranty_id), **request.model_dump(mode="json")},
+        resource_type="warranty_claim",
         mutation=lambda: service.create_claim(session, actor, warranty_id, request).id,
     )
     claim = session.get(service.WarrantyClaim, claim_id)
@@ -335,21 +396,19 @@ def create_claim(
     return ClaimResponse.model_validate(service._claim_payload(session, claim))
 
 
-@customer_router.get('/claims', response_model=ClaimListResponse)
+@customer_router.get("/claims", response_model=ClaimListResponse)
 def read_claims(actor: CustomerActor, session: DatabaseSession):
     return service.list_customer_claims(session, actor)
 
 
-@customer_router.get('/claims/{claim_id}', response_model=ClaimResponse)
+@customer_router.get("/claims/{claim_id}", response_model=ClaimResponse)
 def read_claim(claim_id: UUID, actor: CustomerActor, session: DatabaseSession):
     return ClaimResponse.model_validate(
-        service.get_claim(session, actor, claim_id, viewer='customer')
+        service.get_claim(session, actor, claim_id, viewer="customer")
     )
 
 
-@customer_router.post(
-    '/claims/{claim_id}/respond', response_model=ClaimResponse
-)
+@customer_router.post("/claims/{claim_id}/respond", response_model=ClaimResponse)
 def respond_to_claim(
     claim_id: UUID,
     request: WarrantyClaimRespondRequest,
@@ -359,7 +418,7 @@ def respond_to_claim(
     service.respond_to_claim(session, actor, claim_id, request)
     session.commit()
     return ClaimResponse.model_validate(
-        service.get_claim(session, actor, claim_id, viewer='customer')
+        service.get_claim(session, actor, claim_id, viewer="customer")
     )
 
 
@@ -368,17 +427,25 @@ def respond_to_claim(
 # ---------------------------------------------------------------------------
 
 
-@customer_router.get('/documents', response_model=DocumentListResponse)
+@customer_router.get("/documents", response_model=DocumentListResponse)
 def read_documents(
     actor: CustomerActor,
     session: DatabaseSession,
     storage: DocumentStorageDep,
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+    offset: Annotated[int, Query(ge=0, le=100000)] = 0,
 ):
-    return service.list_documents(session, actor, storage_available=storage is not None)
+    return service.list_documents(
+        session,
+        actor,
+        storage_available=storage is not None,
+        limit=limit,
+        offset=offset,
+    )
 
 
 @customer_router.post(
-    '/documents/upload-intents',
+    "/documents/upload-intents",
     response_model=DocumentUploadIntentResponse,
     status_code=status.HTTP_201_CREATED,
 )
@@ -394,7 +461,7 @@ def create_document_upload_intent(
 
 
 @customer_router.post(
-    '/appliances/{appliance_id}/photo-intent',
+    "/appliances/{appliance_id}/photo-intent",
     response_model=DocumentUploadIntentResponse,
     status_code=status.HTTP_201_CREATED,
 )
@@ -413,7 +480,7 @@ def create_appliance_photo_intent(
 
 
 @customer_router.delete(
-    '/documents/{document_id}', status_code=status.HTTP_204_NO_CONTENT
+    "/documents/{document_id}", status_code=status.HTTP_204_NO_CONTENT
 )
 def delete_document(
     document_id: UUID,
@@ -431,7 +498,7 @@ def delete_document(
 # ---------------------------------------------------------------------------
 
 
-@customer_router.get('/reminders', response_model=ReminderListResponse)
+@customer_router.get("/reminders", response_model=ReminderListResponse)
 def read_reminders(
     actor: CustomerActor,
     session: DatabaseSession,
@@ -441,7 +508,7 @@ def read_reminders(
 
 
 @customer_router.post(
-    '/reminders', response_model=ReminderResponse, status_code=status.HTTP_201_CREATED
+    "/reminders", response_model=ReminderResponse, status_code=status.HTTP_201_CREATED
 )
 def create_reminder(
     request: ReminderCreateRequest,
@@ -452,10 +519,10 @@ def create_reminder(
     reminder_id = execute_idempotent(
         session,
         actor=actor,
-        operation='homepassport.reminder.create',
+        operation="homepassport.reminder.create",
         key=idempotency_key,
-        payload=request.model_dump(mode='json'),
-        resource_type='reminder',
+        payload=request.model_dump(mode="json"),
+        resource_type="reminder",
         mutation=lambda: service.create_reminder(session, actor, request).id,
     )
     reminder = session.get(service.MaintenanceReminder, reminder_id)
@@ -463,7 +530,7 @@ def create_reminder(
     return ReminderResponse.model_validate(service._reminder_payload(reminder))
 
 
-@customer_router.patch('/reminders/{reminder_id}', response_model=ReminderResponse)
+@customer_router.patch("/reminders/{reminder_id}", response_model=ReminderResponse)
 def patch_reminder(
     reminder_id: UUID,
     request: ReminderUpdateRequest,
@@ -476,11 +543,9 @@ def patch_reminder(
 
 
 @customer_router.delete(
-    '/reminders/{reminder_id}', status_code=status.HTTP_204_NO_CONTENT
+    "/reminders/{reminder_id}", status_code=status.HTTP_204_NO_CONTENT
 )
-def delete_reminder(
-    reminder_id: UUID, actor: CustomerActor, session: DatabaseSession
-):
+def delete_reminder(reminder_id: UUID, actor: CustomerActor, session: DatabaseSession):
     service.delete_reminder(session, actor, reminder_id)
     session.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
@@ -491,11 +556,11 @@ def delete_reminder(
 # ---------------------------------------------------------------------------
 
 
-@admin_router.get('/claims', response_model=ClaimListResponse)
+@admin_router.get("/claims", response_model=ClaimListResponse)
 def list_claims_for_review(
     _actor: AdminActor,
     session: DatabaseSession,
-    claim_status: Annotated[ClaimStatus | None, Query(alias='status')] = None,
+    claim_status: Annotated[ClaimStatus | None, Query(alias="status")] = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 25,
     offset: Annotated[int, Query(ge=0, le=100_000)] = 0,
 ):
@@ -504,16 +569,14 @@ def list_claims_for_review(
     )
 
 
-@admin_router.get('/claims/{claim_id}', response_model=ClaimResponse)
-def read_claim_for_review(
-    claim_id: UUID, _actor: AdminActor, session: DatabaseSession
-):
+@admin_router.get("/claims/{claim_id}", response_model=ClaimResponse)
+def read_claim_for_review(claim_id: UUID, _actor: AdminActor, session: DatabaseSession):
     return ClaimResponse.model_validate(
-        service.get_claim(session, _actor, claim_id, viewer='admin')
+        service.get_claim(session, _actor, claim_id, viewer="admin")
     )
 
 
-@admin_router.post('/claims/{claim_id}/transitions', response_model=ClaimResponse)
+@admin_router.post("/claims/{claim_id}/transitions", response_model=ClaimResponse)
 def transition_claim_review(
     claim_id: UUID,
     request: ClaimTransitionRequest,
@@ -525,12 +588,8 @@ def transition_claim_review(
     return ClaimResponse.model_validate(service._claim_payload(session, claim))
 
 
-@admin_router.get(
-    '/claims/{claim_id}/documents', response_model=DocumentListResponse
-)
-def list_claim_evidence(
-    claim_id: UUID, _actor: AdminActor, session: DatabaseSession
-):
+@admin_router.get("/claims/{claim_id}/documents", response_model=DocumentListResponse)
+def list_claim_evidence(claim_id: UUID, _actor: AdminActor, session: DatabaseSession):
     items = service.list_claim_evidence(session, claim_id)
     return DocumentListResponse(items=items, total=len(items), upload_available=False)
 
@@ -540,12 +599,12 @@ def list_claim_evidence(
 # ---------------------------------------------------------------------------
 
 
-@admin_router.get('/warranties', response_model=AdminWarrantyListResponse)
+@admin_router.get("/warranties", response_model=AdminWarrantyListResponse)
 def list_warranties_for_oversight(
     _actor: AdminActor,
     session: DatabaseSession,
     verification_status: Annotated[
-        Literal['unverified', 'pending_review', 'verified'] | None, Query()
+        Literal["unverified", "pending_review", "verified"] | None, Query()
     ] = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 25,
     offset: Annotated[int, Query(ge=0, le=100_000)] = 0,
@@ -555,20 +614,20 @@ def list_warranties_for_oversight(
     )
 
 
-@admin_router.patch('/warranties/{warranty_id}/verification')
+@admin_router.patch("/warranties/{warranty_id}/verification")
 def set_warranty_verification(
     warranty_id: UUID,
     request: AdminVerificationUpdateRequest,
     actor: AdminActor,
     session: DatabaseSession,
-) -> dict[str, Literal['unverified', 'pending_review', 'verified']]:
+) -> dict[str, Literal["unverified", "pending_review", "verified"]]:
     warranty = service.set_warranty_verification(session, actor, warranty_id, request)
     session.commit()
-    return {'verification_status': warranty.verification_status}  # type: ignore[return-value]
+    return {"verification_status": warranty.verification_status}  # type: ignore[return-value]
 
 
 @admin_router.patch(
-    '/service-history/{history_id}', response_model=ServiceHistoryResponse
+    "/service-history/{history_id}", response_model=ServiceHistoryResponse
 )
 def correct_service_history(
     history_id: UUID,
@@ -583,7 +642,7 @@ def correct_service_history(
     )
 
 
-@admin_router.get('/audit', response_model=AdminAuditListResponse)
+@admin_router.get("/audit", response_model=AdminAuditListResponse)
 def list_audit_history(
     _actor: AdminActor,
     session: DatabaseSession,
@@ -594,3 +653,27 @@ def list_audit_history(
     return service.list_audit_events(
         session, entity_type=entity_type, limit=limit, offset=offset
     )
+
+
+@customer_router.get("/warranties/{warranty_id}/history")
+def read_warranty_history(
+    warranty_id: UUID,
+    actor: CustomerActor,
+    session: DatabaseSession,
+    limit: Annotated[int, Query(ge=1, le=100)] = 25,
+    offset: Annotated[int, Query(ge=0, le=100000)] = 0,
+):
+    from sqlalchemy import select
+    from app.models import WarrantyRevision
+
+    service._get_owned_warranty(session, actor, warranty_id)
+    return [
+        dict(id=row.id, previous_values=row.previous_values, created_at=row.created_at)
+        for row in session.scalars(
+            select(WarrantyRevision)
+            .where(WarrantyRevision.warranty_id == warranty_id)
+            .order_by(WarrantyRevision.created_at.desc(), WarrantyRevision.id)
+            .limit(limit)
+            .offset(offset)
+        )
+    ]

@@ -26,7 +26,7 @@ const questions = [
   ],
   [
     'Does FixNear process payments here?',
-    'The current payment foundation is simulated. It does not establish that money was paid, execute a real payment or issue a refund. Refund requests are manual-review preparation only.',
+    'Online payments and refunds are not available. Support can record a refund-review request, but this does not execute a refund or establish that money was paid.',
   ],
 ] as const;
 

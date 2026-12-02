@@ -16,7 +16,7 @@ export type ApplianceCategory =
   | 'other';
 
 export type ServiceHistorySource = 'fixnear_verified' | 'customer_reported';
-export type WarrantyType = 'manufacturer' | 'extended' | 'service' | 'part';
+export type WarrantyType = 'manufacturer' | 'seller' | 'extended' | 'service' | 'part';
 export type VerificationStatus = 'unverified' | 'pending_review' | 'verified';
 export type WarrantyDisplayStatus =
   | 'upcoming'
@@ -118,6 +118,7 @@ export type PartInput = {
 };
 
 export type Warranty = {
+  expiring_soon?: boolean;
   id: string;
   appliance_id: string | null;
   appliance_name: string | null;
@@ -226,6 +227,7 @@ export type Reminder = {
 };
 
 export type ApplianceDetail = Appliance & {
+  pages?: Record<string, { offset: number; limit: number; has_more: boolean }>;
   service_history: ServiceHistory[];
   parts: ReplacedPart[];
   warranties: Warranty[];
@@ -282,10 +284,9 @@ export function getOverview() {
 // Appliances
 // ---------------------------------------------------------------------------
 
-export function listAppliances(includeArchived = false) {
-  const query = includeArchived ? '?include_archived=true' : '';
+export function listAppliances(includeArchived = false, offset = 0) {
   return apiRequest<{ items: Appliance[]; total: number }>(
-    `customer/homepassport/appliances${query}`,
+    `customer/homepassport/appliances?include_archived=${includeArchived}&limit=50&offset=${offset}`,
   );
 }
 
@@ -296,8 +297,11 @@ export function createAppliance(body: ApplianceInput) {
   );
 }
 
-export function getAppliance(id: string) {
-  return apiRequest<ApplianceDetail>(`customer/homepassport/appliances/${encode(id)}`);
+export function getAppliance(id: string, pages: Record<string, number> = {}) {
+  const query = new URLSearchParams(
+    Object.entries(pages).map(([key, value]) => [key, String(value)]),
+  );
+  return apiRequest<ApplianceDetail>(`customer/homepassport/appliances/${encode(id)}?${query}`);
 }
 
 export function updateAppliance(id: string, body: Partial<ApplianceInput>) {
@@ -376,8 +380,10 @@ export function deletePart(id: string) {
 // Warranties
 // ---------------------------------------------------------------------------
 
-export function listWarranties() {
-  return apiRequest<{ items: Warranty[]; total: number }>('customer/homepassport/warranties');
+export function listWarranties(offset = 0) {
+  return apiRequest<{ items: Warranty[]; total: number }>(
+    `customer/homepassport/warranties?limit=50&offset=${offset}`,
+  );
 }
 
 export function getWarranty(id: string) {
@@ -428,9 +434,9 @@ export function respondToClaim(id: string, note: string) {
 // Documents
 // ---------------------------------------------------------------------------
 
-export function listDocuments() {
+export function listDocuments(offset = 0) {
   return apiRequest<{ items: ApplianceDocument[]; total: number; upload_available: boolean }>(
-    'customer/homepassport/documents',
+    `customer/homepassport/documents?limit=50&offset=${offset}`,
   );
 }
 
@@ -561,3 +567,25 @@ export function listAdminAuditEvents(entityType?: string, limit = 25, offset = 0
     `admin/homepassport/audit?${params.toString()}`,
   );
 }
+
+export type Household = {
+  name: string;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+};
+export const readHousehold = () => apiRequest<Household | null>('customer/homepassport/household');
+export const saveHousehold = (body: { name: string; notes: string | null }) =>
+  apiRequest<Household>('customer/homepassport/household', jsonRequest('PUT', body));
+export const readApplianceCategories = () =>
+  apiRequest<ApplianceCategory[]>('customer/homepassport/categories');
+
+export type WarrantyRevision = {
+  id: string;
+  created_at: string;
+  previous_values: Record<string, string | null>;
+};
+export const readWarrantyHistory = (id: string, offset = 0) =>
+  apiRequest<WarrantyRevision[]>(
+    `customer/homepassport/warranties/${encode(id)}/history?limit=25&offset=${offset}`,
+  );

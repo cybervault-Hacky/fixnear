@@ -1,0 +1,90 @@
+
+> @fixnear/frontend@0.1.0 test:e2e
+> playwright test e2e/phase9-homepassport.spec.ts --workers=1
+
+
+Running 4 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/phase9-homepassport.spec.ts:14:3 › @phase9 real household appliance seller warranty and private history at 320px (7.7s)
+  ✓  2 [chromium] › e2e/phase9-homepassport.spec.ts:14:3 › @phase9 real household appliance seller warranty and private history at 390px (6.7s)
+  ✓  3 [chromium] › e2e/phase9-homepassport.spec.ts:14:3 › @phase9 real household appliance seller warranty and private history at 768px (7.3s)
+  ✘  4 [chromium] › e2e/phase9-homepassport.spec.ts:14:3 › @phase9 real household appliance seller warranty and private history at 1440px (6.8s)
+
+
+  1) [chromium] › e2e/phase9-homepassport.spec.ts:14:3 › @phase9 real household appliance seller warranty and private history at 1440px 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 45
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "description": "Ensure landmarks are unique",
+    +     "help": "Landmarks should have a unique role or role/label/title (i.e. accessible name) combination",
+    +     "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/landmark-unique?application=playwright",
+    +     "id": "landmark-unique",
+    +     "impact": "moderate",
+    +     "nodes": Array [
+    +       Object {
+    +         "all": Array [],
+    +         "any": Array [
+    +           Object {
+    +             "data": Object {
+    +               "accessibleText": null,
+    +               "role": "complementary",
+    +             },
+    +             "id": "landmark-is-unique",
+    +             "impact": "moderate",
+    +             "message": "The landmark must have a unique aria-label, aria-labelledby, or title to make landmarks distinguishable",
+    +             "relatedNodes": Array [
+    +               Object {
+    +                 "html": "<aside class=\"mt-6 rounded-2xl border border-midnight/10 bg-white p-5 sm:p-6\">",
+    +                 "target": Array [
+    +                   ".mt-6",
+    +                 ],
+    +               },
+    +             ],
+    +           },
+    +         ],
+    +         "failureSummary": "Fix any of the following:
+    +   The landmark must have a unique aria-label, aria-labelledby, or title to make landmarks distinguishable",
+    +         "html": "<aside class=\"sticky top-0 hidden h-dvh overflow-y-auto flex-col border-r border-midnight/10 bg-white px-4 py-6 lg:flex xl:px-5\">",
+    +         "impact": "moderate",
+    +         "none": Array [],
+    +         "target": Array [
+    +           ".h-dvh",
+    +         ],
+    +       },
+    +     ],
+    +     "tags": Array [
+    +       "cat.semantics",
+    +       "best-practice",
+    +     ],
+    +   },
+    + ]
+
+      36 |         true,
+      37 |       );
+    > 38 |       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+         |                                                                     ^
+      39 |     };
+      40 |     await page.goto('/dashboard/homepassport');
+      41 |     await expect(page.getByLabel('Household name', { exact: true })).toBeVisible();
+        at audit (/home/user/fixnear/frontend/e2e/phase9-homepassport.spec.ts:38:69)
+        at /home/user/fixnear/frontend/e2e/phase9-homepassport.spec.ts:88:5
+
+    Error Context: test-results/phase9-homepassport--phase-a6cb9-d-private-history-at-1440px-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/phase9-homepassport--phase-a6cb9-d-private-history-at-1440px-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/phase9-homepassport--phase-a6cb9-d-private-history-at-1440px-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › e2e/phase9-homepassport.spec.ts:14:3 › @phase9 real household appliance seller warranty and private history at 1440px 
+  3 passed (30.3s)

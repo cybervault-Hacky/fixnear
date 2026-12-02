@@ -1,0 +1,28 @@
+{
+  "baseline_files": 596,
+  "missing": [],
+  "changed": [
+    "docs/PHASE6_FINAL_VERIFICATION.md",
+    ".env.example",
+    "docs/PRODUCTION_DEPLOYMENT.md",
+    "frontend/.env.example",
+    "frontend/tests/production-config.test.mjs"
+  ],
+  "branch": "arena/7d337823-fixnear",
+  "head": "691538b43f42a326912d4fde683275ba655e0269",
+  "status": "PARTIALLY COMPLETED",
+  "backend_passed": 447,
+  "api_config_passed": 95,
+  "browser_passed": 326,
+  "live_provider_tests_executed": false,
+  "live_provider_blockers": [
+    "No accessible Supabase projects",
+    "No runtime project/provider configuration",
+    "No authorized test mailbox or live identity environment"
+  ],
+  "provider_projects_discovery_request_id": "3a7ade56-0d56-4a61-9f31-7027af016b27",
+  "production_data_modified": false,
+  "committed": false,
+  "pushed": false,
+  "deployed": false
+}

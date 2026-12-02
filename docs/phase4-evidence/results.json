@@ -1,0 +1,34 @@
+{
+  "status": "COMPLETED AND VERIFIED LOCALLY",
+  "branch": "arena/7d337823-fixnear",
+  "head": "691538b43f42a326912d4fde683275ba655e0269",
+  "backend": {
+    "passed": 416,
+    "failed": 0,
+    "skipped": 0,
+    "warnings": 1
+  },
+  "frontend_api": {
+    "passed": 84,
+    "failed": 0,
+    "skipped": 0
+  },
+  "playwright": {
+    "passed": 291,
+    "failed": 0,
+    "skipped": 0
+  },
+  "viewport_widths": [
+    320,
+    360,
+    390,
+    430,
+    768,
+    1024,
+    1440
+  ],
+  "test_database": "fixnear_test_phase4 (disposable Unix-socket PostgreSQL only)",
+  "external_identity_provider": "UNVERIFIED: isolated local generated JWT signing key used for browser tests",
+  "production_data_access": false,
+  "commit_push_deploy": false
+}

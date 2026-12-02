@@ -1,0 +1,40 @@
+{
+  "status": "IMPLEMENTED AND VERIFIED LOCALLY; hosted acceptance UNVERIFIED",
+  "phase6_status": "PARTIALLY COMPLETED",
+  "backend": {
+    "passed": 454,
+    "failed": 0,
+    "skipped": 0
+  },
+  "frontend_api": {
+    "passed": 99,
+    "failed": 0,
+    "skipped": 0
+  },
+  "browser": {
+    "passed": 337,
+    "failed": 0,
+    "skipped": 0
+  },
+  "new_backend_tests": 7,
+  "new_frontend_api_tests": 4,
+  "new_browser_tests": 11,
+  "lint": "passed",
+  "typescript_strict": "passed",
+  "next_production_build": "passed",
+  "ruff": "passed",
+  "python_compile": "passed",
+  "pip_check": "passed",
+  "migration_head": "0019_auth_sessions_language",
+  "new_migrations": 0,
+  "postgresql_races": "passed: competing review and owner edit versus review",
+  "baseline_files_preserved": 604,
+  "prior_screenshots_changed": [],
+  "real_provider_verification": false,
+  "env_files_created": false,
+  "credentials_added": false,
+  "live_services_configured": false,
+  "committed": false,
+  "pushed": false,
+  "deployed": false
+}

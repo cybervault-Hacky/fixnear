@@ -5,16 +5,12 @@ import type { FormEvent } from 'react';
 import Link from 'next/link';
 import { ChevronRight, LoaderCircle, Plus, ShieldCheck } from 'lucide-react';
 
+import { PassportRecordSelector } from './PassportRecordSelector';
 import { DashboardCard } from '@/features/dashboard/components/DashboardCard';
 import { DashboardEmptyState } from '@/features/dashboard/components/DashboardEmptyState';
 import { DashboardPageHeader } from '@/features/dashboard/components/DashboardPageHeader';
-import {
-  createWarranty,
-  getAppliance,
-  listAppliances,
-  listWarranties,
-} from '@/lib/api/homepassport';
-import type { Appliance, ApplianceDetail, Warranty, WarrantyType } from '@/lib/api/homepassport';
+import { createWarranty, getAppliance, listWarranties } from '@/lib/api/homepassport';
+import type { ApplianceDetail, Warranty, WarrantyType } from '@/lib/api/homepassport';
 import { warrantyTypeLabels } from '@/lib/api/homepassport';
 import {
   LoadingNotice,
@@ -40,8 +36,14 @@ const blankForm = {
 };
 
 export function WarrantiesPageContent() {
+  const [offset, setOffset] = useState(0);
+  const [total, setTotal] = useState(0);
   const [warranties, setWarranties] = useState<Warranty[]>([]);
-  const [appliances, setAppliances] = useState<Appliance[]>([]);
+  const [partsOffset, setPartsOffset] = useState(0);
+  const [partsMore, setPartsMore] = useState(false);
+  const [partsLoading, setPartsLoading] = useState(false);
+  const [partsError, setPartsError] = useState('');
+  const [partsRetry, setPartsRetry] = useState(0);
   const [applianceParts, setApplianceParts] = useState<ApplianceDetail['parts']>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -54,18 +56,15 @@ export function WarrantiesPageContent() {
   const load = useCallback(async () => {
     setError(null);
     try {
-      const [warrantyBody, applianceBody] = await Promise.all([
-        listWarranties(),
-        listAppliances(false),
-      ]);
+      const warrantyBody = await listWarranties(offset);
       setWarranties(warrantyBody.items);
-      setAppliances(applianceBody.items);
+      setTotal(warrantyBody.total);
     } catch (caught) {
       setError(messageForPassportError(caught));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [offset]);
 
   useEffect(() => {
     void load();
@@ -77,17 +76,28 @@ export function WarrantiesPageContent() {
       return;
     }
     let active = true;
-    getAppliance(form.appliance_id)
+    setPartsLoading(true);
+    setPartsError('');
+    getAppliance(form.appliance_id, { parts_offset: partsOffset })
       .then((detail) => {
-        if (active) setApplianceParts(detail.parts);
+        if (active) {
+          setApplianceParts(detail.parts);
+          setPartsMore(detail.pages?.parts?.has_more ?? false);
+        }
       })
       .catch(() => {
-        if (active) setApplianceParts([]);
+        if (active) {
+          setApplianceParts([]);
+          setPartsError('Could not load replaced parts. Retry before linking a specific part.');
+        }
+      })
+      .finally(() => {
+        if (active) setPartsLoading(false);
       });
     return () => {
       active = false;
     };
-  }, [form.appliance_id]);
+  }, [form.appliance_id, partsOffset, partsRetry]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -141,6 +151,26 @@ export function WarrantiesPageContent() {
         description="Statuses are derived from the recorded start and end dates plus any claim you file. FixNear does not extend, validate or guarantee coverage — the issuing provider’s recorded terms decide claims."
       />
 
+      {total > 50 ? (
+        <nav aria-label="Warranties pages" className="my-4 flex gap-3">
+          <button
+            type="button"
+            disabled={offset === 0}
+            onClick={() => setOffset(Math.max(0, offset - 50))}
+            className="min-h-11 rounded-xl border px-3"
+          >
+            Previous warranties
+          </button>
+          <button
+            type="button"
+            disabled={offset + 50 >= total}
+            onClick={() => setOffset(offset + 50)}
+            className="min-h-11 rounded-xl border px-3"
+          >
+            Next warranties
+          </button>
+        </nav>
+      ) : null}
       {error ? <Notice kind="error">{error}</Notice> : null}
       {success ? <Notice kind="success">{success}</Notice> : null}
 
@@ -192,27 +222,17 @@ export function WarrantiesPageContent() {
                 <label className={labelClass} htmlFor="warranty-appliance">
                   Appliance *
                 </label>
-                <select
+                <PassportRecordSelector
                   id="warranty-appliance"
-                  className={selectClass}
-                  required
                   value={form.appliance_id}
-                  onChange={(event) =>
-                    setForm({ ...form, appliance_id: event.target.value, part_id: '' })
-                  }
-                >
-                  <option value="">Select an appliance…</option>
-                  {appliances.map((appliance) => (
-                    <option key={appliance.id} value={appliance.id}>
-                      {appliance.name}
-                    </option>
-                  ))}
-                </select>
-                {appliances.length === 0 ? (
-                  <p className="text-xs text-muted">Add an appliance in HomePassport first.</p>
-                ) : null}
+                  required
+                  onChange={(value) => {
+                    setPartsOffset(0);
+                    setForm({ ...form, appliance_id: value, part_id: '' });
+                  }}
+                />
               </div>
-              {applianceParts.length > 0 ? (
+              {form.appliance_id ? (
                 <div className="grid gap-1.5 sm:col-span-2">
                   <label className={labelClass} htmlFor="warranty-part">
                     Specific replaced part{' '}
@@ -220,6 +240,7 @@ export function WarrantiesPageContent() {
                   </label>
                   <select
                     id="warranty-part"
+                    disabled={partsLoading}
                     className={selectClass}
                     value={form.part_id}
                     onChange={(event) => setForm({ ...form, part_id: event.target.value })}
@@ -231,6 +252,47 @@ export function WarrantiesPageContent() {
                       </option>
                     ))}
                   </select>
+                  <p role="status" className="text-xs">
+                    {partsLoading
+                      ? 'Loading replaced parts…'
+                      : partsError ||
+                        (applianceParts.length
+                          ? `Replaced parts page ${partsOffset / 25 + 1}`
+                          : 'No replaced parts on this page.')}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      className="min-h-11 border px-3"
+                      disabled={partsLoading || partsOffset === 0}
+                      onClick={() => {
+                        setPartsOffset(Math.max(0, partsOffset - 25));
+                        setForm({ ...form, part_id: '' });
+                      }}
+                    >
+                      Previous parts
+                    </button>
+                    <button
+                      type="button"
+                      className="min-h-11 border px-3"
+                      disabled={partsLoading || !partsMore}
+                      onClick={() => {
+                        setPartsOffset(partsOffset + 25);
+                        setForm({ ...form, part_id: '' });
+                      }}
+                    >
+                      Next parts
+                    </button>
+                    {partsError ? (
+                      <button
+                        type="button"
+                        className="min-h-11 border px-3"
+                        onClick={() => setPartsRetry((value) => value + 1)}
+                      >
+                        Retry parts
+                      </button>
+                    ) : null}
+                  </div>
                 </div>
               ) : null}
               <div className="grid gap-1.5">
@@ -357,6 +419,9 @@ export function WarrantiesPageContent() {
                   {warrantyTypeLabels[warranty.warranty_type]}
                 </p>
                 <WarrantyStatusPill status={warranty.status} />
+                {warranty.expiring_soon ? (
+                  <span className="text-sm font-semibold">Expires within 30 days</span>
+                ) : null}
               </div>
               <h3 className="mt-2 text-base font-semibold text-midnight">{warranty.provider}</h3>
               <p className="mt-0.5 text-xs text-midnight/60">
@@ -383,7 +448,10 @@ export function WarrantiesPageContent() {
         </div>
       )}
 
-      <aside className="mt-6 rounded-2xl border border-midnight/10 bg-white p-5 sm:p-6">
+      <aside
+        aria-label="Warranty coverage guidance"
+        className="mt-6 rounded-2xl border border-midnight/10 bg-white p-5 sm:p-6"
+      >
         <h2 className="text-sm font-semibold text-midnight">Before you rely on a warranty</h2>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-midnight/65">
           Warranty documents, dates and reference numbers recorded here help you organise claims.

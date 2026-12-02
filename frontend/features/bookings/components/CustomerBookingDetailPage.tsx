@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { ArrowLeft, CalendarDays, MapPin, RefreshCw, ShieldCheck } from 'lucide-react';
 
 import { Button } from '@/components/ui/Button';
 import { BookingLocationSharing } from '@/features/bookings/components/BookingLocationSharing';
+import { BookingMatchingPanel } from './BookingMatchingPanel';
 import { BookingMedia } from '@/features/bookings/components/BookingMedia';
 import { DashboardCard } from '@/features/dashboard/components/DashboardCard';
 import { DashboardPageHeader } from '@/features/dashboard/components/DashboardPageHeader';
@@ -41,6 +42,9 @@ const customerCancellableStatuses: BookingStatus[] = [
 ];
 
 export function CustomerBookingDetailPage({ bookingId }: CustomerBookingDetailPageProps) {
+  const refreshAccepted = useCallback(() => {
+    setLoadAttempt((value) => value + 1);
+  }, []);
   const [booking, setBooking] = useState<BookingDetail | null>(null);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -200,10 +204,22 @@ export function CustomerBookingDetailPage({ bookingId }: CustomerBookingDetailPa
 
   return (
     <BookingFrame narrow>
+      {booking.appliance ? (
+        <section aria-label="Linked appliance" className="mb-4 rounded-xl border bg-white p-4">
+          <h2 className="font-semibold">Linked appliance</h2>
+          <p className="text-sm">
+            {booking.appliance.name} · {booking.appliance.brand} {booking.appliance.model_number}
+          </p>
+          <p className="text-xs">
+            Customer-entered equipment details. Private serial numbers and documents are not
+            included.
+          </p>
+        </section>
+      ) : null}
       <DashboardPageHeader
         eyebrow="Customer · private service request"
         title={booking.service_title}
-        description={`Request ${booking.id} · Submitted ${formatBookingDate(booking.created_at.slice(0, 10))}. Review the status, proposed scope, and activity recorded for this request.`}
+        description={`Reference ${booking.booking_reference ?? booking.id} · Submitted ${formatBookingDate(booking.created_at.slice(0, 10))}. Review the status, proposed scope, and activity recorded for this request.`}
         action={
           <Button href="/bookings" variant="secondary" size="small">
             <ArrowLeft aria-hidden="true" size={15} /> My requests
@@ -219,6 +235,9 @@ export function CustomerBookingDetailPage({ bookingId }: CustomerBookingDetailPa
       ) : null}
 
       <div className="mt-5 grid gap-5">
+        {booking.status === 'requested' ? (
+          <BookingMatchingPanel bookingId={bookingId} onAccepted={refreshAccepted} />
+        ) : null}
         <DashboardCard
           title="Request status"
           description="The preferred time is a request, not an appointment confirmation. A technician is not matched automatically."

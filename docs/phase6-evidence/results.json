@@ -1,0 +1,47 @@
+{
+  "status": "PARTIALLY COMPLETED",
+  "date_utc": "2026-11-30",
+  "branch": "arena/7d337823-fixnear",
+  "head": "691538b43f42a326912d4fde683275ba655e0269",
+  "backend": {
+    "passed": 447,
+    "failed": 0,
+    "skipped": 0,
+    "warnings": 1
+  },
+  "frontend_api": {
+    "passed": 91,
+    "failed": 0,
+    "skipped": 0
+  },
+  "playwright": {
+    "passed": 326,
+    "failed": 0,
+    "skipped": 0
+  },
+  "viewport_widths": [
+    320,
+    360,
+    390,
+    430,
+    768,
+    1024,
+    1440
+  ],
+  "auth_screenshots": 42,
+  "schema_head": "0019_auth_sessions_language",
+  "initial_files_preserved": 540,
+  "modified_initial_source_test_files": 26,
+  "regenerated_prior_evidence_files": 2,
+  "deleted_initial_files": 0,
+  "live_supabase_projects_discovered": 0,
+  "live_provider_verified": false,
+  "physical_android_tested": false,
+  "production_data_access": false,
+  "commit_push_deploy": false,
+  "limitations": [
+    "Live provider registration/login/verification/recovery/rotation/revocation not verified",
+    "Legacy no-session-ID tokens support exact-bearer revocation only",
+    "Password reset is not certified as immediate global historical-JWT invalidation"
+  ]
+}

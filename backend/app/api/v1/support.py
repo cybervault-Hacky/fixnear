@@ -23,6 +23,8 @@ from app.schemas.operations import (
     TicketMessageCreateRequest,
     TicketStatusUpdateRequest,
 )
+from app.services import support as service
+from app.services.booking_management import execute_idempotent
 
 
 class TicketAssigneeResponse(BaseModel):
@@ -32,8 +34,7 @@ class TicketAssigneeResponse(BaseModel):
 
 class TicketAssigneeListResponse(BaseModel):
     items: list[TicketAssigneeResponse]
-from app.services import support as service
-from app.services.booking_management import execute_idempotent
+
 
 customer_router = APIRouter(prefix='/customer/support', tags=['customer support'])
 admin_router = APIRouter(prefix='/admin/support', tags=['admin support'])

@@ -334,15 +334,45 @@ test('customer can submit a private service request, review its status and cance
   page,
 }) => {
   const browserAudit = watchBrowser(page);
+  const preferredDate = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
   await page.setViewportSize({ width: 390, height: 844 });
   let current = makeBooking({ status: 'requested', assigned: false });
   const createCalls: ReturnType<typeof mutationRecord>[] = [];
   const cancelCalls: ReturnType<typeof mutationRecord>[] = [];
+  let matchingStarted = false;
+  const matchingCalls: ReturnType<typeof mutationRecord>[] = [];
   const unexpected: string[] = [];
 
   await page.route('**/api/backend/v1/**', async (route) => {
     const request = route.request();
     const { pathname } = new URL(request.url());
+    if (pathname === '/api/backend/v1/customer/homepassport/appliances') {
+      await fulfillJson(route, { items: [], total: 0 });
+      return;
+    }
+    if (pathname.endsWith('/matching')) {
+      if (request.method() === 'POST') {
+        matchingStarted = true;
+        matchingCalls.push(mutationRecord(route));
+      }
+      await fulfillJson(route, {
+        booking_id: BOOKING_ID,
+        state: matchingStarted ? 'no_candidates' : 'not_started',
+        pending_offers: 0,
+        started_at: null,
+        expires_at: null,
+        estimated_matching_seconds: null,
+        message: matchingStarted
+          ? 'No eligible technicians are available. Availability is not guaranteed. No arrival ETA is available.'
+          : 'Matching has not started. No technician is assigned.',
+        criteria: ['Explicit acceptance is required.'],
+      });
+      return;
+    }
+    if (pathname === '/api/backend/v1/technician/job-requests') {
+      await fulfillJson(route, []);
+      return;
+    }
     if (
       request.method() === 'GET' &&
       (pathname === `/api/backend/v1/customer/bookings/${BOOKING_ID}/technician-location` ||
@@ -433,8 +463,12 @@ test('customer can submit a private service request, review its status and cance
   await page.getByLabel('Address line 2 · optional').fill(TEST_ADDRESS.address_line2 ?? '');
   await page.getByLabel('Locality / area').fill(TEST_ADDRESS.locality);
   await page.getByLabel('Postal code').fill(TEST_ADDRESS.postal_code);
-  await page.locator('#preferred-date').fill('2026-12-02');
-  await page.getByRole('button', { name: 'Submit service request' }).click();
+  await page.locator('#preferred-date').fill(preferredDate);
+  await page.getByRole('button', { name: 'Review booking request' }).click();
+  await expect(page.getByRole('heading', { name: 'Review your booking request.' })).toBeVisible();
+  expect(createCalls).toHaveLength(0);
+  await expect(page.getByText(TEST_ADDRESS.address_line1, { exact: false })).toBeVisible();
+  await page.getByRole('button', { name: 'Confirm booking request' }).click();
 
   await expect(page).toHaveURL(new RegExp(`/bookings/${BOOKING_ID}$`));
   await expect(page.getByRole('heading', { level: 1, name: 'AC Repair' })).toBeVisible();
@@ -442,6 +476,13 @@ test('customer can submit a private service request, review its status and cance
   await expect(page.getByText(TEST_ADDRESS.address_line1)).toBeVisible();
   await expect(page.getByText('No PriceLock quotation has been issued.')).toBeVisible();
   await expectNoHorizontalOverflow(page, 'customer booking detail at 390 × 844');
+
+  await page.getByRole('button', { name: 'Find Technician', exact: true }).click();
+  await expect(
+    page.getByText('No eligible technicians are available.', { exact: false }),
+  ).toBeVisible();
+  expect(matchingCalls).toHaveLength(1);
+  expect(matchingCalls[0]?.headers['idempotency-key']).toBeTruthy();
 
   expect(createCalls).toHaveLength(1);
   expect(createCalls[0]?.path).toBe('/api/backend/v1/customer/bookings');
@@ -452,7 +493,7 @@ test('customer can submit a private service request, review its status and cance
     service_slug: 'ac-repair',
     problem_description:
       'Fixture report: the air conditioner does not cool the demonstration room consistently.',
-    preferred_date: '2026-12-02',
+    preferred_date: preferredDate,
     preferred_start: '09:00',
     preferred_end: '12:00',
     timezone_name: 'Asia/Kolkata',
@@ -518,6 +559,27 @@ test('customer rejects a quote with a reason, a technician revises it, and appro
   await page.route('**/api/backend/v1/**', async (route) => {
     const request = route.request();
     const { pathname } = new URL(request.url());
+    if (pathname === '/api/backend/v1/customer/homepassport/appliances') {
+      await fulfillJson(route, { items: [], total: 0 });
+      return;
+    }
+    if (pathname.endsWith('/matching') && request.method() === 'GET') {
+      await fulfillJson(route, {
+        booking_id: BOOKING_ID,
+        state: 'not_started',
+        pending_offers: 0,
+        started_at: null,
+        expires_at: null,
+        estimated_matching_seconds: null,
+        message: 'Matching has not started. No technician is assigned.',
+        criteria: ['Explicit acceptance is required.'],
+      });
+      return;
+    }
+    if (pathname === '/api/backend/v1/technician/job-requests') {
+      await fulfillJson(route, []);
+      return;
+    }
     if (
       request.method() === 'GET' &&
       (pathname === `/api/backend/v1/customer/bookings/${BOOKING_ID}/technician-location` ||
@@ -798,6 +860,27 @@ test('technician accepts an assignment before seeing the exact address, records 
   await page.route('**/api/backend/v1/**', async (route) => {
     const request = route.request();
     const { pathname } = new URL(request.url());
+    if (pathname === '/api/backend/v1/customer/homepassport/appliances') {
+      await fulfillJson(route, { items: [], total: 0 });
+      return;
+    }
+    if (pathname.endsWith('/matching') && request.method() === 'GET') {
+      await fulfillJson(route, {
+        booking_id: BOOKING_ID,
+        state: 'not_started',
+        pending_offers: 0,
+        started_at: null,
+        expires_at: null,
+        estimated_matching_seconds: null,
+        message: 'Matching has not started. No technician is assigned.',
+        criteria: ['Explicit acceptance is required.'],
+      });
+      return;
+    }
+    if (pathname === '/api/backend/v1/technician/job-requests') {
+      await fulfillJson(route, []);
+      return;
+    }
     if (
       request.method() === 'GET' &&
       (pathname === `/api/backend/v1/customer/bookings/${BOOKING_ID}/technician-location` ||
@@ -975,6 +1058,27 @@ test('technician can decline an assignment without receiving the exact service a
   await page.route('**/api/backend/v1/**', async (route) => {
     const request = route.request();
     const { pathname } = new URL(request.url());
+    if (pathname === '/api/backend/v1/customer/homepassport/appliances') {
+      await fulfillJson(route, { items: [], total: 0 });
+      return;
+    }
+    if (pathname.endsWith('/matching') && request.method() === 'GET') {
+      await fulfillJson(route, {
+        booking_id: BOOKING_ID,
+        state: 'not_started',
+        pending_offers: 0,
+        started_at: null,
+        expires_at: null,
+        estimated_matching_seconds: null,
+        message: 'Matching has not started. No technician is assigned.',
+        criteria: ['Explicit acceptance is required.'],
+      });
+      return;
+    }
+    if (pathname === '/api/backend/v1/technician/job-requests') {
+      await fulfillJson(route, []);
+      return;
+    }
     if (
       request.method() === 'GET' &&
       (pathname === `/api/backend/v1/customer/bookings/${BOOKING_ID}/technician-location` ||
@@ -1276,6 +1380,27 @@ test('customer, technician, and admin booking screens keep private records unava
   await page.route('**/api/backend/v1/**', async (route) => {
     const request = route.request();
     const { pathname } = new URL(request.url());
+    if (pathname === '/api/backend/v1/customer/homepassport/appliances') {
+      await fulfillJson(route, { items: [], total: 0 });
+      return;
+    }
+    if (pathname.endsWith('/matching') && request.method() === 'GET') {
+      await fulfillJson(route, {
+        booking_id: BOOKING_ID,
+        state: 'not_started',
+        pending_offers: 0,
+        started_at: null,
+        expires_at: null,
+        estimated_matching_seconds: null,
+        message: 'Matching has not started. No technician is assigned.',
+        criteria: ['Explicit acceptance is required.'],
+      });
+      return;
+    }
+    if (pathname === '/api/backend/v1/technician/job-requests') {
+      await fulfillJson(route, []);
+      return;
+    }
     if (
       request.method() === 'GET' &&
       (pathname === `/api/backend/v1/customer/bookings/${BOOKING_ID}/technician-location` ||
@@ -1397,6 +1522,27 @@ test('booking sharing requires explicit consent and a separate foreground GPS ta
   await page.route('**/api/backend/v1/**', async (route) => {
     const request = route.request();
     const { pathname } = new URL(request.url());
+    if (pathname === '/api/backend/v1/customer/homepassport/appliances') {
+      await fulfillJson(route, { items: [], total: 0 });
+      return;
+    }
+    if (pathname.endsWith('/matching') && request.method() === 'GET') {
+      await fulfillJson(route, {
+        booking_id: BOOKING_ID,
+        state: 'not_started',
+        pending_offers: 0,
+        started_at: null,
+        expires_at: null,
+        estimated_matching_seconds: null,
+        message: 'Matching has not started. No technician is assigned.',
+        criteria: ['Explicit acceptance is required.'],
+      });
+      return;
+    }
+    if (pathname === '/api/backend/v1/technician/job-requests') {
+      await fulfillJson(route, []);
+      return;
+    }
     const path = `/api/backend/v1/technician/bookings/${BOOKING_ID}/location-sharing`;
     if (pathname === path || pathname === `${path}/location`) {
       if (request.method() === 'PUT') {
@@ -1469,4 +1615,54 @@ test('booking sharing requires explicit consent and a separate foreground GPS ta
   expect(mutations.map((item) => item.method)).toEqual(['PUT', 'POST', 'PUT', 'PUT']);
   expect(unexpected).toEqual([]);
   expectCleanBrowserAudit(browserAudit);
+});
+
+test('private technician invitations require an explicit decision and fit mobile', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  let decided = false;
+  const calls: ReturnType<typeof mutationRecord>[] = [];
+  await page.route('**/api/backend/v1/**', async (route) => {
+    const { pathname } = new URL(route.request().url());
+    if (pathname === '/api/backend/v1/technician/job-requests') {
+      await fulfillJson(
+        route,
+        decided
+          ? []
+          : [
+              {
+                id: VISIT_ID,
+                service_title: 'AC Repair',
+                city: 'Pune',
+                preferred_date: '2026-12-08',
+                preferred_start: '09:00:00',
+                preferred_end: '12:00:00',
+                timezone_name: 'Asia/Kolkata',
+                expires_at: '2026-12-08T04:00:00Z',
+                explanation: 'Declared skills and coverage match. No private address is disclosed.',
+              },
+            ],
+      );
+    } else if (pathname.endsWith('/decision')) {
+      calls.push(mutationRecord(route));
+      decided = true;
+      await fulfillJson(route, { offer_id: VISIT_ID, state: 'declined', booking_id: null });
+    } else if (pathname === '/api/backend/v1/technician/bookings') {
+      await fulfillJson(route, { items: [], total: 0, limit: 20, offset: 0 });
+    } else {
+      await fulfillJson(route, { detail: 'Unexpected isolated test request.' }, 500);
+    }
+  });
+  await page.goto('/technician/bookings');
+  await expect(page.getByRole('heading', { name: 'Eligible job requests' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Accept request', exact: true })).toBeVisible();
+  expect(calls).toHaveLength(0);
+  await expect(page.getByText(TEST_ADDRESS.address_line1)).toHaveCount(0);
+  await expectNoHorizontalOverflow(page, 'private invitations at 320px');
+  await page.getByRole('button', { name: 'Decline request', exact: true }).click();
+  await expect(page.getByText('Invitation declined.', { exact: false })).toBeVisible();
+  expect(calls).toHaveLength(1);
+  expect(calls[0]?.headers['idempotency-key']).toBeTruthy();
+  await expect(page.getByRole('button', { name: 'Accept request', exact: true })).toHaveCount(0);
 });

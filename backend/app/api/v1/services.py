@@ -25,12 +25,14 @@ DatabaseSession = Annotated[Session, Depends(get_db_session)]
 @router.get("/categories", response_model=list[ServiceCategoryResponse])
 def read_public_service_categories(
     session: DatabaseSession,
+    limit: Annotated[int, Query(ge=1, le=100)] = 100,
+    offset: Annotated[int, Query(ge=0, le=100000)] = 0,
 ) -> list[ServiceCategoryResponse]:
     """Return only active categories, ordered for customer discovery."""
 
     return [
         ServiceCategoryResponse.model_validate(category)
-        for category in list_public_categories(session)
+        for category in list_public_categories(session, limit=limit, offset=offset)
     ]
 
 
@@ -39,10 +41,12 @@ def read_public_services(
     session: DatabaseSession,
     category: Annotated[str | None, Query(min_length=1, max_length=80)] = None,
     q: Annotated[str | None, Query(max_length=100)] = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 100,
+    offset: Annotated[int, Query(ge=0, le=100000)] = 0,
 ) -> list[ServiceResponse]:
     """List active services with optional category and symptom search filters."""
 
-    services = list_public_services(session, category_slug=category, query=q)
+    services = list_public_services(session, category_slug=category, query=q, limit=limit, offset=offset)
     return [ServiceResponse.model_validate(service) for service in services]
 
 

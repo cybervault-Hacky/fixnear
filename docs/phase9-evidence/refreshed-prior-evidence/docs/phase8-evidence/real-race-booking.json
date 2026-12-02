@@ -1,0 +1,62 @@
+{
+  "statuses": [
+    200,
+    409
+  ],
+  "before": [
+    {
+      "booking_id": "2bb994e5-c2eb-4620-b2b2-716e5dcc38d5",
+      "status": "requested",
+      "assigned_technician_user_id": null,
+      "matching_state": "offers_pending",
+      "address_persisted": true,
+      "offers": [
+        {
+          "id": "17bc0009-bf4c-482b-a2a3-dfbb434b6a72",
+          "technician_user_id": "2477e205-7b0d-4118-a508-01b9a08440df",
+          "state": "pending",
+          "responded": false
+        },
+        {
+          "id": "b11ed6c3-8a65-48a5-8375-7f27ae6d1b6e",
+          "technician_user_id": "e2a999fc-9e79-4885-8186-66d242596bce",
+          "state": "pending",
+          "responded": false
+        }
+      ],
+      "events": [
+        "booking.created",
+        "booking.matching.started"
+      ]
+    }
+  ],
+  "after": [
+    {
+      "booking_id": "2bb994e5-c2eb-4620-b2b2-716e5dcc38d5",
+      "status": "accepted",
+      "assigned_technician_user_id": "2477e205-7b0d-4118-a508-01b9a08440df",
+      "matching_state": "accepted",
+      "address_persisted": true,
+      "offers": [
+        {
+          "id": "17bc0009-bf4c-482b-a2a3-dfbb434b6a72",
+          "technician_user_id": "2477e205-7b0d-4118-a508-01b9a08440df",
+          "state": "accepted",
+          "responded": true
+        },
+        {
+          "id": "b11ed6c3-8a65-48a5-8375-7f27ae6d1b6e",
+          "technician_user_id": "e2a999fc-9e79-4885-8186-66d242596bce",
+          "state": "withdrawn",
+          "responded": false
+        }
+      ],
+      "events": [
+        "booking.created",
+        "booking.matching.started",
+        "booking.status_changed",
+        "booking.assignment.accepted"
+      ]
+    }
+  ]
+}

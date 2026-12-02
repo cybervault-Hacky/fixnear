@@ -87,11 +87,17 @@ def _eligible_rows(
     )
     if technician_user_id is not None:
         statement = statement.where(TechnicianProfile.user_id == technician_user_id)
-    return session.execute(
+    rows = session.execute(
         statement.order_by(
             TechnicianProfile.display_name, TechnicianCoverageArea.area_name
-        )
+        ).limit(501)
     ).all()
+    if len(rows) > 500:
+        raise HTTPException(status_code=503, detail={
+            'code': 'discovery_capacity',
+            'message': 'Discovery cannot safely evaluate this catalog right now. No complete result is available.',
+        })
+    return rows
 
 
 def _coverage_label(area: TechnicianCoverageArea) -> str:

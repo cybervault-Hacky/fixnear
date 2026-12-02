@@ -1,7 +1,11 @@
+import { authorizeTestWorkspace } from './fixtures/customer-dashboard';
 import { expect, test } from '@playwright/test';
+test.beforeEach(async ({ page }) => {
+  await authorizeTestWorkspace(page);
+});
 
 const dashboardRoutes = [
-  { path: '/dashboard', heading: 'Welcome, Demo.', navigationLabel: 'Overview' },
+  { path: '/dashboard', heading: 'Welcome, Test Customer.', navigationLabel: 'Overview' },
   { path: '/dashboard/profile', heading: 'Your profile details.', navigationLabel: 'Profile' },
   {
     path: '/dashboard/addresses',
@@ -68,12 +72,20 @@ async function expectNoHorizontalOverflow(
 }
 
 for (const route of dashboardRoutes) {
-  test(`${route.path} renders the shared demo dashboard layout`, async ({ page }) => {
+  test(`${route.path} renders the appropriate real or legacy dashboard layout`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(route.path);
 
     await expect(page.getByRole('heading', { level: 1, name: route.heading })).toBeVisible();
-    await expect(page.getByRole('note')).toContainText('Demonstration workspace');
+    if (route.path === '/dashboard') {
+      await expect(page.getByRole('note')).toHaveCount(0);
+      await expect(
+        page.getByRole('link', { name: 'Book a Service', exact: true }).first(),
+      ).toHaveAttribute('href', '/services');
+      await expect(page.locator('main')).not.toContainText('Demo');
+    } else await expect(page.getByRole('note')).toContainText('Demonstration workspace');
     await expect(page.getByRole('navigation', { name: 'Customer dashboard' })).toBeVisible();
     await expect(page.getByRole('main')).toBeVisible();
     const activeLink = page
@@ -103,7 +115,7 @@ for (const viewport of responsiveViewports) {
   }
 }
 
-test('profile validates fields, saves, cancels drafts, and shares session state with overview', async ({
+test('legacy profile validates and retains session changes without contaminating the real overview', async ({
   page,
 }) => {
   await page.goto('/dashboard/profile');
@@ -138,9 +150,12 @@ test('profile validates fields, saves, cancels drafts, and shares session state 
   await expect(page.getByRole('status')).toContainText('Unsaved changes were cancelled');
 
   await page.getByRole('link', { name: 'Back to overview' }).click();
-  const savedProfile = page.getByRole('region', { name: 'Profile summary', exact: true });
-  await expect(savedProfile.getByText('Taylor Demo', { exact: true })).toBeVisible();
-  await expect(savedProfile.getByText('taylor@example.test', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome, Test Customer.' })).toBeVisible();
+  await expect(page.locator('main')).not.toContainText('Taylor Demo');
+  await expect(page.locator('main')).not.toContainText('taylor@example.test');
+  await page.goBack();
+  await expect(page.getByLabel('Name')).toHaveValue('Taylor Demo');
+  await expect(page.getByLabel('Email address')).toHaveValue('taylor@example.test');
 });
 
 test('addresses support validation, add, edit, default selection and delete with session-only feedback', async ({
@@ -275,7 +290,9 @@ test('dashboard respects reduced motion while keeping its navigation and content
   expect(
     await page.evaluate(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches),
   ).toBe(true);
-  await expect(page.getByRole('heading', { level: 1, name: 'Welcome, Demo.' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Welcome, Test Customer.' }),
+  ).toBeVisible();
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole('button', { name: 'Open dashboard navigation' }).click();

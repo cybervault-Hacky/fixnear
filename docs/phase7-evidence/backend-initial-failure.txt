@@ -1,0 +1,34 @@
+........................................................................ [ 15%]
+........................................................................ [ 31%]
+........................................................................ [ 47%]
+........................................................................ [ 63%]
+........................................................................ [ 79%]
+........................................................................ [ 95%]
+.........F..........                                                     [100%]
+=================================== FAILURES ===================================
+__________ test_complete_registration_pending_idempotent_and_blocked ___________
+
+authenticated_client = (<starlette.testclient.TestClient object at 0x7fe50368e450>, {'value': VerifiedIdentity(subject=UUID('0a7f8927-6d32-4d...ed_at=2000000000, expires_at=2000000300, session_key=None)}, <sqlalchemy.orm.session.Session object at 0x7fe5035c4990>)
+
+    def test_complete_registration_pending_idempotent_and_blocked(authenticated_client):
+        client, identity_holder, session = authenticated_client
+        seed_catalog(session)
+        first = client.post(URL, json=PAYLOAD)
+        assert first.status_code == 200, first.text
+        assert first.json() == {'status': 'pending_review'}
+        user = session.scalar(select(AppUser).where(AppUser.auth_subject == identity_holder['value'].subject))
+        profile = session.get(TechnicianProfile, user.id)
+>       assert profile.preferred_language == 'mr'
+E       AssertionError: assert None == 'mr'
+E        +  where None = <app.models.user_management.TechnicianProfile object at 0x7fe50330fcd0>.preferred_language
+
+backend/tests/test_technician_registration.py:40: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.11/site-packages/fastapi/testclient.py:1
+  /home/user/fixnear/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED backend/tests/test_technician_registration.py::test_complete_registration_pending_idempotent_and_blocked
+1 failed, 451 passed, 1 warning in 72.13s (0:01:12)

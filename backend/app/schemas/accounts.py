@@ -92,6 +92,7 @@ class TechnicianRegistrationRequest(BaseModel):
 
     model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
     display_name: str = Field(min_length=2, max_length=120)
+    preferred_language: Literal['en', 'hi', 'mr']
     phone_e164: str = Field(pattern=r'^\+[1-9][0-9]{7,14}$')
     professional_description: str = Field(min_length=30, max_length=2000)
     years_experience: int = Field(ge=0, le=60, strict=True)

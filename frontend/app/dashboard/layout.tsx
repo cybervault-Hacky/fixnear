@@ -1,16 +1,16 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
-import { DashboardShell } from '@/features/dashboard/components/DashboardShell';
-import { DashboardDemoProvider } from '@/features/dashboard/context/DashboardDemoContext';
+import { CustomerWorkspace } from '@/features/dashboard/components/CustomerWorkspace';
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: false },
   title: {
     default: 'Customer Dashboard',
     template: '%s | FixNear Dashboard',
   },
   description:
-    'A local demonstration of the FixNear customer dashboard. No real account or records are connected.',
+    'Your private FixNear customer home: service requests, appliances, warranties and account information.',
 };
 
 type DashboardLayoutProps = Readonly<{
@@ -18,9 +18,5 @@ type DashboardLayoutProps = Readonly<{
 }>;
 
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
-  return (
-    <DashboardDemoProvider>
-      <DashboardShell>{children}</DashboardShell>
-    </DashboardDemoProvider>
-  );
+  return <CustomerWorkspace>{children}</CustomerWorkspace>;
 }

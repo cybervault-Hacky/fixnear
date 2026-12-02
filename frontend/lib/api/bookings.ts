@@ -38,6 +38,8 @@ export type CustomerAddressInput = Omit<CustomerAddress, 'id' | 'created_at' | '
 export type CustomerAddressUpdate = Partial<CustomerAddressInput>;
 
 export type BookingCreateInput = {
+  appliance_id?: string;
+  category_slug?: string;
   service_slug: string;
   address_id?: string;
   new_address?: CustomerAddressInput;
@@ -92,6 +94,7 @@ export type BookingEvent = {
 };
 
 export type BookingSummary = {
+  booking_reference?: string;
   id: string;
   service_slug: string;
   service_title: string;
@@ -126,6 +129,7 @@ export type BookingVisit = {
 };
 
 export type BookingDetail = BookingSummary & {
+  appliance?: { name: string; category: string; brand: string; model_number: string } | null;
   customer_user_id: string;
   customer_display_name: string | null;
   service_id: string;

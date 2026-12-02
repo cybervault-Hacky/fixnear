@@ -1,0 +1,10 @@
+All checks passed!
+No broken requirements found.
+
+> @fixnear/frontend@0.1.0 lint
+> eslint .
+
+
+> @fixnear/frontend@0.1.0 typecheck
+> tsc --noEmit
+

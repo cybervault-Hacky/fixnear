@@ -6,6 +6,7 @@ import { CloudOff, FileText, LoaderCircle, Trash2, Upload } from 'lucide-react';
 
 import { downloadPrivateFile, uploadPrivateFile } from '@/lib/api/media';
 
+import { PassportRecordSelector } from './PassportRecordSelector';
 import { DashboardCard } from '@/features/dashboard/components/DashboardCard';
 import { DashboardEmptyState } from '@/features/dashboard/components/DashboardEmptyState';
 import { DashboardPageHeader } from '@/features/dashboard/components/DashboardPageHeader';
@@ -13,11 +14,9 @@ import {
   bytesToHuman,
   createDocumentUploadIntent,
   deleteDocument,
-  listAppliances,
   listDocuments,
-  listWarranties,
 } from '@/lib/api/homepassport';
-import type { Appliance, ApplianceDocument, Warranty } from '@/lib/api/homepassport';
+import type { ApplianceDocument } from '@/lib/api/homepassport';
 import {
   LoadingNotice,
   messageForPassportError,
@@ -45,10 +44,10 @@ const documentTypeLabels: Record<ApplianceDocument['document_type'], string> = {
 };
 
 export function DocumentsPage() {
+  const [offset, setOffset] = useState(0);
+  const [total, setTotal] = useState(0);
   const [documents, setDocuments] = useState<ApplianceDocument[]>([]);
   const [uploadAvailable, setUploadAvailable] = useState(false);
-  const [appliances, setAppliances] = useState<Appliance[]>([]);
-  const [warranties, setWarranties] = useState<Warranty[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -67,21 +66,16 @@ export function DocumentsPage() {
   const load = useCallback(async () => {
     setError(null);
     try {
-      const [documentBody, applianceBody, warrantyBody] = await Promise.all([
-        listDocuments(),
-        listAppliances(false).catch(() => ({ items: [], total: 0 })),
-        listWarranties().catch(() => ({ items: [], total: 0 })),
-      ]);
+      const documentBody = await listDocuments(offset);
       setDocuments(documentBody.items);
+      setTotal(documentBody.total);
       setUploadAvailable(documentBody.upload_available);
-      setAppliances(applianceBody.items);
-      setWarranties(warrantyBody.items);
     } catch (caught) {
       setError(messageForPassportError(caught));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [offset]);
 
   useEffect(() => {
     const query = new URLSearchParams(window.location.search);
@@ -185,6 +179,26 @@ export function DocumentsPage() {
         description="Purchase invoices, warranty documents, service reports and part receipts linked to your appliances, warranties and claims. Files are never publicly reachable."
       />
 
+      {total > 50 ? (
+        <nav aria-label="Documents pages" className="my-4 flex gap-3">
+          <button
+            type="button"
+            disabled={offset === 0}
+            onClick={() => setOffset(Math.max(0, offset - 50))}
+            className="min-h-11 rounded-xl border px-3"
+          >
+            Previous documents
+          </button>
+          <button
+            type="button"
+            disabled={offset + 50 >= total}
+            onClick={() => setOffset(offset + 50)}
+            className="min-h-11 rounded-xl border px-3"
+          >
+            Next documents
+          </button>
+        </nav>
+      ) : null}
       {error ? <Notice kind="error">{error}</Notice> : null}
       {success ? <Notice kind="success">{success}</Notice> : null}
 
@@ -240,37 +254,23 @@ export function DocumentsPage() {
                 <label className={labelClass} htmlFor="document-appliance">
                   Link to appliance <span className="font-normal text-muted">(optional)</span>
                 </label>
-                <select
+                <PassportRecordSelector
                   id="document-appliance"
-                  className={selectClass}
+                  kind="appliances"
                   value={applianceId}
-                  onChange={(event) => setApplianceId(event.target.value)}
-                >
-                  <option value="">No appliance link</option>
-                  {appliances.map((appliance) => (
-                    <option key={appliance.id} value={appliance.id}>
-                      {appliance.name}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setApplianceId}
+                />
               </div>
               <div className="grid gap-1.5 sm:col-span-2">
                 <label className={labelClass} htmlFor="document-warranty">
                   Link to warranty <span className="font-normal text-muted">(optional)</span>
                 </label>
-                <select
+                <PassportRecordSelector
                   id="document-warranty"
-                  className={selectClass}
+                  kind="warranties"
                   value={warrantyId}
-                  onChange={(event) => setWarrantyId(event.target.value)}
-                >
-                  <option value="">No warranty link</option>
-                  {warranties.map((warranty) => (
-                    <option key={warranty.id} value={warranty.id}>
-                      {warranty.provider} ({warranty.start_date} → {warranty.end_date})
-                    </option>
-                  ))}
-                </select>
+                  onChange={setWarrantyId}
+                />
               </div>
             </div>
             <div className="grid gap-1.5">

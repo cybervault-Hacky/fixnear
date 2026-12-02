@@ -31,7 +31,7 @@ import { TechnicianDemoNotice } from '@/features/technician/components/Technicia
 import { useTechnicianDemo } from '@/features/technician/context/TechnicianDemoContext';
 
 const technicianLinks = [
-  { label: 'Overview', href: '/technician', icon: LayoutDashboard },
+  { label: 'Overview', href: '/technician/preview', icon: LayoutDashboard },
   { label: 'Profile', href: '/technician/profile', icon: UserRound },
   { label: 'Services & skills', href: '/technician/services', icon: Wrench },
   { label: 'Service coverage', href: '/technician/coverage', icon: MapPinned },

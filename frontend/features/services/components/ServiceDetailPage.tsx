@@ -8,9 +8,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 
-import { Footer } from '@/components/layout/Footer';
 import { Container } from '@/components/layout/Container';
-import { Navbar } from '@/components/navigation/Navbar';
 import { Reveal } from '@/components/shared/Reveal';
 import { SectionHeading } from '@/components/shared/SectionHeading';
 import { Button } from '@/components/ui/Button';
@@ -19,6 +17,7 @@ import { ServiceFaq } from '@/features/services/components/ServiceFaq';
 import { ServiceIllustration } from '@/features/services/components/ServiceIllustration';
 import { ServiceProblems } from '@/features/services/components/ServiceProblems';
 import { NearbyTechnicianDiscovery } from '@/features/services/components/NearbyTechnicianDiscovery';
+import { professionalGuidance } from '@/features/services/data/professional-guidance';
 import { getRelatedServices } from '@/features/services/data/services';
 import { howItWorksSteps } from '@/features/home/home-data';
 import type { ServiceDefinition } from '@/features/services/types/service';
@@ -61,14 +60,11 @@ export function ServiceDetailPage({
   catalogServices,
   catalogSource = 'preview',
 }: ServiceDetailPageProps) {
+  const guidance = professionalGuidance[service.slug];
   const relatedServices = getRelatedServices(service, catalogServices);
 
   return (
     <>
-      <a href="#main-content" className="skip-link">
-        Skip to content
-      </a>
-      <Navbar />
       <main id="main-content">
         <section aria-labelledby="service-title" className="overflow-hidden bg-[#f8faf7]">
           <Container className="grid items-center gap-12 py-12 sm:py-16 lg:grid-cols-[0.98fr_1.02fr] lg:gap-12 lg:py-20">
@@ -203,6 +199,23 @@ export function ServiceDetailPage({
           </Container>
         </section>
 
+        {guidance && (
+          <section aria-labelledby="professional-title" className="bg-white py-14">
+            <Container>
+              <div
+                className="rounded-2xl border border-midnight/10 p-6 sm:p-9"
+                style={{ borderLeft: `4px solid ${guidance.accent}` }}
+              >
+                <p className="text-sm font-semibold text-muted">When to call a professional</p>
+                <h2 id="professional-title" className="mt-3 text-2xl font-semibold text-midnight">
+                  {guidance.title}
+                </h2>
+                <p className="mt-4 max-w-3xl leading-7 text-muted">{guidance.advice}</p>
+              </div>
+            </Container>
+          </section>
+        )}
+
         <section
           id="service-journey"
           aria-labelledby="service-journey-title"
@@ -218,17 +231,19 @@ export function ServiceDetailPage({
                 tone="light"
               />
             </Reveal>
-            <ol className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            <ol className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {howItWorksSteps.map((step, index) => (
-                <Reveal key={step.number} delay={index * 0.05} className="h-full">
-                  <li className="flex h-full min-h-[190px] flex-col rounded-2xl border border-white/12 bg-white/[0.04] p-5">
-                    <span className="text-2xl font-medium tracking-tight text-lime">
-                      {step.number}
-                    </span>
-                    <h3 className="mt-6 text-base font-semibold text-white">{step.title}</h3>
-                    <p className="mt-2 text-sm leading-6 text-white/65">{step.description}</p>
-                  </li>
-                </Reveal>
+                <li key={step.number}>
+                  <Reveal delay={index * 0.05} className="h-full">
+                    <div className="flex h-full min-h-[190px] flex-col rounded-2xl border border-white/12 bg-white/[0.04] p-5">
+                      <span className="text-2xl font-medium tracking-tight text-lime">
+                        {step.number}
+                      </span>
+                      <h3 className="mt-6 text-base font-semibold text-white">{step.title}</h3>
+                      <p className="mt-2 text-sm leading-6 text-white/65">{step.description}</p>
+                    </div>
+                  </Reveal>
+                </li>
               ))}
             </ol>
             <p className="mt-6 text-xs leading-5 text-white/70">
@@ -358,16 +373,23 @@ export function ServiceDetailPage({
                 Want to compare service guides?
               </p>
               <p className="mt-1 max-w-xl text-sm leading-6 text-midnight/65">
-                Return to the local directory to search by category or common problem.
+                Explore other published guides or continue to a service request.
               </p>
             </div>
+            {catalogSource === 'api' && (
+              <Button
+                href={`/bookings/new?service=${encodeURIComponent(service.slug)}`}
+                size="medium"
+              >
+                Book this service <ArrowRight aria-hidden="true" size={17} />
+              </Button>
+            )}
             <Button href="/services" variant="lime" size="medium" className="w-fit shrink-0">
               Browse all services <ArrowRight aria-hidden="true" size={17} />
             </Button>
           </Container>
         </section>
       </main>
-      <Footer />
     </>
   );
 }

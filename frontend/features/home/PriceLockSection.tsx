@@ -1,112 +1,68 @@
-import { ArrowRight, Check, CircleHelp, ReceiptText } from 'lucide-react';
-
+import { ArrowRight, Check, ListChecks, LockKeyhole, MessageSquareText } from 'lucide-react';
 import { Container } from '@/components/layout/Container';
 import { Button } from '@/components/ui/Button';
 import { Reveal } from '@/components/shared/Reveal';
 import { SectionHeading } from '@/components/shared/SectionHeading';
-
-const estimateItems = [
-  { label: 'AC inspection visit', amount: '₹499' },
-  { label: 'Example replacement part', amount: '₹850' },
-  { label: 'Example labour', amount: '₹400' },
-] as const;
 
 export function PriceLockSection() {
   return (
     <section
       id="pricelock"
       aria-labelledby="pricelock-title"
-      className="scroll-mt-24 overflow-hidden bg-white py-16 sm:py-20 lg:py-24"
+      className="scroll-mt-24 bg-white py-16 sm:py-24"
     >
-      <Container className="grid items-center gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+      <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
         <Reveal>
           <SectionHeading
             id="pricelock-title"
-            eyebrow="PriceLock · product concept"
-            title="An estimate you can actually review."
-            description="PriceLock is designed around itemised estimates, clear scope, and a simple rule: work outside the agreed estimate should be explained and approved by the customer first."
+            eyebrow="PriceLock · clarity before commitment"
+            title="No guesswork in the small print."
+            description="Review an itemized quotation after inspection. See the scope, line items and expiry before approving applicable repair work. A revised quote needs a new decision."
           />
-          <ul className="mt-8 grid gap-4">
+          <ul className="mt-7 grid gap-3">
             {[
-              'See what each line item covers.',
-              'Know what is included—and what is not.',
-              'Review extra work before it moves ahead.',
-            ].map((point) => (
-              <li key={point} className="flex items-start gap-3 text-sm leading-6 text-midnight/75">
-                <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-[#eef7e5] text-midnight">
-                  <Check aria-hidden="true" size={13} strokeWidth={2.5} />
-                </span>
-                {point}
+              'Review inspection, labour and parts line items.',
+              'Approve the current quote before repair work starts.',
+              'Keep previous quote versions in your booking history.',
+            ].map((text) => (
+              <li key={text} className="flex items-start gap-3 text-sm leading-6 text-muted">
+                <Check
+                  size={18}
+                  aria-hidden="true"
+                  className="mt-0.5 shrink-0 text-[var(--home-teal)]"
+                />
+                {text}
               </li>
             ))}
           </ul>
-          <Button href="#how-it-works" variant="secondary" size="small" className="mt-8 w-fit">
-            How approval works <ArrowRight aria-hidden="true" size={16} />
+          <Button href="/bookings" variant="secondary" className="mt-7">
+            View your requests <ArrowRight size={16} aria-hidden="true" />
           </Button>
         </Reveal>
-
         <Reveal delay={0.08}>
-          <aside
-            aria-label="Illustrative itemised estimate; sample amounts only"
-            className="relative mx-auto w-full max-w-[560px]"
-          >
-            <div
+          <div className="home-principle-panel">
+            <LockKeyhole
+              size={42}
+              strokeWidth={1.4}
               aria-hidden="true"
-              className="absolute -right-8 -top-8 size-40 rounded-full bg-lime/35 blur-3xl"
+              className="text-[var(--home-indigo)]"
             />
-            <div className="relative rounded-[1.75rem] border border-midnight/10 bg-[#f8faf7] p-4 shadow-[0_22px_70px_rgba(16,24,39,0.08)] sm:p-7">
-              <div className="rounded-2xl border border-midnight/8 bg-white p-5 sm:p-7">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <span className="grid size-11 place-items-center rounded-xl bg-midnight text-lime">
-                      <ReceiptText aria-hidden="true" size={21} />
-                    </span>
-                    <div>
-                      <p className="text-xs font-medium text-muted">Illustrative estimate</p>
-                      <h3 className="mt-1 text-base font-semibold text-midnight">
-                        AC repair · sample
-                      </h3>
-                    </div>
-                  </div>
-                  <span className="rounded-full bg-[#f1f5ed] px-3 py-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.09em] text-midnight/70">
-                    For review
-                  </span>
-                </div>
-
-                <div className="mt-6 grid gap-4 border-y border-midnight/8 py-5">
-                  {estimateItems.map(({ label, amount }) => (
-                    <div key={label} className="flex items-start justify-between gap-4 text-sm">
-                      <span className="text-midnight/65">{label}</span>
-                      <span className="shrink-0 font-medium tabular-nums text-midnight">
-                        {amount}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="flex items-center justify-between gap-4 py-4">
-                  <span className="text-sm font-semibold text-midnight">Example total</span>
-                  <span className="text-xl font-semibold tracking-tight text-midnight">₹1,749</span>
-                </div>
-
-                <div className="flex items-start gap-3 rounded-xl border border-lime/70 bg-[#f1f8e9] p-4">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-lime text-midnight">
-                    <CircleHelp aria-hidden="true" size={17} />
-                  </span>
-                  <div>
-                    <p className="text-sm font-semibold text-midnight">Extra work is not assumed</p>
-                    <p className="mt-1 text-xs leading-5 text-midnight/70">
-                      Any change to the agreed scope should be explained for customer approval
-                      first.
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <p className="mt-4 text-center text-xs leading-5 text-muted">
-                Sample amounts are illustrative only—not a FixNear quote or a published price.
+            <h3 className="mt-6 text-2xl font-semibold tracking-tight">
+              Your approval is the turning point.
+            </h3>
+            <p className="mt-3 text-sm leading-7 text-muted">
+              PriceLock is a quotation and approval workflow—not a published price list, payment
+              guarantee or promise of savings.
+            </p>
+            <div className="mt-7 grid gap-3 border-t border-[var(--home-border)] pt-6">
+              <p className="flex items-center gap-3 text-sm font-medium">
+                <ListChecks size={18} aria-hidden="true" /> Clear breakdown
+              </p>
+              <p className="flex items-center gap-3 text-sm font-medium">
+                <MessageSquareText size={18} aria-hidden="true" /> Explained changes
               </p>
             </div>
-          </aside>
+          </div>
         </Reveal>
       </Container>
     </section>

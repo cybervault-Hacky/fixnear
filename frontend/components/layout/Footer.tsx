@@ -12,10 +12,20 @@ const customerLinks = [
   { label: 'HomePassport', href: '/#homepassport' },
 ];
 
+const serviceLinks = [
+  { label: 'AC Repair', href: '/services/ac-repair' },
+  { label: 'Refrigerator Repair', href: '/services/refrigerator-repair' },
+  { label: 'Washing Machine Repair', href: '/services/washing-machine-repair' },
+  { label: 'RO Repair', href: '/services/ro-repair' },
+  { label: 'Electrical', href: '/services/electrical' },
+  { label: 'Plumbing', href: '/services/plumbing' },
+];
+
 const technicianLinks = [
-  { label: 'For technicians', href: '/#for-technicians' },
+  { label: 'Technician application', href: '/signup/technician' },
   { label: 'How it works', href: '/#how-it-works' },
-  { label: 'Service transparency', href: '/#transparency' },
+  { label: 'About FixNear', href: '/#about' },
+  { label: 'Help and answers', href: '/#faq' },
 ];
 
 export function Footer() {
@@ -35,7 +45,7 @@ export function Footer() {
           </div>
 
           <FooterLinkGroup title="Customers" links={customerLinks} />
-          <FooterLinkGroup title="Technicians" links={technicianLinks} />
+          <FooterLinkGroup title="Service guides" links={serviceLinks} />
 
           <div>
             <h2 className="text-sm font-semibold text-white">Account & legal</h2>
@@ -44,14 +54,26 @@ export function Footer() {
                 Log in
               </Button>
             </div>
-            <div className="mt-5 grid gap-2 text-sm text-white/65">
-              <Link className="w-fit transition hover:text-white" href="#legal-note">
-                Privacy <span className="text-xs text-white/70">· coming soon</span>
-              </Link>
-              <Link className="w-fit transition hover:text-white" href="#legal-note">
-                Terms <span className="text-xs text-white/70">· coming soon</span>
-              </Link>
+            <Link
+              href="/dashboard/support"
+              className="mt-5 inline-flex min-h-11 items-center text-sm text-white/80 hover:text-white"
+            >
+              Account support
+            </Link>
+            <div className="mt-3 grid">
+              {technicianLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="inline-flex min-h-11 items-center text-sm text-white/80"
+                >
+                  {link.label}
+                </Link>
+              ))}
             </div>
+            <p className="mt-3 text-xs leading-5 text-white/70">
+              Privacy and terms pages are not yet published.
+            </p>
           </div>
         </div>
 
@@ -59,7 +81,7 @@ export function Footer() {
           <p>© {new Date().getFullYear()} FixNear. Home repairs. Without the guesswork.</p>
           <p id="legal-note" className="max-w-xl leading-5">
             Legal pages are not yet published. Account and booking actions require the configured
-            FixNear service. Payments remain simulated; no real payment is processed.
+            FixNear service. Online payments and refunds are not available.
           </p>
           <Link
             href="/#home"

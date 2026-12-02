@@ -1,0 +1,50 @@
+{
+  "baseline_files": 722,
+  "missing_files": [],
+  "changed_since_request": [
+    "docs/PHASE9_FINAL_VERIFICATION.md",
+    "backend/app/api/v1/homepassport.py",
+    "backend/app/schemas/homepassport.py",
+    "backend/app/services/homepassport.py",
+    "frontend/features/bookings/components/CustomerBookingCreatePage.tsx",
+    "frontend/features/homepassport/components/ApplianceDetailPage.tsx",
+    "frontend/features/homepassport/components/DocumentsPage.tsx",
+    "frontend/features/homepassport/components/WarrantiesPageContent.tsx",
+    "frontend/lib/api/homepassport.ts"
+  ],
+  "prior_evidence_restored": [
+    "docs/phase7-evidence/service-catalog-390.png",
+    "docs/phase8-evidence/real-flow-1440.json",
+    "docs/phase8-evidence/real-flow-320.json",
+    "docs/phase8-evidence/real-flow-390.json",
+    "docs/phase8-evidence/real-flow-768.json",
+    "docs/phase8-evidence/real-invitation-1440.png",
+    "docs/phase8-evidence/real-invitation-320.png",
+    "docs/phase8-evidence/real-invitation-390.png",
+    "docs/phase8-evidence/real-invitation-768.png",
+    "docs/phase8-evidence/real-matching-1440.png",
+    "docs/phase8-evidence/real-matching-320.png",
+    "docs/phase8-evidence/real-matching-390.png",
+    "docs/phase8-evidence/real-matching-768.png",
+    "docs/phase8-evidence/real-race-booking.json",
+    "docs/phase8-evidence/real-race-overlap.json",
+    "docs/phase9-evidence/household-1440.png",
+    "docs/phase9-evidence/household-320.png",
+    "docs/phase9-evidence/household-390.png",
+    "docs/phase9-evidence/household-768.png",
+    "docs/phase9-evidence/warranty-history-1440.png",
+    "docs/phase9-evidence/warranty-history-320.png",
+    "docs/phase9-evidence/warranty-history-390.png",
+    "docs/phase9-evidence/warranty-history-768.png"
+  ],
+  "branch": "arena/7d337823-fixnear",
+  "head": "691538b43f42a326912d4fde683275ba655e0269",
+  "new_closure_files": [
+    "backend/tests/test_phase9_pagination.py",
+    "backend/tests/support/phase9_readback.py",
+    "frontend/features/homepassport/components/PassportRecordSelector.tsx",
+    "frontend/e2e/phase9-acceptance.spec.ts",
+    "frontend/e2e/fixtures/private-record.png",
+    "docs/phase9-evidence/closure/"
+  ]
+}

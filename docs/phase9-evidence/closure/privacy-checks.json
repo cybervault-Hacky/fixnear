@@ -1,0 +1,15 @@
+{
+  "no_storage_root_in_api_log": true,
+  "no_download_secret_in_api_log": true,
+  "no_private_serial_in_api_log": true,
+  "no_upload_token_header_in_api_log": true,
+  "rate_limit_429_count": 0,
+  "real_acceptance_widths": [
+    320,
+    390,
+    768,
+    1440
+  ],
+  "full_default_axe_audits_new_closure": 24,
+  "full_default_axe_audits_phase9_total": 44
+}

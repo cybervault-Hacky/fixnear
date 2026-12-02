@@ -24,6 +24,7 @@ export const applianceCategoryLabels: Record<ApplianceCategory, string> = {
 
 export const warrantyTypeLabels: Record<WarrantyType, string> = {
   manufacturer: 'Manufacturer warranty',
+  seller: 'Seller warranty',
   extended: 'Extended warranty',
   service: 'Repair / service warranty',
   part: 'Replacement part warranty',
