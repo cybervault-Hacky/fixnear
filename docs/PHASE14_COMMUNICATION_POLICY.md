@@ -1,0 +1,43 @@
+# Phase14 communication privacy, safety and retention policy
+
+## Supported channel and honest states
+
+The supported channel is authenticated, booking-linked in-app text messaging. No genuine privacy-preserving calling adapter or calling-provider configuration was found. Calling is BLOCKED: no direct telephone-number lookup, `tel:` action, SMS, simulated connection, masked-number claim or external delivery status is supplied.
+
+A message is **stored** only after its database transaction commits. This means available in FixNear, not delivered to a handset/browser or read by a human. **Read** means the intended recipient explicitly submitted an acknowledgement for messages available in their current thread. Merely listing messages never marks them read. Acknowledgements are repeat-safe and cannot target the sender's own message, another booking, an old assignment or expired content. **Expired** hides the body regardless of worker health. There is no unverified delivered/call-connected state.
+
+Static, content-free booking-message alerts reuse the existing transactional in-app notification/outbox system and preferences. Disabling alerts does not delete a message; pending/failed alert delivery does not change message state into delivered. Private message text is never used for unrelated purposes, analytics, provider prompts or notification previews.
+
+## Authorization and assignment epochs
+
+Every participant operation resolves a real active server-managed account, then locks the booking and checks its current owner/assigned technician. A technician must remain approved. Admin role alone cannot use the participant conversation endpoint. An explicit customer/technician role with the matching booking relationship is required; other users receive 404 without conversation data.
+
+Booking `communication_epoch` is independent of ordinary booking versions. ORM listeners advance it on any technician assignment/removal/reassignment and ownership change, covering manual assignment and matching paths. Returning to the same technician does not restore an earlier epoch. Both participants see only the current assignment's thread, never a replacement technician's predecessors. Application services use ORM changes and booking locks; privileged out-of-band SQL is not an application permission mechanism and must not bypass the epoch invariant.
+
+Send/report requests must carry the epoch the participant actually viewed. A stale request is rejected rather than silently redirected to a replacement. On detecting an epoch change, the UI clears the previous draft/report selection and announces the revoked thread. New sends require an accepted active booking and active eligible participants. Unassigned/pre-acceptance and terminated bookings cannot send. After termination, current authorized participants may read the retained current-epoch history and submit safety reports, but cannot restart contact. Assignment/ownership revocation applies even to idempotent replays. A replay cannot recover old text through a cached mutation result.
+
+## Persistence, duplicate protection and pagination
+
+Message creation, idempotency fingerprint, static notification and audit event commit in the same database transaction. Request keys are UUIDs scoped by existing actor/operation idempotency. Reusing a key with a different body/epoch is a conflict. The client retains keys for unconfirmed requests by payload, including after a lost response, until confirmed; it does not optimistically label a message stored/read.
+
+A booking lock serializes message writes. Each epoch has a monotonic `position`, enforced by a unique database index. Pagination is bounded to 1–50 messages using stable ascending positions and an offset/next-offset contract. Content erasure leaves a tombstone, so deletion of bodies does not shift pages. New sends append rather than reorder existing pages. Up to 20 new messages per sender/booking/minute are accepted, in addition to existing global rate limits. Reports are limited to five per actor/booking/day. Replays do not create another row or alert.
+
+Input is bounded plain text (2,000 characters); empty/control-character/undeclared-field inputs are rejected. React renders text, not HTML. No phone number, precise location, address, profile contact field, attachment or caller-supplied recipient ID is copied into the conversation contract. The legacy technician booking-detail response also redacts the customer phone number, and its old phone-rendering branch is replaced with the supported-channel explanation; calling cannot be bypassed through that older UI. Owners can still view their own saved contact details, and existing authorized operational admin access is unchanged. Users are warned not to type sensitive contact, location, payment or credential details; the service does not pretend arbitrary typed text can be guaranteed PII-free.
+
+## Abuse reports and administration
+
+Either participant can report harassment, privacy, spam, operational or other communication problems, optionally selecting a received message from the current booking/epoch. It is not possible to attach another booking's message or one's own sent message as alleged received evidence. A report immediately pauses both participants' sending for that epoch. Multiple outstanding restrictions must all be resolved before sending can resume. Reassignment creates a new epoch rather than transferring a complaint against the former participant to an unrelated replacement.
+
+Administrators get a bounded metadata-only case queue. There is no unrestricted admin conversation browser. Reported evidence requires an explicit POST with an operational access reason; reasons are not URL query parameters. The response contains only that report and its specifically referenced message (subject to expiry), not surrounding private history or profile contact details. Evidence access and review decisions are internally audited. Admin may keep contact restricted or resolve the report; a reason is mandatory, with the actor/time and reason recorded. Resolving a case does not override booking eligibility, termination or other open reports. Participants see their own case category/state, not internal review notes or other participants' private report descriptions.
+
+Admin reasons are intentional internal operational audit records. The interface warns administrators not to copy message text into reasons. Automatic audit records, notification copy and idempotency records never contain message text. Existing privileged audit access controls apply to these append-only records; this feature does not introduce a general private-message export.
+
+## Retention and deletion
+
+- Message bodies expire **30 days from creation**; every API view hides expired content immediately. Explicit acknowledgement is disallowed after expiry.
+- Report descriptions and the case's current review reason expire **90 days from report creation** and are hidden in case views after that deadline. Opening/reviewing a case does not extend the original message lifetime or recover erased text.
+- The existing supervised recurring private-data worker now calls `app.workers.communication_retention.cleanup` every tick, with at most 100 messages and 100 reports per transaction, alongside Phase13 expiry. It logically erases expired body/note/review-reason fields with database NULLs. It does not rely on a user reading the thread. Booking-first lock ordering and transaction rollback apply. Read-time suppression remains effective if the worker is down or backlogged.
+- Minimal IDs, participants, ordering, timestamps, receipt state and restriction/case state remain for booking accountability and enforcement. Internal append-only administrative audit reasons follow the application's audit controls, not the message body lifetime. No indefinite copy of message/report text is made for audit or moderation. This phase does not implement a separate account-erasure workflow or claim physical eradication from PostgreSQL MVCC/WAL, replicas or backups.
+- Production worker enablement/monitoring and backup/storage retirement are operational tasks and were not deployed or externally accepted here. Logical erasure is tested; production physical deletion/backup expiry is UNVERIFIED. A case restriction does not silently lift just because its descriptive text expires; an administrator must resolve it or the assignment must change.
+
+Messages are not end-to-end encrypted. Access-controlled application/database storage and existing transport/configuration gates are reused; no new claim of a live provider, production encryption-at-rest configuration or jurisdictional calling compliance is made.

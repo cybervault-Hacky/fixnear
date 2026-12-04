@@ -1,0 +1,15 @@
+
+Running 10 tests using 1 worker
+
+  ✓   1 e2e/phase8-real-matching.spec.ts:129:3 › @phase8 real booking review matching decline accept privacy and axe at 320px (28.7s)
+  ✓   2 e2e/phase8-real-matching.spec.ts:129:3 › @phase8 real booking review matching decline accept privacy and axe at 390px (22.8s)
+  ✓   3 e2e/phase8-real-matching.spec.ts:129:3 › @phase8 real booking review matching decline accept privacy and axe at 768px (22.2s)
+  ✓   4 e2e/phase8-real-matching.spec.ts:129:3 › @phase8 real booking review matching decline accept privacy and axe at 1440px (23.8s)
+  ✓   5 e2e/phase8-real-matching.spec.ts:275:3 › @phase8 real concurrent BFF accepts same booking (4.7s)
+  ✓   6 e2e/phase8-real-matching.spec.ts:275:3 › @phase8 real concurrent BFF accepts overlapping bookings (5.5s)
+  ✓   7 e2e/phase9-homepassport.spec.ts:14:3 › @phase9 real household appliance seller warranty and private history at 320px (12.4s)
+  ✓   8 e2e/phase9-homepassport.spec.ts:14:3 › @phase9 real household appliance seller warranty and private history at 390px (11.4s)
+  ✓   9 e2e/phase9-homepassport.spec.ts:14:3 › @phase9 real household appliance seller warranty and private history at 768px (9.8s)
+  ✓  10 e2e/phase9-homepassport.spec.ts:14:3 › @phase9 real household appliance seller warranty and private history at 1440px (7.6s)
+
+  10 passed (2.5m)

@@ -11,7 +11,7 @@ test.beforeEach(() => {
     'Requires guarded disposable Phase 7 API/JWT harness',
   );
 });
-test.use({ baseURL: 'https://localhost:3443', ignoreHTTPSErrors: true });
+test.use({ baseURL: 'https://localhost:3443', ignoreHTTPSErrors: false });
 
 async function identity(context: BrowserContext, role = 'admin') {
   const tokens = JSON.parse(readFileSync(process.env.FIXNEAR_PHASE7_TOKEN_FILE!, 'utf8')) as Record<
@@ -190,11 +190,11 @@ test('@phase7 real applicant submission admin review suspension and reactivation
 }) => {
   const tech = await browser.newContext({
     baseURL: 'https://localhost:3443',
-    ignoreHTTPSErrors: true,
+    ignoreHTTPSErrors: false,
   });
   const admin = await browser.newContext({
     baseURL: 'https://localhost:3443',
-    ignoreHTTPSErrors: true,
+    ignoreHTTPSErrors: false,
   });
   try {
     const csrf = await identity(tech, 'phase7_applicant');

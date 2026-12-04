@@ -12,6 +12,30 @@ import type {
   QuoteLineType,
 } from '../lib/api/bookings';
 
+// These pre-existing fixture scenarios now include the read-only Phase 11
+// transport explicitly. Unexpected-request/security assertions remain intact.
+async function notificationTransportFixture(route: Route) {
+  const pathname = new URL(route.request().url()).pathname;
+  if (
+    /^\/api\/backend\/v1\/(technician|admin)\/bookings\/[0-9a-f-]{36}\/job-reports$/.test(pathname)
+  ) {
+    expect(route.request().method()).toBe('GET');
+    await fulfillJson(route, []);
+    return true;
+  }
+  if (pathname === '/api/backend/v1/notifications/stream') {
+    expect(route.request().method()).toBe('GET');
+    await route.fulfill({ status: 200, contentType: 'text/event-stream', body: ': heartbeat\n\n' });
+    return true;
+  }
+  if (pathname === '/api/backend/v1/notifications') {
+    expect(route.request().method()).toBe('GET');
+    await fulfillJson(route, { items: [], total: 0, unread_count: 0, offset: 0, limit: 1 });
+    return true;
+  }
+  return false;
+}
+
 const BOOKING_ID = 'a3000000-0000-4000-8000-000000000001';
 const SERVICE_ID = 'a3000000-0000-4000-8000-000000000002';
 const CUSTOMER_ID = 'a3000000-0000-4000-8000-000000000003';
@@ -170,6 +194,7 @@ function makeBooking(
     service_slug: 'ac-repair',
     service_title: 'AC Repair',
     status,
+    completion_state: 'not_submitted',
     preferred_date: '2026-12-02',
     preferred_start: '09:00:00',
     preferred_end: '12:00:00',
@@ -193,9 +218,16 @@ function makeBooking(
       'Fixture-only report: the demonstration air conditioner is not cooling consistently.',
     cancellation_reason: null,
     escalation_reason: null,
+    cancelled_at: null,
+    cancelled_by_user_id: null,
+    cancelled_by_role: null,
     visit: options.visit ?? null,
     quotes,
     events: options.events ?? [makeEvent('booking.created', 1, { actor: CUSTOMER_ID })],
+    completion: null,
+    progress_updates: [],
+    reschedules: [],
+    service_record: null,
   };
 }
 
@@ -205,6 +237,7 @@ function summaryFrom(booking: BookingDetail): BookingSummary {
     service_slug: booking.service_slug,
     service_title: booking.service_title,
     status: booking.status,
+    completion_state: booking.completion_state,
     preferred_date: booking.preferred_date,
     preferred_start: booking.preferred_start,
     preferred_end: booking.preferred_end,
@@ -346,6 +379,7 @@ test('customer can submit a private service request, review its status and cance
   await page.route('**/api/backend/v1/**', async (route) => {
     const request = route.request();
     const { pathname } = new URL(request.url());
+    if (await notificationTransportFixture(route)) return;
     if (pathname === '/api/backend/v1/customer/homepassport/appliances') {
       await fulfillJson(route, { items: [], total: 0 });
       return;
@@ -559,6 +593,7 @@ test('customer rejects a quote with a reason, a technician revises it, and appro
   await page.route('**/api/backend/v1/**', async (route) => {
     const request = route.request();
     const { pathname } = new URL(request.url());
+    if (await notificationTransportFixture(route)) return;
     if (pathname === '/api/backend/v1/customer/homepassport/appliances') {
       await fulfillJson(route, { items: [], total: 0 });
       return;
@@ -836,7 +871,11 @@ test('customer rejects a quote with a reason, a technician revises it, and appro
     'Repair in progress',
   );
   await page.getByRole('button', { name: 'Mark service complete' }).click();
-  await expect(page.getByText('Service completion recorded.', { exact: true })).toBeVisible();
+  await expect(
+    page.getByText('Service completion recorded. The customer must confirm or report an issue.', {
+      exact: true,
+    }),
+  ).toBeVisible();
   await expect(page.getByRole('region', { name: 'Assigned work' })).toContainText(
     'Service completed',
   );
@@ -860,6 +899,7 @@ test('technician accepts an assignment before seeing the exact address, records 
   await page.route('**/api/backend/v1/**', async (route) => {
     const request = route.request();
     const { pathname } = new URL(request.url());
+    if (await notificationTransportFixture(route)) return;
     if (pathname === '/api/backend/v1/customer/homepassport/appliances') {
       await fulfillJson(route, { items: [], total: 0 });
       return;
@@ -1058,6 +1098,7 @@ test('technician can decline an assignment without receiving the exact service a
   await page.route('**/api/backend/v1/**', async (route) => {
     const request = route.request();
     const { pathname } = new URL(request.url());
+    if (await notificationTransportFixture(route)) return;
     if (pathname === '/api/backend/v1/customer/homepassport/appliances') {
       await fulfillJson(route, { items: [], total: 0 });
       return;
@@ -1139,7 +1180,11 @@ test('technician can decline an assignment without receiving the exact service a
   ).toBeVisible();
   await expect(page.locator('main')).not.toContainText(TEST_ADDRESS.address_line1);
   expect(assignmentCalls).toHaveLength(1);
-  expect(assignmentCalls[0]?.body).toEqual({ decision: 'decline', note: null });
+  expect(assignmentCalls[0]?.body).toEqual({
+    decision: 'decline',
+    note: null,
+    rejection_reason: 'other',
+  });
   expect(assignmentCalls[0]?.headers['idempotency-key']).toMatch(
     /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
   );
@@ -1169,6 +1214,7 @@ test('admin filters and assigns bookings, then records visit ETA and readable au
     const request = route.request();
     const url = new URL(request.url());
     const { pathname } = url;
+    if (await notificationTransportFixture(route)) return;
     if (
       request.method() === 'GET' &&
       (pathname === `/api/backend/v1/customer/bookings/${BOOKING_ID}/technician-location` ||
@@ -1380,6 +1426,7 @@ test('customer, technician, and admin booking screens keep private records unava
   await page.route('**/api/backend/v1/**', async (route) => {
     const request = route.request();
     const { pathname } = new URL(request.url());
+    if (await notificationTransportFixture(route)) return;
     if (pathname === '/api/backend/v1/customer/homepassport/appliances') {
       await fulfillJson(route, { items: [], total: 0 });
       return;
@@ -1505,6 +1552,7 @@ test('booking sharing requires explicit consent and a separate foreground GPS ta
         getCurrentPosition(success: PositionCallback) {
           (window as unknown as { geolocationCalls: number }).geolocationCalls += 1;
           success({
+            timestamp: Date.now(),
             coords: { latitude: 18.51, longitude: 73.85, accuracy: 25 },
           } as GeolocationPosition);
         },
@@ -1522,6 +1570,7 @@ test('booking sharing requires explicit consent and a separate foreground GPS ta
   await page.route('**/api/backend/v1/**', async (route) => {
     const request = route.request();
     const { pathname } = new URL(request.url());
+    if (await notificationTransportFixture(route)) return;
     if (pathname === '/api/backend/v1/customer/homepassport/appliances') {
       await fulfillJson(route, { items: [], total: 0 });
       return;
@@ -1553,7 +1602,13 @@ test('booking sharing requires explicit consent and a separate foreground GPS ta
       } else if (request.method() === 'POST' && pathname === `${path}/location`) {
         expect(state).toBe('enabled');
         const body = request.postDataJSON();
-        expect(body).toEqual({ latitude: 18.51, longitude: 73.85, accuracy_meters: 25 });
+        expect(body).toEqual({
+          latitude: 18.51,
+          longitude: 73.85,
+          accuracy_meters: 25,
+          captured_at: expect.any(String),
+        });
+        expect(Math.abs(Date.now() - Date.parse(body.captured_at))).toBeLessThan(60000);
         mutations.push({ method: request.method(), body });
         fresh = true;
       } else if (request.method() !== 'GET' || pathname !== path) {
@@ -1666,3 +1721,83 @@ test('private technician invitations require an explicit decision and fit mobile
   expect(calls[0]?.headers['idempotency-key']).toBeTruthy();
   await expect(page.getByRole('button', { name: 'Accept request', exact: true })).toHaveCount(0);
 });
+
+// Phase 13 UI-contract checks: API and permission failures are isolated fixtures,
+// not production GPS/map/provider evidence. Backend authorization is tested separately.
+for (const width of [320, 390, 768, 1440]) {
+  test(`Phase13 foreground consent denied GPS map fallback and accessibility ${width}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'phase13GpsCalls', { value: 0, writable: true });
+      Object.defineProperty(navigator, 'geolocation', {
+        value: {
+          getCurrentPosition(_success: PositionCallback, error: PositionErrorCallback) {
+            (window as unknown as { phase13GpsCalls: number }).phase13GpsCalls++;
+            error({ code: 1, message: 'Test permission denial' } as GeolocationPositionError);
+          },
+          watchPosition() {
+            throw new Error('Background tracking must never start');
+          },
+        },
+      });
+    });
+    const current = makeBooking({ status: 'accepted' });
+    let state = 'stopped';
+    const unexpected: string[] = [];
+    let tileRequests = 0;
+    page.on('request', (request) => {
+      if (request.url().includes('api.maptiler.com')) tileRequests++;
+    });
+    await page.route('**/api/backend/v1/**', async (route) => {
+      const request = route.request();
+      const pathname = new URL(request.url()).pathname;
+      if (await notificationTransportFixture(route)) return;
+      if (pathname === `/api/backend/v1/technician/bookings/${BOOKING_ID}`) {
+        await fulfillJson(route, technicianView(current));
+        return;
+      }
+      if (pathname === `/api/backend/v1/media/bookings/${BOOKING_ID}/attachments`) {
+        await fulfillJson(route, { items: [], upload_available: false });
+        return;
+      }
+      if (pathname === `/api/backend/v1/technician/bookings/${BOOKING_ID}/location-sharing`) {
+        if (request.method() === 'PUT') state = request.postDataJSON().state;
+        else expect(request.method()).toBe('GET');
+        await fulfillJson(route, {
+          state,
+          freshness: 'unavailable',
+          latitude: null,
+          longitude: null,
+          accuracy_meters: null,
+          location_updated_at: null,
+        });
+        return;
+      }
+      unexpected.push(`${request.method()} ${pathname}`);
+      await fulfillJson(route, { detail: 'Unexpected Phase13 fixture request' }, 500);
+    });
+    await page.goto(`/technician/bookings/${BOOKING_ID}`);
+    const sharing = page.getByRole('region', { name: 'Booking location sharing' });
+    await expect(sharing.getByRole('status')).toContainText('Sharing: stopped');
+    expect(
+      await page.evaluate(() => (window as unknown as { phase13GpsCalls: number }).phase13GpsCalls),
+    ).toBe(0);
+    await sharing.getByRole('button', { name: 'Enable sharing', exact: true }).click();
+    await expect(sharing.getByRole('status')).toContainText('Sharing: enabled');
+    await sharing.getByRole('button', { name: 'Share current location once', exact: true }).click();
+    await expect(sharing.getByRole('alert')).toContainText('Permission may be denied');
+    expect(
+      await page.evaluate(() => (window as unknown as { phase13GpsCalls: number }).phase13GpsCalls),
+    ).toBe(1);
+    await expect(sharing.getByText(/Arrival ETA and route distance are unavailable/)).toBeVisible();
+    await sharing.getByRole('button', { name: 'Stop and clear', exact: true }).click();
+    await expect(sharing.getByRole('status')).toContainText('Sharing: stopped');
+    expect(tileRequests).toBe(0);
+    await expectNoHorizontalOverflow(page, `Phase13 ${width}`);
+    const { default: AxeBuilder } = await import('@axe-core/playwright');
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    expect(unexpected).toEqual([]);
+  });
+}

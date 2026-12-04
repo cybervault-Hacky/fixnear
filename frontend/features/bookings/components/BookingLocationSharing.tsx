@@ -1,8 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { apiRequest, jsonRequest } from '@/lib/api/client';
+import { BookingPositionMap } from './BookingPositionMap';
 import { requestBrowserLocation } from '@/lib/location/browser-location';
 
 type Sharing = {
@@ -14,62 +15,95 @@ type Sharing = {
   location_updated_at: string | null;
 };
 
-type Props = { bookingId: string; viewer: 'technician' | 'customer' };
+type Props = {
+  bookingId: string;
+  viewer: 'technician' | 'customer';
+  customerLocation?: { latitude: number; longitude: number } | null;
+};
 
 /** All location access is foreground-only and scoped to this booking. */
-export function BookingLocationSharing({ bookingId, viewer }: Props) {
+export function BookingLocationSharing({ bookingId, viewer, customerLocation }: Props) {
   const [sharing, setSharing] = useState<Sharing | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const generation = useRef(0);
+  const mutationActive = useRef(false);
   const path =
     viewer === 'technician'
       ? `technician/bookings/${encodeURIComponent(bookingId)}/location-sharing`
       : `customer/bookings/${encodeURIComponent(bookingId)}/technician-location`;
 
   const load = useCallback(async () => {
-    setError('');
+    const current = ++generation.current;
     try {
-      setSharing(await apiRequest<Sharing>(path));
+      const result = await apiRequest<Sharing>(path);
+      if (generation.current === current) {
+        setSharing(result);
+        setError('');
+      }
     } catch {
-      setError('Location status is unavailable. Please try again.');
+      if (generation.current === current) {
+        setSharing(null);
+        setError('Location status is unavailable. Please try again.');
+      }
     }
   }, [path]);
   useEffect(() => {
     void load();
+    const timer = window.setInterval(() => {
+      if (!mutationActive.current && document.visibilityState === 'visible') void load();
+    }, 30000);
+    return () => {
+      window.clearInterval(timer);
+      generation.current++;
+    };
   }, [load]);
 
   const setState = async (state: 'enabled' | 'paused' | 'stopped') => {
+    if (mutationActive.current) return;
+    mutationActive.current = true;
+    const current = ++generation.current;
     setBusy(true);
     setError('');
     try {
-      setSharing(await apiRequest<Sharing>(path, jsonRequest('PUT', { state })));
+      const result = await apiRequest<Sharing>(path, jsonRequest('PUT', { state }));
+      if (generation.current === current) setSharing(result);
     } catch {
-      setError('Could not update sharing. Check that this booking is still assigned to you.');
+      if (generation.current === current)
+        setError('Could not update sharing. Check that this booking is still assigned to you.');
     } finally {
-      setBusy(false);
+      mutationActive.current = false;
+      if (generation.current === current) setBusy(false);
     }
   };
   const sendLocation = async () => {
+    if (mutationActive.current) return;
+    mutationActive.current = true;
+    const current = ++generation.current;
     setBusy(true);
     setError('');
     try {
       const point = await requestBrowserLocation();
-      setSharing(
-        await apiRequest<Sharing>(
-          `${path}/location`,
-          jsonRequest('POST', {
-            latitude: point.latitude,
-            longitude: point.longitude,
-            accuracy_meters: point.accuracyMeters,
-          }),
-        ),
+      if (generation.current !== current || document.visibilityState !== 'visible')
+        throw new Error('Keep this booking visible to share a fresh location.');
+      const result = await apiRequest<Sharing>(
+        `${path}/location`,
+        jsonRequest('POST', {
+          latitude: point.latitude,
+          longitude: point.longitude,
+          accuracy_meters: point.accuracyMeters,
+          captured_at: point.capturedAt,
+        }),
       );
+      if (generation.current === current) setSharing(result);
     } catch {
-      setError(
-        'Could not confirm the location update. Permission may be denied or the booking may have changed; refresh status.',
-      );
+      if (generation.current === current)
+        setError(
+          'Could not confirm the location update. Permission may be denied or the booking may have changed; refresh status.',
+        );
     } finally {
-      setBusy(false);
+      mutationActive.current = false;
+      if (generation.current === current) setBusy(false);
     }
   };
 
@@ -82,7 +116,13 @@ export function BookingLocationSharing({ bookingId, viewer }: Props) {
       <p className="mt-2 text-sm text-midnight/65">
         Location is shared only for this assigned booking. It is never collected in the background;
         Fresh updates expire from view after five minutes. Booking changes require sharing to be
-        enabled again.
+        enabled again. Consent expires after 15 minutes without a fresh fix. Only the latest fix is
+        stored, rounded to approximately 11 metres.
+      </p>
+      <p className="mt-2 text-sm">
+        Arrival ETA and route distance are unavailable: no verified routing provider is configured.
+        Matching progress is not an arrival estimate. Sharing enabled means consent, not online
+        availability. No automatic or background tracking runs.
       </p>
       {error && (
         <p role="alert" className="mt-2 text-sm text-red-700">
@@ -108,6 +148,14 @@ export function BookingLocationSharing({ bookingId, viewer }: Props) {
             accuracy about {sharing.accuracy_meters?.toFixed(0)} m
           </p>
         )}
+      <BookingPositionMap
+        customer={customerLocation}
+        technician={
+          sharing?.freshness === 'fresh' && sharing.latitude !== null && sharing.longitude !== null
+            ? { latitude: sharing.latitude, longitude: sharing.longitude }
+            : null
+        }
+      />
       <div className="mt-3 flex flex-wrap gap-2">
         <button
           type="button"

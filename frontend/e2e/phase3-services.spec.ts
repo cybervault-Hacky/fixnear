@@ -139,7 +139,7 @@ for (const scenario of [
     await page.getByLabel('Email address').fill('isolated-test@example.invalid');
     await page.getByLabel('Password', { exact: true }).fill('isolated-test-password');
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-    await expect(page).toHaveURL(`http://127.0.0.1:3000${scenario.target}`);
+    await expect(page).toHaveURL(new URL(scenario.target, test.info().project.use.baseURL).toString());
     if (scenario.target.startsWith('/bookings/new'))
       await expect(page.locator('#booking-service')).toHaveValue('plumbing');
   });

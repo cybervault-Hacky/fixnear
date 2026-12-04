@@ -365,8 +365,16 @@ def list_offers(
         .exists()
     )
     rows = session.execute(
-        select(BookingMatchOffer, Booking, TechnicianAvailabilityPreference)
+        select(
+            BookingMatchOffer,
+            Booking,
+            TechnicianAvailabilityPreference,
+            Service,
+            ServiceCategory,
+        )
         .join(Booking, Booking.id == BookingMatchOffer.booking_id)
+        .join(Service, Service.id == Booking.service_id)
+        .join(ServiceCategory, ServiceCategory.id == Service.category_id)
         .join(
             TechnicianAvailabilityPreference,
             TechnicianAvailabilityPreference.technician_user_id == actor.id,
@@ -403,7 +411,7 @@ def list_offers(
             "matching_capacity", "Schedule checks are temporarily unavailable.", 503
         )
     result = []
-    for offer, booking, preference in rows:
+    for offer, booking, preference, service, category in rows:
         start, end = _window(booking)
         if start <= datetime.now(UTC) or not _declared_available(booking, preference):
             continue
@@ -415,6 +423,10 @@ def list_offers(
             dict(
                 id=offer.id,
                 service_title=booking.service_title_snapshot,
+                category=category.title,
+                service_description=service.listing_description,
+                area=f"{booking.city}, {booking.state}",
+                state=offer.state,
                 city=booking.city,
                 preferred_date=booking.preferred_date,
                 preferred_start=booking.preferred_start,
@@ -428,7 +440,12 @@ def list_offers(
 
 
 def decide_offer(
-    session: Session, actor: AppUser, offer_id: UUID, decision: str
+    session: Session,
+    actor: AppUser,
+    offer_id: UUID,
+    decision: str,
+    rejection_reason: str | None = None,
+    rejection_note: str | None = None,
 ) -> UUID:
     offer = session.get(BookingMatchOffer, offer_id)
     if offer is None or offer.technician_user_id != actor.id:
@@ -452,6 +469,8 @@ def decide_offer(
         )
     now = datetime.now(UTC)
     if decision == "decline":
+        offer.rejection_reason = rejection_reason or "not_specified"
+        offer.rejection_note = rejection_note
         offer.state = "declined"
         offer.responded_at = now
         session.flush()
@@ -528,3 +547,44 @@ def decide_offer(
         )
     session.flush()
     return offer.id
+
+
+def offer_history(session: Session, actor: AppUser, *, limit=25, offset=0):
+    """Owner-only history, including expired/withdrawn records without private booking data.
+
+    Expiry is projected from the persisted deadline, not invented as a decision.
+    History never re-enables acceptance or discloses a winning technician.
+    """
+    rows = session.execute(
+        select(BookingMatchOffer, Booking, Service, ServiceCategory)
+        .join(Booking, Booking.id == BookingMatchOffer.booking_id)
+        .join(Service, Service.id == Booking.service_id)
+        .join(ServiceCategory, ServiceCategory.id == Service.category_id)
+        .where(BookingMatchOffer.technician_user_id == actor.id)
+        .order_by(BookingMatchOffer.created_at.desc(), BookingMatchOffer.id.desc())
+        .limit(limit)
+        .offset(offset)
+    ).all()
+    return [
+        dict(
+            id=offer.id,
+            service_title=booking.service_title_snapshot,
+            category=category.title,
+            service_description=service.listing_description,
+            city=booking.city,
+            area=f"{booking.city}, {booking.state}",
+            preferred_date=booking.preferred_date,
+            preferred_start=booking.preferred_start,
+            preferred_end=booking.preferred_end,
+            timezone_name=booking.timezone_name,
+            expires_at=offer.expires_at,
+            state="expired"
+            if offer.state == "pending"
+            and bookings._utc(offer.expires_at) <= datetime.now(UTC)
+            else offer.state,
+            rejection_reason=offer.rejection_reason,
+            rejection_note=offer.rejection_note,
+            explanation="Historical invitation status. No address or customer free text is disclosed.",
+        )
+        for offer, booking, service, category in rows
+    ]

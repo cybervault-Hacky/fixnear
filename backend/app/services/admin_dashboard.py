@@ -25,6 +25,7 @@ ACTIVE_BOOKING_STATUSES = (
     "requested",
     "assigned",
     "accepted",
+    "preparing",
     "inspection_pending",
     "quote_pending",
     "quote_rejected",

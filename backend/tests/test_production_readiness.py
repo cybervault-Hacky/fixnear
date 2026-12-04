@@ -161,7 +161,7 @@ def test_readiness_checks_schema_and_limiter(monkeypatch):
         with engine.begin() as connection:
             connection.execute(
                 text(
-                    "UPDATE alembic_version SET version_num='0021_household_seller_warranty'"
+                    "UPDATE alembic_version SET version_num='0025_booking_communication'"
                 )
             )
         assert client.get("/api/v1/ready").json() == {"status": "ready"}

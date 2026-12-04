@@ -45,6 +45,7 @@ const statuses = new Set([
   'requested',
   'assigned',
   'accepted',
+  'preparing',
   'inspection_pending',
   'quote_pending',
   'quote_rejected',

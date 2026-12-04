@@ -1,0 +1,8 @@
+
+Running 3 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/phase6-auth.spec.ts:60:1 › unconfigured provider never reports login or recovery success (1.1s)
+  ✓  2 [chromium] › e2e/phase6-auth.spec.ts:92:3 › real TLS customer logout clears cookies and blocks bearer replay despite absent provider (1.6s)
+  ✓  3 [chromium] › e2e/phase6-auth.spec.ts:92:3 › real TLS technician logout clears cookies and blocks bearer replay despite absent provider (1.3s)
+
+  3 passed (4.7s)

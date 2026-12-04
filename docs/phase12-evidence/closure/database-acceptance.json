@@ -1,0 +1,15 @@
+{
+  "operational_reports": 8,
+  "report_kinds": {
+    "cannot_attend": 2,
+    "reschedule": 4,
+    "cannot_complete": 2
+  },
+  "resolved_reports_with_reviewer_and_time": 8,
+  "reassigned_bookings": 4,
+  "stopped_location_rows_with_coordinates_cleared": 4,
+  "customer_notifications_for_operational_events": 16,
+  "private_notes_absent_from_operational_events_and_customer_notifications": true,
+  "structured_decline_persisted": true,
+  "expired_offers_persisted": true
+}

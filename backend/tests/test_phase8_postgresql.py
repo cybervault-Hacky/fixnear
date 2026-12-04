@@ -1,12 +1,14 @@
-"""Real migrated PostgreSQL matching concurrency and 0019→0020 preservation."""
+"""Real migrated PostgreSQL matching concurrency and 0019→head preservation."""
 
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
+from datetime import date, timedelta
+from uuid import uuid4
 
 import pytest
 from alembic import command
 from fastapi import HTTPException
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from app.models import (
@@ -149,15 +151,59 @@ def test_postgres_0020_upgrade_and_rollback_preserve_existing_bookings(
         customer = _create_user(
             session, ("customer",), display_name="Preserved Customer"
         )
-        booking_id = create_booking(
-            session, customer, BookingCreateRequest.model_validate(_booking_request())
+        # Create the row with the pre-0022 column set via raw SQL. The current
+        # ORM models write columns that do not exist yet at this revision.
+        service = session.scalar(select(Service).where(Service.slug == "ac-repair"))
+        assert service is not None
+        booking_id = uuid4()
+        session.execute(
+            text(
+                """
+                INSERT INTO bookings (
+                    id, customer_user_id, service_id,
+                    service_slug_snapshot, service_title_snapshot,
+                    address_label, recipient_name, address_line1, address_line2,
+                    locality, city, state, postal_code, contact_phone,
+                    problem_description, preferred_date, preferred_start,
+                    preferred_end, timezone_name
+                ) VALUES (
+                    :id, :customer_user_id, :service_id,
+                    :service_slug, :service_title,
+                    'Home', 'Preserved Recipient', '1 Preserved Road', NULL,
+                    'Kothrud', 'Pune', 'Maharashtra', '411038', '+919876543210',
+                    'Preserved booking problem description.',
+                    :preferred_date, '09:00', '12:00', 'Asia/Kolkata'
+                )
+                """
+            ),
+            {
+                "id": booking_id,
+                "customer_user_id": customer.id,
+                "service_id": service.id,
+                "service_slug": service.slug,
+                "service_title": service.title,
+                "preferred_date": date.today() + timedelta(days=7),
+            },
         )
         session.commit()
+
+    def read_status(session) -> str:
+        return session.execute(
+            text("SELECT status FROM bookings WHERE id = :id"), {"id": booking_id}
+        ).scalar_one()
+
     migrate()
     with Session(engine) as session:
-        assert session.get(Booking, booking_id).status == "requested"
+        assert read_status(session) == "requested"
+        completion_state = session.execute(
+            text("SELECT completion_state FROM bookings WHERE id = :id"),
+            {"id": booking_id},
+        ).scalar_one()
+        assert completion_state == "not_submitted"
         assert session.scalar(select(func.count()).select_from(BookingMatchOffer)) == 0
     command.downgrade(config, "0019_auth_sessions_language")
     with Session(engine) as session:
-        assert session.get(Booking, booking_id).status == "requested"
+        assert read_status(session) == "requested"
     migrate()
+    with Session(engine) as session:
+        assert read_status(session) == "requested"

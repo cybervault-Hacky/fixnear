@@ -1,0 +1,10 @@
+
+Running 5 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/phase11-notifications.spec.ts:83:3 › real persisted live notifications, read state, reconnect and all-role accessibility at 320 (21.0s)
+  ✓  2 [chromium] › e2e/phase11-notifications.spec.ts:83:3 › real persisted live notifications, read state, reconnect and all-role accessibility at 390 (20.6s)
+  ✓  3 [chromium] › e2e/phase11-notifications.spec.ts:83:3 › real persisted live notifications, read state, reconnect and all-role accessibility at 768 (20.9s)
+  ✓  4 [chromium] › e2e/phase11-notifications.spec.ts:83:3 › real persisted live notifications, read state, reconnect and all-role accessibility at 1440 (21.9s)
+  ✓  5 [chromium] › e2e/phase11-notifications.spec.ts:172:1 › periodic refresh recovers committed updates when EventSource is unavailable (17.4s)
+
+  5 passed (1.7m)

@@ -150,7 +150,7 @@ class ApplianceServiceHistory(Base):
             name="ck_service_history_source",
         ),
         CheckConstraint(
-            "completion_status IN ('completed')",
+            "completion_status IN ('completed', 'disputed')",
             name="ck_service_history_completion_status",
         ),
         CheckConstraint(

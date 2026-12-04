@@ -1,4 +1,5 @@
 'use client';
+import { useRealtimeRefresh } from '@/features/notifications/useRealtimeRefresh';
 import {
   AdminShell,
   AdminEmptyState,
@@ -63,6 +64,7 @@ export default function DeliveryPage() {
   useEffect(() => {
     void load();
   }, [load]);
+  const connection = useRealtimeRefresh(load, !busy);
   const show = async (id: string) => {
     setError('');
     try {
@@ -112,9 +114,11 @@ export default function DeliveryPage() {
           title="Notification delivery monitoring"
           description="Inspect delivery state, failure details and the complete attempt history. Retries are audited; delivery is not guaranteed."
         />
+        <p className="text-sm">{connection}</p>
         <p className="text-sm">
-          External channels are simulations only. In-app notifications appear independently of queue
-          processing.
+          External channels are not enabled. Historical test simulations are labelled. In-app
+          delivered means the persisted inbox record is available, not that a user has seen or read
+          it.
         </p>
         <div className="flex flex-wrap gap-3">
           {select('State', state, setState, [

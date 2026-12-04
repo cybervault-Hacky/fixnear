@@ -556,3 +556,61 @@ test('backend BFF drops arbitrary upstream request IDs and retry text', async (t
   assert.equal(response.headers.get('x-request-id'), null);
   assert.equal(response.headers.get('retry-after'), null);
 });
+
+test('notification SSE forwards only the exact authenticated stream without buffering or private headers', async (t) => {
+  setEnvironment(t);
+  const names = getAuthCookieNames();
+  let controller;
+  const body = new ReadableStream({
+    start(value) {
+      controller = value;
+    },
+  });
+  mockFetch(t, async (_url, init) => {
+    assert.equal(init.headers.get('Authorization'), 'Bearer offline.test.token');
+    assert.ok(init.signal instanceof AbortSignal);
+    return new Response(body, {
+      headers: {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Set-Cookie': 'private=secret',
+        'X-Private-Data': 'secret',
+      },
+    });
+  });
+  const response = await proxyBackendRequest(
+    apiRequest('notifications/stream', {
+      headers: { cookie: cookieHeader({ [names.access]: 'offline.test.token' }) },
+    }),
+    routeContext('notifications', 'stream'),
+  );
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('Content-Type'), 'text/event-stream');
+  assert.equal(response.headers.get('Cache-Control'), 'private, no-store');
+  assert.equal(response.headers.get('Set-Cookie'), null);
+  assert.equal(response.headers.get('X-Private-Data'), null);
+  const reader = response.body.getReader();
+  controller.enqueue(new TextEncoder().encode('event: sync\ndata: {"revision":"a"}\n\n'));
+  assert.match(new TextDecoder().decode((await reader.read()).value), /event: sync/);
+  controller.enqueue(new TextEncoder().encode(': heartbeat\n\n'));
+  assert.equal(new TextDecoder().decode((await reader.read()).value), ': heartbeat\n\n');
+  controller.close();
+  assert.equal((await reader.read()).done, true);
+});
+
+test('notification SSE cannot replace authentication or turn arbitrary reads into streams', async (t) => {
+  setEnvironment(t);
+  let calls = 0;
+  mockFetch(t, async () => {
+    calls++;
+    return new Response('event: sync\n\n', { headers: { 'Content-Type': 'text/event-stream' } });
+  });
+  const anonymous = await proxyBackendRequest(
+    apiRequest('notifications/stream'),
+    routeContext('notifications', 'stream'),
+  );
+  assert.equal(anonymous.status, 401);
+  assert.equal(calls, 0);
+  const invalid = await proxyBackendRequest(apiRequest('services'), routeContext('services'));
+  assert.equal(invalid.status, 502);
+  assert.equal(calls, 1);
+});

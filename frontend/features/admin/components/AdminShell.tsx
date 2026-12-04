@@ -1,5 +1,7 @@
 'use client';
 
+import { UnreadNotifications } from '@/features/notifications/components/UnreadNotifications';
+
 import type { PropsWithChildren, ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -26,14 +28,21 @@ import { Container } from '@/components/layout/Container';
 
 const NAV_SECTIONS: { label: string; href: string; icon: typeof LayoutDashboard }[] = [
   { label: 'Overview', href: '/admin', icon: LayoutDashboard },
+  {
+    label: 'Technician job management',
+    href: '/admin/technician-job-management',
+    icon: ClipboardList,
+  },
   { label: 'Marketplace operations', href: '/admin/operations', icon: ClipboardList },
   { label: 'Bookings', href: '/admin/bookings', icon: ClipboardList },
   { label: 'Customers', href: '/admin/customers', icon: Users },
   { label: 'Technicians', href: '/admin/technicians', icon: Wrench },
   { label: 'Service Catalog', href: '/admin/service-catalog', icon: Store },
   { label: 'Reviews', href: '/admin/reviews', icon: Star },
+  { label: 'Communication safety', href: '/admin/communication-reports', icon: LifeBuoy },
   { label: 'Support', href: '/admin/support', icon: LifeBuoy },
   { label: 'HomePassport', href: '/admin/homepassport', icon: House },
+  { label: 'Notifications', href: '/admin/notifications', icon: ClipboardList },
   { label: 'Notification deliveries', href: '/admin/notification-deliveries', icon: ClipboardList },
   { label: 'Audit Logs', href: '/admin/audit', icon: ScrollText },
 ];
@@ -174,6 +183,7 @@ export function AdminShell({ children }: PropsWithChildren) {
           </div>
         </aside>
         <main id="admin-main" tabIndex={-1} className="min-w-0 outline-none">
+          <UnreadNotifications href="/admin/notifications" />
           <PageEntrance>{children}</PageEntrance>
         </main>
       </Container>

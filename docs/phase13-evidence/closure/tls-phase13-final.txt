@@ -1,0 +1,10 @@
+
+Running 5 tests using 1 worker
+
+  ✓  1 e2e/phase13-location.spec.ts:60:1 › Phase13 real scoped consent stale fixes privacy health stop and terminal cleanup (8.3s)
+  ✓  2 e2e/phase13-location.spec.ts:181:3 › Phase13 account presence consent offline and axe at 320 (2.1s)
+  ✓  3 e2e/phase13-location.spec.ts:181:3 › Phase13 account presence consent offline and axe at 390 (1.8s)
+  ✓  4 e2e/phase13-location.spec.ts:181:3 › Phase13 account presence consent offline and axe at 768 (1.6s)
+  ✓  5 e2e/phase13-location.spec.ts:181:3 › Phase13 account presence consent offline and axe at 1440 (1.9s)
+
+  5 passed (17.3s)

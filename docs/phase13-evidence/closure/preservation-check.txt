@@ -1,0 +1,1 @@
+PASS: all 452 documents in ../preserved-documents.json remain byte-identical. All closure-start docs except the intentionally updated Phase13 report were restored from snapshot; no prior implementation or evidence was reset.

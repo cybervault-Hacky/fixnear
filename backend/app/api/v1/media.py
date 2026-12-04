@@ -286,6 +286,7 @@ def attachments(booking_id: UUID, actor: Actor, session: Database):
         or (
             "technician" in roles
             and booking.assigned_technician_user_id == actor.id
+            and booking.status in service.BOOKING_MEDIA_STATUSES
             and profile
             and profile.verification_status == "approved"
         )

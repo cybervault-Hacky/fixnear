@@ -31,7 +31,7 @@ def get_engine() -> Engine:
                 "options": "-c timezone=UTC -c statement_timeout=15000 -c lock_timeout=5000",
             },
         }
-    return create_engine(url, pool_pre_ping=True, **options)
+    return create_engine(url, pool_pre_ping=True, hide_parameters=True, **options)
 
 
 @lru_cache(maxsize=1)

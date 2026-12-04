@@ -5,8 +5,8 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import select
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.auth.authorization import (
@@ -31,6 +31,7 @@ Customer = Annotated[AppUser, Depends(require_customer_role)]
 Admin = Annotated[AppUser, Depends(require_admin_role)]
 ACTIVE = {
     "accepted",
+    "preparing",
     "inspection_pending",
     "quote_pending",
     "quote_rejected",
@@ -44,8 +45,23 @@ class SharingChoice(BaseModel):
     state: Literal["enabled", "paused", "stopped"]
 
 
+class AdminStop(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    reason: str = Field(min_length=10, max_length=500)
+
+
+def _utc(value: datetime) -> datetime:
+    return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
+
+
+def _clear(row: BookingLocationSharing) -> None:
+    row.state = "stopped"
+    row.latitude = row.longitude = row.accuracy_meters = row.location_updated_at = None
+
+
 class LocationUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    captured_at: AwareDatetime
     latitude: Annotated[float, Field(ge=-90, le=90)]
     longitude: Annotated[float, Field(ge=-180, le=180)]
     accuracy_meters: Annotated[float, Field(ge=0, le=100000)]
@@ -80,12 +96,21 @@ def _technician_booking(session: Session, booking_id: UUID, actor: AppUser) -> B
 
 
 def _row(session: Session, booking: Booking) -> BookingLocationSharing | None:
-    return session.scalar(
+    row = session.scalar(
         select(BookingLocationSharing)
         .where(BookingLocationSharing.booking_id == booking.id)
         .with_for_update()
         .execution_options(populate_existing=True)
     )
+    if row and (
+        row.technician_user_id != booking.assigned_technician_user_id
+        or row.booking_version != booking.version
+        or booking.status not in ACTIVE
+        or datetime.now(UTC) - _utc(row.updated_at) > timedelta(minutes=15)
+    ):
+        _clear(row)
+        session.flush()
+    return row
 
 
 def _view(
@@ -116,6 +141,8 @@ def _view(
     when = row.location_updated_at
     if when.tzinfo is None:
         when = when.replace(tzinfo=UTC)
+    if when > datetime.now(UTC) + timedelta(seconds=10):
+        return SharingView(state=row.state, freshness="unavailable")
     if datetime.now(UTC) - when > timedelta(minutes=5):
         return SharingView(state=row.state, freshness="stale", location_updated_at=when)
     return SharingView(
@@ -185,12 +212,24 @@ def send_location(
         raise HTTPException(
             status_code=409, detail="Enable sharing for this booking first."
         )
+    now = datetime.now(UTC)
+    captured = _utc(request.captured_at)
+    if now - captured > timedelta(seconds=60) or captured - now > timedelta(seconds=10):
+        raise HTTPException(
+            status_code=422,
+            detail="Location fix is stale or in the future. Request a fresh foreground fix.",
+        )
+    if row.location_updated_at and captured <= _utc(row.location_updated_at):
+        raise HTTPException(
+            status_code=409, detail="A newer location fix was already received."
+        )
+    # About 11m precision, latest fix only: no route history is collected.
     row.latitude, row.longitude, row.accuracy_meters = (
-        request.latitude,
-        request.longitude,
-        request.accuracy_meters,
+        round(request.latitude, 4),
+        round(request.longitude, 4),
+        max(11, request.accuracy_meters),
     )
-    row.location_updated_at = datetime.now(UTC)
+    row.location_updated_at = captured
     _audit(session, actor, booking, "location_sharing.location_updated")
     session.commit()
     return _view(session, booking, row)
@@ -201,7 +240,9 @@ def send_location(
 )
 def technician_read(booking_id: UUID, actor: Tech, session: DB) -> SharingView:
     booking = _technician_booking(session, booking_id, actor)
-    return _view(session, booking, _row(session, booking))
+    result = _view(session, booking, _row(session, booking))
+    session.commit()
+    return result
 
 
 @router.get(
@@ -226,3 +267,55 @@ def admin_read(booking_id: UUID, actor: Admin, session: DB) -> SharingView:
     _audit(session, actor, booking, "location_sharing.admin_read")
     session.commit()
     return result
+
+
+@router.get("/admin/location-health")
+def location_health(actor: Admin, session: DB):
+    now = datetime.now(UTC)
+    counts = dict(
+        session.execute(
+            select(BookingLocationSharing.state, func.count()).group_by(
+                BookingLocationSharing.state
+            )
+        ).all()
+    )
+    stale = (
+        session.scalar(
+            select(func.count())
+            .select_from(BookingLocationSharing)
+            .where(
+                BookingLocationSharing.state == "enabled",
+                BookingLocationSharing.location_updated_at < now - timedelta(minutes=5),
+            )
+        )
+        or 0
+    )
+    return {
+        "recorded_states": counts,
+        "stale_enabled_records": stale,
+        "routing_provider": "not_configured",
+        "arrival_eta": "unavailable",
+        "note": "Recorded state counts only; not technician online availability. No coordinates included. Stale fixes are hidden; consent expires after 15 minutes without renewal.",
+    }
+
+
+@router.post(
+    "/admin/bookings/{booking_id}/location-sharing/stop", response_model=SharingView
+)
+def admin_stop(booking_id: UUID, request: AdminStop, actor: Admin, session: DB):
+    booking = _booking(session, booking_id)
+    row = _row(session, booking)
+    if row:
+        _clear(row)
+    record_operations_audit(
+        session,
+        actor=actor,
+        entity_type="booking_location_sharing",
+        entity_id=booking.id,
+        action="location_sharing.admin_stopped",
+        note=request.reason,
+        changed_fields=["sharing_state"],
+        is_internal=True,
+    )
+    session.commit()
+    return SharingView(state="stopped", freshness="unavailable")

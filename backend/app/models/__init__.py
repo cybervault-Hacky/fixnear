@@ -4,10 +4,16 @@ from app.models.booking_location_sharing import BookingLocationSharing
 from app.models.booking_management import (
     Booking,
     BookingAttachment,
+    BookingCompletion,
+    BookingCompletionEvidence,
     BookingEvent,
+    BookingIssueReport,
     BookingLocationAccessEvent,
+    BookingProgressEvidence,
+    BookingProgressUpdate,
     BookingQuote,
     BookingQuoteLineItem,
+    BookingReschedule,
     BookingVisit,
     CustomerAddress,
     MutationIdempotency,
@@ -89,11 +95,17 @@ __all__ = [
     'ApplianceServiceHistory',
     'Booking',
     'BookingAttachment',
+    'BookingCompletion',
+    'BookingCompletionEvidence',
     'BookingEvent',
+    'BookingIssueReport',
     'BookingLocationAccessEvent',
     'BookingLocationSharing',
+    'BookingProgressEvidence',
+    'BookingProgressUpdate',
     'BookingQuote',
     'BookingQuoteLineItem',
+    'BookingReschedule',
     'BookingVisit',
     'CustomerAddress',
     'CustomerProfile',
@@ -139,3 +151,10 @@ from app.models.booking_matching import BookingMatching as BookingMatching, Book
 from app.models.household import HouseholdProfile as HouseholdProfile
 
 from app.models.household import WarrantyRevision as WarrantyRevision
+
+from app.models.technician_jobs import TechnicianJobReport as TechnicianJobReport
+
+from app.models.technician_presence import TechnicianPresence as TechnicianPresence
+
+from app.models.booking_communication import BookingMessage as BookingMessage
+from app.models.booking_communication import CommunicationReport as CommunicationReport

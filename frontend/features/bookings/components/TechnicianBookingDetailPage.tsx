@@ -1,6 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { TechnicianJobReports } from './TechnicianJobReports';
+
+import { useRealtimeRefresh } from '@/features/notifications/useRealtimeRefresh';
+
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import Link from 'next/link';
 import {
@@ -21,22 +25,32 @@ import { DashboardPageHeader } from '@/features/dashboard/components/DashboardPa
 import {
   BookingStatusPill,
   BookingTimeline,
+  CompletionPanel,
   formatBookingDate,
   formatWindow,
   LoadingNotice,
   messageForBookingError,
   Notice,
   PriceLockQuoteCard,
+  ProgressUpdatesList,
+  RescheduleHistoryList,
 } from '@/features/bookings/components/booking-ui';
 import {
   createTechnicianQuote,
   getTechnicianBooking,
   newIdempotencyKey,
+  recordTechnicianProgress,
   respondToAssignment,
   transitionTechnicianBooking,
   updateTechnicianBookingVisit,
 } from '@/lib/api/bookings';
-import type { BookingDetail, BookingVisitStatus, QuoteLineType } from '@/lib/api/bookings';
+import { EvidencePicker } from '@/features/bookings/components/EvidencePicker';
+import type {
+  BookingDetail,
+  BookingVisitStatus,
+  QuoteLineType,
+  TechnicianTransitionAction,
+} from '@/lib/api/bookings';
 
 const MAX_UNIT_PAISE = 10_000_000_000n;
 const MAX_QUOTE_TOTAL_PAISE = 1_000_000_000_000n;
@@ -45,6 +59,15 @@ const quoteEditableStatuses = [
   'quote_pending',
   'quote_rejected',
   'approved',
+] as const;
+const progressRecordableStatuses = [
+  'accepted',
+  'preparing',
+  'inspection_pending',
+  'quote_pending',
+  'quote_rejected',
+  'approved',
+  'in_progress',
 ] as const;
 const quoteLineTypes: { value: QuoteLineType; label: string }[] = [
   { value: 'inspection', label: 'Inspection' },
@@ -121,6 +144,7 @@ export function TechnicianBookingDetailPage({ bookingId }: TechnicianBookingDeta
   const [feedback, setFeedback] = useState('');
   const [busy, setBusy] = useState(false);
   const [assignmentNote, setAssignmentNote] = useState('');
+  const [assignmentReason, setAssignmentReason] = useState('other');
   const [transitionNote, setTransitionNote] = useState('');
   const [declined, setDeclined] = useState(false);
   const [quoteItems, setQuoteItems] = useState<QuoteLineDraft[]>([newLineDraft(1)]);
@@ -128,19 +152,42 @@ export function TechnicianBookingDetailPage({ bookingId }: TechnicianBookingDeta
   const [quoteExpiry, setQuoteExpiry] = useState('');
   const [visitStatusDraft, setVisitStatusDraft] = useState<BookingVisitStatus>('scheduled');
   const [visitEtaDraft, setVisitEtaDraft] = useState('');
+  const [progressNote, setProgressNote] = useState('');
+  const [progressEvidence, setProgressEvidence] = useState<string[]>([]);
+  const [completionNote, setCompletionNote] = useState('');
+  const [completionEvidence, setCompletionEvidence] = useState<string[]>([]);
   const [localTimezone, setLocalTimezone] = useState('device local time');
   const [technicianNotes, setTechnicianNotes] = useState('');
   const [quoteIdempotencyKey, setQuoteIdempotencyKey] = useState<string | null>(null);
   const assignmentKey = useRef<string | null>(null);
   const assignmentAction = useRef<'accept' | 'decline' | null>(null);
   const visitKey = useRef<string | null>(null);
-  const transitionKeys = useRef<
-    Record<'start_inspection' | 'start_work' | 'complete', string | null>
-  >({
+  const progressKey = useRef<string | null>(null);
+  const transitionKeys = useRef<Record<TechnicianTransitionAction, string | null>>({
+    start_preparation: null,
     start_inspection: null,
     start_work: null,
     complete: null,
   });
+
+  const refreshLiveBooking = useCallback(
+    async (isCurrent: () => boolean) => {
+      try {
+        const updated = await getTechnicianBooking(bookingId);
+        if (isCurrent()) {
+          setBooking(updated);
+          setLoadError('');
+        }
+      } catch (error) {
+        if (isCurrent()) {
+          setBooking(null);
+          setLoadError(messageForBookingError(error));
+        }
+      }
+    },
+    [bookingId],
+  );
+  const liveConnection = useRealtimeRefresh(refreshLiveBooking, !busy);
 
   useEffect(() => {
     setBooking(null);
@@ -156,11 +203,21 @@ export function TechnicianBookingDetailPage({ bookingId }: TechnicianBookingDeta
     setQuoteIdempotencyKey(null);
     setVisitStatusDraft('scheduled');
     setVisitEtaDraft('');
+    setProgressNote('');
+    setProgressEvidence([]);
+    setCompletionNote('');
+    setCompletionEvidence([]);
     lineKey.current = 1;
     assignmentKey.current = null;
     assignmentAction.current = null;
     visitKey.current = null;
-    transitionKeys.current = { start_inspection: null, start_work: null, complete: null };
+    progressKey.current = null;
+    transitionKeys.current = {
+      start_preparation: null,
+      start_inspection: null,
+      start_work: null,
+      complete: null,
+    };
   }, [bookingId]);
 
   useEffect(() => {
@@ -212,6 +269,7 @@ export function TechnicianBookingDetailPage({ bookingId }: TechnicianBookingDeta
         decision,
         assignmentNote.trim(),
         assignmentKey.current,
+        assignmentReason,
       );
       if (decision === 'decline') {
         assignmentKey.current = null;
@@ -235,28 +293,68 @@ export function TechnicianBookingDetailPage({ bookingId }: TechnicianBookingDeta
     }
   };
 
-  const transition = async (action: 'start_inspection' | 'start_work' | 'complete') => {
+  const transition = async (action: TechnicianTransitionAction) => {
     transitionKeys.current[action] ??= newIdempotencyKey();
     setBusy(true);
     setActionError('');
     setFeedback('');
+    // For completion, use the dedicated completion note and evidence selection.
+    const note = action === 'complete' ? completionNote.trim() : transitionNote.trim();
+    const evidence = action === 'complete' ? completionEvidence : [];
     try {
       const updated = await transitionTechnicianBooking(
         bookingId,
         action,
-        transitionNote.trim(),
+        note,
         transitionKeys.current[action]!,
+        evidence,
       );
       transitionKeys.current[action] = null;
       setBooking(updated);
-      setTransitionNote('');
+      if (action === 'complete') {
+        setCompletionNote('');
+        setCompletionEvidence([]);
+      } else {
+        setTransitionNote('');
+      }
       setFeedback(
-        action === 'start_inspection'
-          ? 'Inspection start recorded.'
-          : action === 'start_work'
-            ? 'Repair work start recorded against the approved PriceLock quote.'
-            : 'Service completion recorded.',
+        action === 'start_preparation'
+          ? 'Preparation recorded. The customer can see this status.'
+          : action === 'start_inspection'
+            ? 'Inspection start recorded.'
+            : action === 'start_work'
+              ? 'Repair work start recorded against the approved PriceLock quote.'
+              : 'Service completion recorded. The customer must confirm or report an issue.',
       );
+    } catch (error) {
+      setActionError(messageForBookingError(error));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const recordProgress = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const note = progressNote.trim();
+    if (note.length < 3) {
+      setActionError('Add a short progress note of at least three characters.');
+      return;
+    }
+    progressKey.current ??= newIdempotencyKey();
+    setBusy(true);
+    setActionError('');
+    setFeedback('');
+    try {
+      const updated = await recordTechnicianProgress(
+        bookingId,
+        { note, attachment_ids: progressEvidence },
+        progressKey.current,
+      );
+      progressKey.current = null;
+      setBooking(updated);
+      setProgressNote('');
+      setProgressEvidence([]);
+      setFeedback('Progress update recorded and visible to the customer.');
     } catch (error) {
       setActionError(messageForBookingError(error));
     } finally {
@@ -369,7 +467,13 @@ export function TechnicianBookingDetailPage({ bookingId }: TechnicianBookingDeta
     }
   };
 
-  if (loading) return <LoadingNotice label="Loading this assigned booking from the FixNear API…" />;
+  if (loading)
+    return (
+      <>
+        <h1 className="sr-only">Booking details</h1>
+        <LoadingNotice label="Loading this assigned booking from the FixNear API…" />
+      </>
+    );
   if (loadError || !booking) {
     return (
       <div className="grid gap-4">
@@ -426,6 +530,7 @@ export function TechnicianBookingDetailPage({ bookingId }: TechnicianBookingDeta
   const canCreateQuote = quoteEditableStatuses.some((status) => status === booking.status);
   const canManageVisit = [
     'accepted',
+    'preparing',
     'inspection_pending',
     'quote_pending',
     'quote_rejected',
@@ -528,12 +633,9 @@ export function TechnicianBookingDetailPage({ bookingId }: TechnicianBookingDeta
             <br />
             {booking.address.locality}, {booking.address.city}, {booking.address.state}{' '}
             {booking.address.postal_code}
-            {booking.address.contact_phone ? (
-              <>
-                <br />
-                Customer contact: {booking.address.contact_phone}
-              </>
-            ) : null}
+            <br />
+            Personal phone contact is not disclosed. Use booking communication; privacy-preserving
+            calling is blocked until a verified provider is available.
           </address>
         </DashboardCard>
       ) : (
@@ -543,8 +645,24 @@ export function TechnicianBookingDetailPage({ bookingId }: TechnicianBookingDeta
         </Notice>
       )}
 
-      <BookingMedia bookingId={bookingId} />
-      {canManageVisit ? <BookingLocationSharing bookingId={bookingId} viewer="technician" /> : null}
+      <BookingMedia bookingId={bookingId} canUpload uploader="technician" />
+      <a
+        className="inline-flex min-h-12 items-center underline"
+        href={`/technician/bookings/${bookingId}/communication`}
+      >
+        Booking communication and contact safety
+      </a>
+      {canManageVisit ? (
+        <BookingLocationSharing
+          bookingId={bookingId}
+          viewer="technician"
+          customerLocation={
+            booking.address?.latitude != null && booking.address.longitude != null
+              ? { latitude: booking.address.latitude, longitude: booking.address.longitude }
+              : null
+          }
+        />
+      ) : null}
 
       {canManageVisit ? (
         <DashboardCard
@@ -648,6 +766,24 @@ export function TechnicianBookingDetailPage({ bookingId }: TechnicianBookingDeta
           description="Accept only if you are eligible and willing to take this request. This is not a confirmation of the customer's preferred window."
           icon={ShieldCheck}
         >
+          <label className="grid gap-2 text-sm font-semibold">
+            Reason if declining
+            <select
+              className="ui-field"
+              value={assignmentReason}
+              disabled={busy}
+              onChange={(event) => {
+                setAssignmentReason(event.target.value);
+                assignmentKey.current = null;
+              }}
+            >
+              <option value="schedule_conflict">Schedule conflict</option>
+              <option value="outside_expertise">Outside expertise</option>
+              <option value="travel_constraints">Travel constraints</option>
+              <option value="equipment">Equipment unavailable</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
           <label
             htmlFor="assignment-note"
             className="grid gap-2 text-sm font-semibold text-midnight"
@@ -688,6 +824,7 @@ export function TechnicianBookingDetailPage({ bookingId }: TechnicianBookingDeta
       ) : null}
 
       {booking.status === 'accepted' ||
+      booking.status === 'preparing' ||
       booking.status === 'approved' ||
       booking.status === 'in_progress' ? (
         <DashboardCard
@@ -700,11 +837,11 @@ export function TechnicianBookingDetailPage({ bookingId }: TechnicianBookingDeta
             <textarea
               id="progress-note"
               value={transitionNote}
-              maxLength={500}
+              maxLength={2000}
               onChange={(event) => {
+                transitionKeys.current.start_preparation = null;
                 transitionKeys.current.start_inspection = null;
                 transitionKeys.current.start_work = null;
-                transitionKeys.current.complete = null;
                 setTransitionNote(event.currentTarget.value);
               }}
               rows={2}
@@ -713,6 +850,16 @@ export function TechnicianBookingDetailPage({ bookingId }: TechnicianBookingDeta
           </label>
           <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
             {booking.status === 'accepted' ? (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void transition('start_preparation')}
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-midnight px-4 text-sm font-semibold text-white disabled:opacity-50"
+              >
+                {busy ? 'Saving…' : 'Start preparation'}
+              </button>
+            ) : null}
+            {booking.status === 'accepted' || booking.status === 'preparing' ? (
               <button
                 type="button"
                 disabled={busy}
@@ -739,17 +886,121 @@ export function TechnicianBookingDetailPage({ bookingId }: TechnicianBookingDeta
                 Work cannot start until the customer approves the current quote version.
               </p>
             ) : null}
-            {booking.status === 'in_progress' ? (
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => void transition('complete')}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-midnight px-4 text-sm font-semibold text-white disabled:opacity-50"
-              >
-                {busy ? 'Saving…' : 'Mark service complete'}
-              </button>
-            ) : null}
           </div>
+        </DashboardCard>
+      ) : null}
+
+      {progressRecordableStatuses.includes(
+        booking.status as (typeof progressRecordableStatuses)[number],
+      ) ? (
+        <DashboardCard
+          title="Progress updates"
+          description="Short manual notes for the customer. No background location or live ETA is recorded here."
+          icon={ClipboardList}
+        >
+          {booking.progress_updates.length > 0 ? (
+            <ProgressUpdatesList updates={booking.progress_updates} />
+          ) : null}
+          <form
+            onSubmit={recordProgress}
+            className="mt-4 grid gap-4 border-t border-midnight/8 pt-4"
+          >
+            <label
+              htmlFor="technician-progress-note"
+              className="grid gap-2 text-sm font-semibold text-midnight"
+            >
+              Progress note
+              <textarea
+                id="technician-progress-note"
+                required
+                minLength={3}
+                maxLength={2000}
+                value={progressNote}
+                onChange={(event) => {
+                  progressKey.current = null;
+                  setProgressNote(event.currentTarget.value);
+                }}
+                rows={2}
+                className="w-full resize-y rounded-xl border border-midnight/15 bg-white px-3.5 py-3 text-sm font-normal leading-6 text-midnight outline-none focus:border-midnight/50 focus:ring-2 focus:ring-lime/55"
+              />
+            </label>
+            <EvidencePicker
+              bookingId={bookingId}
+              selected={progressEvidence}
+              onChange={(ids) => {
+                progressKey.current = null;
+                setProgressEvidence(ids);
+              }}
+              idPrefix="progress"
+            />
+            <div className="flex justify-end">
+              <button
+                type="submit"
+                disabled={busy}
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-midnight/15 bg-white px-4 text-sm font-semibold text-midnight disabled:opacity-50"
+              >
+                {busy ? 'Recording…' : 'Record progress update'}
+              </button>
+            </div>
+          </form>
+        </DashboardCard>
+      ) : null}
+
+      {booking.status === 'in_progress' ? (
+        <DashboardCard
+          title="Complete the job"
+          description="Submit what you did. The customer must confirm it or report an unresolved issue before the job can be closed out."
+          icon={ShieldCheck}
+        >
+          <label
+            htmlFor="completion-note"
+            className="grid gap-2 text-sm font-semibold text-midnight"
+          >
+            Completion note · what was done
+            <textarea
+              id="completion-note"
+              value={completionNote}
+              maxLength={2000}
+              onChange={(event) => {
+                transitionKeys.current.complete = null;
+                setCompletionNote(event.currentTarget.value);
+              }}
+              rows={3}
+              className="w-full resize-y rounded-xl border border-midnight/15 bg-white px-3.5 py-3 text-sm font-normal leading-6 text-midnight outline-none focus:border-midnight/50 focus:ring-2 focus:ring-lime/55"
+            />
+          </label>
+          <div className="mt-4">
+            <EvidencePicker
+              bookingId={bookingId}
+              selected={completionEvidence}
+              onChange={(ids) => {
+                transitionKeys.current.complete = null;
+                setCompletionEvidence(ids);
+              }}
+              idPrefix="completion"
+              legend="Completion evidence · optional"
+            />
+          </div>
+          <div className="mt-4 flex justify-end">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void transition('complete')}
+              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-midnight px-5 text-sm font-semibold text-white disabled:opacity-50"
+            >
+              {busy ? 'Submitting…' : 'Mark service complete'}
+            </button>
+          </div>
+        </DashboardCard>
+      ) : null}
+
+      {booking.completion ? (
+        <DashboardCard
+          title="Completion status"
+          description="What was submitted and how the customer responded to it."
+          icon={ShieldCheck}
+        >
+          <CompletionPanel completion={booking.completion} reviewer="technician" />
         </DashboardCard>
       ) : null}
 
@@ -1019,11 +1270,26 @@ export function TechnicianBookingDetailPage({ bookingId }: TechnicianBookingDeta
         </Notice>
       ) : null}
 
+      {booking.reschedules.length > 0 ? (
+        <DashboardCard
+          title="Reschedule history"
+          description="Recorded preferred-window changes for this request."
+          icon={CalendarDays}
+        >
+          <RescheduleHistoryList reschedules={booking.reschedules} />
+        </DashboardCard>
+      ) : null}
+
       <DashboardCard
         title="Booking activity"
         description="Technician-visible event sequence. Admin-only notes and escalation events are hidden."
         icon={CalendarDays}
       >
+        <p className="text-sm text-midnight/65">{liveConnection}</p>
+        <TechnicianJobReports
+          bookingId={bookingId}
+          active={!['assigned', 'completed', 'cancelled'].includes(booking.status)}
+        />
         <BookingTimeline events={booking.events} />
       </DashboardCard>
     </div>

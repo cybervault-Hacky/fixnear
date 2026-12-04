@@ -2,6 +2,7 @@ export type BrowserLocation = {
   latitude: number;
   longitude: number;
   accuracyMeters: number;
+  capturedAt: string;
 };
 
 export type BrowserLocationErrorCode =
@@ -43,7 +44,10 @@ export function requestBrowserLocation(
           latitude > 90 ||
           longitude < -180 ||
           longitude > 180 ||
-          accuracy < 0
+          accuracy < 0 ||
+          !Number.isFinite(position.timestamp) ||
+          !Number.isFinite(new Date(position.timestamp).getTime()) ||
+          position.timestamp <= 0
         ) {
           reject(
             new BrowserLocationError(
@@ -53,7 +57,12 @@ export function requestBrowserLocation(
           );
           return;
         }
-        resolve({ latitude, longitude, accuracyMeters: accuracy });
+        resolve({
+          latitude,
+          longitude,
+          accuracyMeters: accuracy,
+          capturedAt: new Date(position.timestamp).toISOString(),
+        });
       },
       (error) => {
         const code: BrowserLocationErrorCode =

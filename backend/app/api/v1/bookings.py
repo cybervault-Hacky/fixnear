@@ -21,11 +21,14 @@ from app.schemas.booking_management import (
     BookingAssignmentDecisionResponse,
     BookingAssignmentRequest,
     BookingCancelRequest,
+    BookingCompletionReviewRequest,
     BookingCreateRequest,
     BookingDetailResponse,
     BookingEscalationRequest,
     BookingListResponse,
+    BookingProgressCreateRequest,
     BookingQuoteCreateRequest,
+    BookingRescheduleRequest,
     BookingStatus,
     BookingTransitionRequest,
     BookingVisitResponse,
@@ -36,10 +39,12 @@ from app.schemas.booking_management import (
     QuoteDecisionRequest,
 )
 from app.services.booking_management import (
+    add_booking_progress,
     assign_booking,
     cancel_booking,
     create_booking,
     create_booking_attachment_intent,
+    create_technician_attachment_intent,
     create_booking_quote,
     create_customer_address,
     decide_assignment,
@@ -52,6 +57,8 @@ from app.services.booking_management import (
     list_eligible_technicians,
     list_technician_bookings,
     read_booking_detail,
+    reschedule_booking,
+    review_booking_completion,
     transition_technician_booking,
     update_booking_escalation,
     update_booking_visit,
@@ -206,6 +213,65 @@ def cancel_customer_booking(
 
 
 @customer_router.post(
+    '/bookings/{booking_id}/completion-review', response_model=BookingDetailResponse
+)
+def review_customer_booking_completion(
+    booking_id: UUID,
+    request: BookingCompletionReviewRequest,
+    actor: CustomerActor,
+    session: DatabaseSession,
+    idempotency_key: IdempotencyKey,
+) -> BookingDetailResponse:
+    result_id = execute_idempotent(
+        session,
+        actor=actor,
+        operation='customer.booking.completion-review',
+        key=idempotency_key,
+        payload={'booking_id': str(booking_id), **request.model_dump(mode='json')},
+        resource_type='booking',
+        mutation=lambda: review_booking_completion(
+            session,
+            actor=actor,
+            booking_id=booking_id,
+            request=request,
+        ),
+    )
+    return _booking_detail_response(
+        session, actor=actor, booking_id=result_id, viewer='customer'
+    )
+
+
+@customer_router.post(
+    '/bookings/{booking_id}/reschedule', response_model=BookingDetailResponse
+)
+def reschedule_customer_booking(
+    booking_id: UUID,
+    request: BookingRescheduleRequest,
+    actor: CustomerActor,
+    session: DatabaseSession,
+    idempotency_key: IdempotencyKey,
+) -> BookingDetailResponse:
+    result_id = execute_idempotent(
+        session,
+        actor=actor,
+        operation='customer.booking.reschedule',
+        key=idempotency_key,
+        payload={'booking_id': str(booking_id), **request.model_dump(mode='json')},
+        resource_type='booking',
+        mutation=lambda: reschedule_booking(
+            session,
+            actor=actor,
+            booking_id=booking_id,
+            request=request,
+            actor_kind='customer',
+        ),
+    )
+    return _booking_detail_response(
+        session, actor=actor, booking_id=result_id, viewer='customer'
+    )
+
+
+@customer_router.post(
     '/bookings/{booking_id}/quotes/{quote_id}/decision',
     response_model=BookingDetailResponse,
 )
@@ -310,7 +376,7 @@ def respond_to_assignment(
         actor=actor,
         operation='technician.booking.assignment-decision',
         key=idempotency_key,
-        payload={'booking_id': str(booking_id), **request.model_dump(mode='json')},
+        payload={'booking_id': str(booking_id), **{k: v for k, v in request.model_dump(mode='json').items() if k != 'rejection_reason' or v is not None}},
         resource_type='booking',
         mutation=lambda: decide_assignment(
             session,
@@ -352,6 +418,63 @@ def transition_technician_work(
         ),
     )
     return _booking_detail_response(session, actor=actor, booking_id=result_id, viewer='technician')
+
+
+@technician_router.post(
+    '/{booking_id}/progress', response_model=BookingDetailResponse
+)
+def record_technician_booking_progress(
+    booking_id: UUID,
+    request: BookingProgressCreateRequest,
+    actor: TechnicianActor,
+    session: DatabaseSession,
+    idempotency_key: IdempotencyKey,
+) -> BookingDetailResponse:
+    result_id = execute_idempotent(
+        session,
+        actor=actor,
+        operation='technician.booking.progress',
+        key=idempotency_key,
+        payload={'booking_id': str(booking_id), **request.model_dump(mode='json')},
+        resource_type='booking',
+        mutation=lambda: add_booking_progress(
+            session,
+            actor=actor,
+            booking_id=booking_id,
+            request=request,
+        ),
+    )
+    return _booking_detail_response(
+        session, actor=actor, booking_id=result_id, viewer='technician'
+    )
+
+
+@technician_router.post(
+    '/{booking_id}/attachments/upload-intents',
+    response_model=AttachmentUploadIntentResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def prepare_technician_attachment_upload(
+    booking_id: UUID,
+    request: AttachmentUploadIntentRequest,
+    actor: TechnicianActor,
+    session: DatabaseSession,
+    storage: Annotated[
+        BookingAttachmentStorage | None,
+        Depends(get_booking_attachment_storage),
+    ],
+) -> AttachmentUploadIntentResponse:
+    result = create_technician_attachment_intent(
+        session,
+        actor=actor,
+        booking_id=booking_id,
+        original_filename=request.original_filename,
+        content_type=request.content_type,
+        size_bytes=request.size_bytes,
+        storage=storage,
+    )
+    session.commit()
+    return AttachmentUploadIntentResponse.model_validate(result)
 
 
 @technician_router.put('/{booking_id}/visit', response_model=BookingVisitResponse)
@@ -510,6 +633,36 @@ def assign_admin_booking(
         ),
     )
     return _booking_detail_response(session, actor=actor, booking_id=result_id, viewer='admin')
+
+
+@admin_router.post(
+    '/{booking_id}/reschedule', response_model=BookingDetailResponse
+)
+def reschedule_admin_booking(
+    booking_id: UUID,
+    request: BookingRescheduleRequest,
+    actor: AdminActor,
+    session: DatabaseSession,
+    idempotency_key: IdempotencyKey,
+) -> BookingDetailResponse:
+    result_id = execute_idempotent(
+        session,
+        actor=actor,
+        operation='admin.booking.reschedule',
+        key=idempotency_key,
+        payload={'booking_id': str(booking_id), **request.model_dump(mode='json')},
+        resource_type='booking',
+        mutation=lambda: reschedule_booking(
+            session,
+            actor=actor,
+            booking_id=booking_id,
+            request=request,
+            actor_kind='admin',
+        ),
+    )
+    return _booking_detail_response(
+        session, actor=actor, booking_id=result_id, viewer='admin'
+    )
 
 
 @admin_router.post('/{booking_id}/cancel', response_model=BookingDetailResponse)

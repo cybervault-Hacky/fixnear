@@ -191,11 +191,15 @@ test('granted device geolocation is used only for the explicit nearby search', a
       value: {
         getCurrentPosition(
           success: (value: {
+            timestamp: number;
             coords: { latitude: number; longitude: number; accuracy: number };
           }) => void,
         ) {
           window.geolocationCalls += 1;
-          success({ coords: { latitude: 0.123, longitude: 0.456, accuracy: 20 } });
+          success({
+            timestamp: Date.now(),
+            coords: { latitude: 0.123, longitude: 0.456, accuracy: 20 },
+          });
         },
       },
     });

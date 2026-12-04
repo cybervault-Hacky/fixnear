@@ -1,0 +1,51 @@
+
+Running 10 tests using 1 worker
+
+  ✓   1 [chromium] › e2e/phase8-real-matching.spec.ts:129:3 › @phase8 real booking review matching decline accept privacy and axe at 320px (14.2s)
+  ✓   2 [chromium] › e2e/phase8-real-matching.spec.ts:129:3 › @phase8 real booking review matching decline accept privacy and axe at 390px (13.6s)
+  ✓   3 [chromium] › e2e/phase8-real-matching.spec.ts:129:3 › @phase8 real booking review matching decline accept privacy and axe at 768px (13.9s)
+  ✓   4 [chromium] › e2e/phase8-real-matching.spec.ts:129:3 › @phase8 real booking review matching decline accept privacy and axe at 1440px (16.0s)
+  ✓   5 [chromium] › e2e/phase8-real-matching.spec.ts:275:3 › @phase8 real concurrent BFF accepts same booking (3.5s)
+  ✓   6 [chromium] › e2e/phase8-real-matching.spec.ts:275:3 › @phase8 real concurrent BFF accepts overlapping bookings (3.9s)
+  ✘   7 [chromium] › e2e/phase9-homepassport.spec.ts:14:3 › @phase9 real household appliance seller warranty and private history at 320px (12.6s)
+  ✓   8 [chromium] › e2e/phase9-homepassport.spec.ts:14:3 › @phase9 real household appliance seller warranty and private history at 390px (9.1s)
+  ✓   9 [chromium] › e2e/phase9-homepassport.spec.ts:14:3 › @phase9 real household appliance seller warranty and private history at 768px (8.7s)
+  ✓  10 [chromium] › e2e/phase9-homepassport.spec.ts:14:3 › @phase9 real household appliance seller warranty and private history at 1440px (10.4s)
+
+
+  1) [chromium] › e2e/phase9-homepassport.spec.ts:14:3 › @phase9 real household appliance seller warranty and private history at 320px 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Warranty update history' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Warranty update history' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Warranty update history' })
+
+
+      94 |     await expect(card.getByText('Expires within 30 days')).toBeVisible();
+      95 |     await card.getByRole('link').click();
+    > 96 |     await expect(page.getByRole('heading', { name: 'Warranty update history' })).toBeVisible();
+         |                                                                                  ^
+      97 |     await expect(page.getByText('No earlier updates recorded.', { exact: true })).toBeVisible();
+      98 |     await audit();
+      99 |     await page.getByRole('button', { name: /Edit/ }).first().click();
+        at /home/user/fixnear/frontend/e2e/phase9-homepassport.spec.ts:96:82
+
+    Error Context: ../../../../tmp/fixnear-phase12-close/matching-results/phase9-homepassport--phase-e271c-nd-private-history-at-320px-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/fixnear-phase12-close/matching-results/phase9-homepassport--phase-e271c-nd-private-history-at-320px-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/fixnear-phase12-close/matching-results/phase9-homepassport--phase-e271c-nd-private-history-at-320px-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › e2e/phase9-homepassport.spec.ts:14:3 › @phase9 real household appliance seller warranty and private history at 320px 
+  9 passed (1.8m)

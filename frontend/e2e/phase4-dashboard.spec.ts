@@ -106,7 +106,7 @@ test('real cross-customer isolation ignores browser customer IDs and hides sensi
     for (const [index, context] of contexts.entries()) {
       await customerSession(context, index ? 'other' : 'customer');
       const response = await context.request.get(
-        'http://127.0.0.1:3000/api/backend/v1/customer/dashboard?customer_id=other',
+        'https://127.0.0.1:3000/api/backend/v1/customer/dashboard?customer_id=other',
       );
       expect(response.status()).toBe(200);
       expect(response.headers()['cache-control']).toContain('no-store');
@@ -164,7 +164,7 @@ test('real customer navigation reaches existing bookings, records, account and c
       .getByRole('link', { name: new RegExp(`^${name}`, 'i') })
       .first()
       .click();
-    await expect(page).toHaveURL(`http://127.0.0.1:3000${path}`);
+    await expect(page).toHaveURL(`https://127.0.0.1:3000${path}`);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   }
   await page.goto('/dashboard');

@@ -1,6 +1,10 @@
 """Version 1 API router collection."""
 
 from fastapi import APIRouter
+from app.api.v1.booking_communication import router as communication_router
+from app.api.v1.technician_presence import router as presence_router
+
+from app.api.v1.technician_jobs import router as technician_jobs_router
 
 from app.api.v1.accounts import customer_router, technician_router
 from app.api.v1.accounts import router as accounts_router
@@ -68,3 +72,9 @@ router.include_router(technician_bookings_router)
 router.include_router(admin_bookings_router)
 router.include_router(customer_homepassport_router)
 router.include_router(admin_homepassport_router)
+
+router.include_router(technician_jobs_router)
+
+router.include_router(presence_router)
+
+router.include_router(communication_router)

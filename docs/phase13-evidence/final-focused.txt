@@ -1,0 +1,10 @@
+
+Running 5 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/phase13-location.spec.ts:59:1 › Phase13 real scoped consent stale fixes privacy health stop and terminal cleanup (10.8s)
+  ✓  2 [chromium] › e2e/phase8-bookings.spec.ts:1721:3 › Phase13 foreground consent denied GPS map fallback and accessibility 320 (2.3s)
+  ✓  3 [chromium] › e2e/phase8-bookings.spec.ts:1721:3 › Phase13 foreground consent denied GPS map fallback and accessibility 390 (3.1s)
+  ✓  4 [chromium] › e2e/phase8-bookings.spec.ts:1721:3 › Phase13 foreground consent denied GPS map fallback and accessibility 768 (2.6s)
+  ✓  5 [chromium] › e2e/phase8-bookings.spec.ts:1721:3 › Phase13 foreground consent denied GPS map fallback and accessibility 1440 (2.8s)
+
+  5 passed (22.8s)

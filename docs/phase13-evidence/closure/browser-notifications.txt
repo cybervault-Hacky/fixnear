@@ -1,0 +1,10 @@
+
+Running 5 tests using 1 worker
+
+  ✓  1 e2e/phase11-notifications.spec.ts:83:3 › real persisted live notifications, read state, reconnect and all-role accessibility at 320 (28.0s)
+  ✓  2 e2e/phase11-notifications.spec.ts:83:3 › real persisted live notifications, read state, reconnect and all-role accessibility at 390 (28.5s)
+  ✓  3 e2e/phase11-notifications.spec.ts:83:3 › real persisted live notifications, read state, reconnect and all-role accessibility at 768 (28.0s)
+  ✓  4 e2e/phase11-notifications.spec.ts:83:3 › real persisted live notifications, read state, reconnect and all-role accessibility at 1440 (29.5s)
+  ✓  5 e2e/phase11-notifications.spec.ts:172:1 › periodic refresh recovers committed updates when EventSource is unavailable (19.2s)
+
+  5 passed (2.2m)

@@ -4,6 +4,7 @@ export type BookingStatus =
   | 'requested'
   | 'assigned'
   | 'accepted'
+  | 'preparing'
   | 'inspection_pending'
   | 'quote_pending'
   | 'quote_rejected'
@@ -12,6 +13,9 @@ export type BookingStatus =
   | 'completed'
   | 'cancelled';
 export type BookingEscalationStatus = 'normal' | 'escalated' | 'resolved';
+export type CompletionState =
+  'not_submitted' | 'pending_confirmation' | 'confirmed' | 'issue_reported';
+export type IssueCategory = 'incomplete_work' | 'quality_concern' | 'damage_or_safety' | 'other';
 export type QuoteStatus = 'pending' | 'approved' | 'rejected' | 'superseded' | 'expired';
 export type QuoteLineType = 'inspection' | 'labour' | 'part' | 'additional_fee' | 'tax';
 
@@ -99,6 +103,7 @@ export type BookingSummary = {
   service_slug: string;
   service_title: string;
   status: BookingStatus;
+  completion_state: CompletionState;
   preferred_date: string;
   preferred_start: string;
   preferred_end: string;
@@ -128,6 +133,61 @@ export type BookingVisit = {
   live_tracking_status: 'unavailable';
 };
 
+export type BookingEvidence = {
+  attachment_id: string;
+  original_filename: string;
+  content_type: string;
+  size_bytes: number;
+  status: string;
+};
+export type BookingIssueReport = {
+  id: string;
+  category: IssueCategory;
+  details: string;
+  state: 'open' | 'resolved' | 'closed';
+  created_at: string;
+};
+export type BookingCompletion = {
+  id: string;
+  state: 'pending_customer' | 'confirmed' | 'issue_reported';
+  note: string | null;
+  submitted_by_user_id: string;
+  submitted_by_name: string | null;
+  submitted_at: string;
+  reviewed_by_user_id: string | null;
+  reviewed_at: string | null;
+  review_note: string | null;
+  evidence: BookingEvidence[];
+  issue: BookingIssueReport | null;
+};
+export type BookingProgressUpdate = {
+  id: string;
+  note: string;
+  author_user_id: string;
+  author_name: string | null;
+  created_at: string;
+  evidence: BookingEvidence[];
+};
+export type BookingReschedule = {
+  id: string;
+  actor_user_id: string | null;
+  actor_role: 'customer' | 'technician' | 'admin';
+  previous_date: string;
+  previous_start: string;
+  previous_end: string;
+  previous_timezone: string;
+  new_date: string;
+  new_start: string;
+  new_end: string;
+  new_timezone: string;
+  reason: string;
+  created_at: string;
+};
+export type BookingServiceRecord = {
+  appliance_id: string;
+  service_history_id: string;
+};
+
 export type BookingDetail = BookingSummary & {
   appliance?: { name: string; category: string; brand: string; model_number: string } | null;
   customer_user_id: string;
@@ -137,10 +197,17 @@ export type BookingDetail = BookingSummary & {
   location_access_limited: boolean;
   problem_description: string;
   cancellation_reason: string | null;
+  cancelled_at: string | null;
+  cancelled_by_user_id: string | null;
+  cancelled_by_role: 'customer' | 'technician' | 'admin' | null;
   escalation_reason: string | null;
   visit: BookingVisit | null;
   quotes: BookingQuote[];
   events: BookingEvent[];
+  completion: BookingCompletion | null;
+  progress_updates: BookingProgressUpdate[];
+  reschedules: BookingReschedule[];
+  service_record: BookingServiceRecord | null;
 };
 
 export type BookingList = { items: BookingSummary[]; total: number };
@@ -226,6 +293,41 @@ export async function cancelCustomerBooking(id: string, reason: string, key: str
   );
 }
 
+export async function reviewCustomerCompletion(
+  id: string,
+  body:
+    | { decision: 'confirm'; note?: string | null }
+    | { decision: 'report_issue'; note: string; category: IssueCategory },
+  key: string,
+) {
+  return apiRequest<BookingDetail>(
+    `customer/bookings/${encodeURIComponent(id)}/completion-review`,
+    createIdempotentRequest('POST', body, key),
+  );
+}
+
+export type RescheduleInput = {
+  preferred_date: string;
+  preferred_start: string;
+  preferred_end: string;
+  timezone_name: string;
+  reason: string;
+};
+
+export async function rescheduleCustomerBooking(id: string, body: RescheduleInput, key: string) {
+  return apiRequest<BookingDetail>(
+    `customer/bookings/${encodeURIComponent(id)}/reschedule`,
+    createIdempotentRequest('POST', body, key),
+  );
+}
+
+export async function rescheduleAdminBooking(id: string, body: RescheduleInput, key: string) {
+  return apiRequest<BookingDetail>(
+    `admin/bookings/${encodeURIComponent(id)}/reschedule`,
+    createIdempotentRequest('POST', body, key),
+  );
+}
+
 export async function decideCustomerQuote(
   bookingId: string,
   quoteId: string,
@@ -255,22 +357,54 @@ export async function respondToAssignment(
   decision: 'accept' | 'decline',
   note: string,
   key: string,
+  rejectionReason?: string,
 ) {
   return apiRequest<{ booking_id: string; decision: 'accept' | 'decline'; status: BookingStatus }>(
     `technician/bookings/${encodeURIComponent(id)}/assignment-decision`,
-    createIdempotentRequest('POST', { decision, note: note || null }, key),
+    createIdempotentRequest(
+      'POST',
+      {
+        decision,
+        note: note || null,
+        ...(decision === 'decline' && rejectionReason ? { rejection_reason: rejectionReason } : {}),
+      },
+      key,
+    ),
   );
 }
 
+export type TechnicianTransitionAction =
+  'start_preparation' | 'start_inspection' | 'start_work' | 'complete';
+
 export async function transitionTechnicianBooking(
   id: string,
-  action: 'start_inspection' | 'start_work' | 'complete',
+  action: TechnicianTransitionAction,
   note: string,
   key: string,
+  attachmentIds: string[] = [],
 ) {
   return apiRequest<BookingDetail>(
     `technician/bookings/${encodeURIComponent(id)}/transitions`,
-    createIdempotentRequest('POST', { action, note: note || null }, key),
+    createIdempotentRequest(
+      'POST',
+      { action, note: note || null, attachment_ids: attachmentIds },
+      key,
+    ),
+  );
+}
+
+export async function recordTechnicianProgress(
+  id: string,
+  body: { note: string; attachment_ids?: string[] },
+  key: string,
+) {
+  return apiRequest<BookingDetail>(
+    `technician/bookings/${encodeURIComponent(id)}/progress`,
+    createIdempotentRequest(
+      'POST',
+      { note: body.note, attachment_ids: body.attachment_ids ?? [] },
+      key,
+    ),
   );
 }
 
@@ -376,6 +510,21 @@ export async function prepareBookingAttachmentUpload(
     expires_at: string;
   }>(
     `customer/bookings/${encodeURIComponent(id)}/attachments/upload-intents`,
+    jsonRequest('POST', body),
+  );
+}
+
+export async function prepareTechnicianBookingAttachmentUpload(
+  id: string,
+  body: { original_filename: string; content_type: string; size_bytes: number },
+) {
+  return apiRequest<{
+    attachment_id: string;
+    upload_url: string;
+    headers: Record<string, string>;
+    expires_at: string;
+  }>(
+    `technician/bookings/${encodeURIComponent(id)}/attachments/upload-intents`,
     jsonRequest('POST', body),
   );
 }

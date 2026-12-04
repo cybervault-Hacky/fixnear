@@ -1,0 +1,25 @@
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001_user_management, Create the application identity, role, profile, and audit foundation.
+INFO  [alembic.runtime.migration] Running upgrade 0001_user_management -> 0002_service_technician, Add managed service catalog and private technician management.
+INFO  [alembic.runtime.migration] Running upgrade 0002_service_technician -> 0003_service_catalog_audit, Add append-only audit metadata for privileged catalog changes.
+INFO  [alembic.runtime.migration] Running upgrade 0003_service_catalog_audit -> 0004_booking_pricelock, Add customer bookings, assignment history, PriceLock quotes, and idempotency.
+INFO  [alembic.runtime.migration] Running upgrade 0004_booking_pricelock -> 0005_location_visits, Add approximate service-area discovery, private coordinates, and visit status foundation.
+INFO  [alembic.runtime.migration] Running upgrade 0005_location_visits -> 0006_homepassport, Add HomePassport appliances, service history, parts, warranties, and claims.
+INFO  [alembic.runtime.migration] Running upgrade 0006_homepassport -> 0007_operations, Add reviews, support tickets, and operations audit.
+INFO  [alembic.runtime.migration] Running upgrade 0007_operations -> 0008_technician_phone, Add a private technician contact phone.
+INFO  [alembic.runtime.migration] Running upgrade 0008_technician_phone -> 0009_simulated_intent, Add non-charging simulated payment intent drafts.
+INFO  [alembic.runtime.migration] Running upgrade 0009_simulated_intent -> 0010_simulated_attempt, Add pending-only simulated attempts.
+INFO  [alembic.runtime.migration] Running upgrade 0010_simulated_attempt -> 0011_mock_webhooks, Durable verified mock events and non-financial attempt outcomes.
+INFO  [alembic.runtime.migration] Running upgrade 0011_mock_webhooks -> 0012_simulated_ledger, Disconnected simulated journals with immutable, balanced posted records.
+INFO  [alembic.runtime.migration] Running upgrade 0012_simulated_ledger -> 0013_booking_location_sharing, Add explicit booking-scoped technician location sharing.
+INFO  [alembic.runtime.migration] Running upgrade 0013_booking_location_sharing -> 0014_in_app_notifications, Add owner-scoped in-app booking notifications.
+INFO  [alembic.runtime.migration] Running upgrade 0014_in_app_notifications -> 0015_notification_delivery, Durable simulated/in-app delivery work and attempt history.
+INFO  [alembic.runtime.migration] Running upgrade 0015_notification_delivery -> 0016_private_media, Extend existing document and booking metadata without duplicating records.
+INFO  [alembic.runtime.migration] Running upgrade 0016_private_media -> 0017_marketplace_operations, Operational refund review, coverage switches and operational notification sources.
+INFO  [alembic.runtime.migration] Running upgrade 0017_marketplace_operations -> 0018_operations_boolean_default, Normalize the audit visibility default without changing stored values.
+INFO  [alembic.runtime.migration] Running upgrade 0018_operations_boolean_default -> 0019_auth_sessions_language, Durable hashed logout revocation and explicit technician language preference.
+INFO  [alembic.runtime.migration] Running upgrade 0019_auth_sessions_language -> 0020_booking_matching, Persist expiring booking matching rounds and technician invitations.
+INFO  [alembic.runtime.migration] Running upgrade 0020_booking_matching -> 0021_household_seller_warranty, Owner household profile and explicit seller warranties.
+INFO  [alembic.runtime.migration] Running upgrade 0021_household_seller_warranty -> 0022_booking_lifecycle, Complete customer/technician booking lifecycle, confirmation and reschedule history.
+INFO  [alembic.runtime.migration] Running upgrade 0022_booking_lifecycle -> 0023_technician_jobs, Structured invitation rejection and technician operational review requests.

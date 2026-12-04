@@ -85,10 +85,15 @@ def respond(
         actor=actor,
         operation="technician.match-offer.decision",
         key=key,
-        payload={"offer_id": str(offer_id), "decision": request.decision},
+        payload={"offer_id": str(offer_id), **request.model_dump(exclude_none=True)},
         resource_type="match_offer",
         mutation=lambda: service.decide_offer(
-            session, actor, offer_id, request.decision
+            session,
+            actor,
+            offer_id,
+            request.decision,
+            request.rejection_reason,
+            request.rejection_note,
         ),
     )
     offer = session.get(BookingMatchOffer, result)
@@ -98,3 +103,16 @@ def respond(
         state=offer.state,
         booking_id=offer.booking_id if offer.state == "accepted" else None,
     )
+
+
+@router.get("/technician/job-requests/history", response_model=list[OfferResponse])
+def offer_history(
+    actor: Technician,
+    session: DB,
+    limit: Annotated[int, Query(ge=1, le=50)] = 25,
+    offset: Annotated[int, Query(ge=0, le=100000)] = 0,
+) -> list[OfferResponse]:
+    return [
+        OfferResponse.model_validate(item)
+        for item in service.offer_history(session, actor, limit=limit, offset=offset)
+    ]

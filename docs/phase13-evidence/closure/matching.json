@@ -1,0 +1,489 @@
+{
+  "config": {
+    "argv": [
+      "/usr/local/bin/node",
+      "/home/user/fixnear/frontend/node_modules/.bin/playwright",
+      "test",
+      "-c",
+      "/tmp/fixnear-phase13-closure/acceptance.config.cjs",
+      "phase8-real-matching",
+      "phase9-homepassport",
+      "--reporter=list,json",
+      "--output",
+      "/tmp/fixnear-phase13-closure/results-matching"
+    ],
+    "configFile": "/tmp/fixnear-phase13-closure/acceptance.config.cjs",
+    "rootDir": "/home/user/fixnear/frontend/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/tmp/fixnear-phase13-closure/results-matching",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/user/fixnear/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/tmp/fixnear-phase13-closure/results-matching",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/home/user/fixnear/frontend/e2e",
+        "snapshotDir": "/home/user/fixnear/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 120000,
+        "use": {
+          "baseURL": "https://localhost:3443",
+          "ignoreHTTPSErrors": false,
+          "timezoneId": "UTC",
+          "trace": "retain-on-failure",
+          "launchOptions": {
+            "executablePath": "/tmp/chromium",
+            "args": [
+              "--no-sandbox"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "phase8-real-matching.spec.ts",
+      "file": "phase8-real-matching.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "@phase8 real booking review matching decline accept privacy and axe at 320px",
+          "ok": true,
+          "tags": [
+            "phase8"
+          ],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 15491,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T18:32:01.461Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d9186f0aff064d560363-b80f740469d9e57881ec",
+          "file": "phase8-real-matching.spec.ts",
+          "line": 129,
+          "column": 3
+        },
+        {
+          "title": "@phase8 real booking review matching decline accept privacy and axe at 390px",
+          "ok": true,
+          "tags": [
+            "phase8"
+          ],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 14799,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T18:32:17.067Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d9186f0aff064d560363-edf1f5e933764c404ec1",
+          "file": "phase8-real-matching.spec.ts",
+          "line": 129,
+          "column": 3
+        },
+        {
+          "title": "@phase8 real booking review matching decline accept privacy and axe at 768px",
+          "ok": true,
+          "tags": [
+            "phase8"
+          ],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 14865,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T18:32:31.878Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d9186f0aff064d560363-8a3f7a9da6f3f4d6d1b9",
+          "file": "phase8-real-matching.spec.ts",
+          "line": 129,
+          "column": 3
+        },
+        {
+          "title": "@phase8 real booking review matching decline accept privacy and axe at 1440px",
+          "ok": true,
+          "tags": [
+            "phase8"
+          ],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 16187,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T18:32:46.761Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d9186f0aff064d560363-561232bcc0b0ec0864ab",
+          "file": "phase8-real-matching.spec.ts",
+          "line": 129,
+          "column": 3
+        },
+        {
+          "title": "@phase8 real concurrent BFF accepts same booking",
+          "ok": true,
+          "tags": [
+            "phase8"
+          ],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3485,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T18:33:02.983Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d9186f0aff064d560363-bbf625de800da1e34f62",
+          "file": "phase8-real-matching.spec.ts",
+          "line": 275,
+          "column": 3
+        },
+        {
+          "title": "@phase8 real concurrent BFF accepts overlapping bookings",
+          "ok": true,
+          "tags": [
+            "phase8"
+          ],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3705,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T18:33:06.480Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d9186f0aff064d560363-0f47dc0ab0cf2f005298",
+          "file": "phase8-real-matching.spec.ts",
+          "line": 275,
+          "column": 3
+        }
+      ]
+    },
+    {
+      "title": "phase9-homepassport.spec.ts",
+      "file": "phase9-homepassport.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "@phase9 real household appliance seller warranty and private history at 320px",
+          "ok": true,
+          "tags": [
+            "phase9"
+          ],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8015,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T18:33:10.209Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8478c28a075951c26d0c-00853e7c1a5053dadfaa",
+          "file": "phase9-homepassport.spec.ts",
+          "line": 14,
+          "column": 3
+        },
+        {
+          "title": "@phase9 real household appliance seller warranty and private history at 390px",
+          "ok": true,
+          "tags": [
+            "phase9"
+          ],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8388,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T18:33:18.242Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8478c28a075951c26d0c-80f80017706d35fad36b",
+          "file": "phase9-homepassport.spec.ts",
+          "line": 14,
+          "column": 3
+        },
+        {
+          "title": "@phase9 real household appliance seller warranty and private history at 768px",
+          "ok": true,
+          "tags": [
+            "phase9"
+          ],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8737,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T18:33:26.652Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8478c28a075951c26d0c-d4465875b925c78d75c2",
+          "file": "phase9-homepassport.spec.ts",
+          "line": 14,
+          "column": 3
+        },
+        {
+          "title": "@phase9 real household appliance seller warranty and private history at 1440px",
+          "ok": true,
+          "tags": [
+            "phase9"
+          ],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9902,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T18:33:35.405Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8478c28a075951c26d0c-082342620212db3a1ae7",
+          "file": "phase9-homepassport.spec.ts",
+          "line": 14,
+          "column": 3
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-03T18:32:00.638Z",
+    "duration": 104831.706,
+    "expected": 10,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

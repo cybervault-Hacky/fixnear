@@ -70,6 +70,18 @@ def audit(
     )
 
 
+BOOKING_MEDIA_STATUSES = {
+    "accepted",
+    "preparing",
+    "inspection_pending",
+    "quote_pending",
+    "quote_rejected",
+    "approved",
+    "in_progress",
+    "completed",
+}
+
+
 def authorize(
     session: Session,
     actor: AppUser,
@@ -88,7 +100,14 @@ def authorize(
     if item is None or item.status == "deleted":
         raise error(404, "File not found.")
     roles = {role.role_code for role in actor.roles}
-    owner = item.owner_user_id if kind == "documents" else item.uploaded_by_user_id
+    booking = session.get(Booking, item.booking_id) if kind == "attachments" else None
+    owner = (
+        item.owner_user_id
+        if kind == "documents"
+        else (booking.customer_user_id if booking else None)
+    )
+    # Upload authorship is not ownership of the customer's booking. A mixed-role
+    # technician must not retain access to old evidence after reassignment.
     allowed = "customer" in roles and owner == actor.id
     if not write and "admin" in roles:
         # Admin document inspection is limited to claim evidence. Booking staff may
@@ -102,6 +121,7 @@ def authorize(
         allowed |= bool(
             booking
             and booking.assigned_technician_user_id == actor.id
+            and booking.status in BOOKING_MEDIA_STATUSES
             and profile
             and profile.verification_status == "approved"
         )

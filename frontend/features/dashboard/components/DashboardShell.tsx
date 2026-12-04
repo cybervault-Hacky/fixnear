@@ -1,5 +1,7 @@
 'use client';
 
+import { UnreadNotifications } from '@/features/notifications/components/UnreadNotifications';
+
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowUpRight,
@@ -286,6 +288,7 @@ export function DashboardFrame({
             className="mx-auto w-full max-w-[1540px] px-4 py-6 outline-none sm:px-6 sm:py-8 lg:px-8 lg:py-10 xl:px-10"
           >
             {accountLinked ? null : <DemoDataNotice />}
+            {customer && <UnreadNotifications href="/dashboard/notifications" />}
             <PageEntrance>{children}</PageEntrance>
           </main>
 

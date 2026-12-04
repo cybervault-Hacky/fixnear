@@ -1,0 +1,9 @@
+
+Running 4 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/location-discovery.spec.ts:90:1 › manual area discovery switches between list and schematic map on a narrow Android-sized viewport (7.8s)
+  ✓  2 [chromium] › e2e/location-discovery.spec.ts:158:1 › device geolocation is requested only after a tap and denied permission falls back to manual search (1.7s)
+  ✓  3 [chromium] › e2e/location-discovery.spec.ts:185:1 › granted device geolocation is used only for the explicit nearby search (1.8s)
+  ✓  4 [chromium] › e2e/location-discovery.spec.ts:243:1 › unavailable browser geolocation leaves manual area and PIN search usable (1.7s)
+
+  4 passed (16.4s)

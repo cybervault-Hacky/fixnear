@@ -1,0 +1,17 @@
+
+Running 12 tests using 1 worker
+
+  ✓   1 e2e/phase2-homepage.spec.ts:133:1 › actual local BFF reaches FastAPI catalog and search without interception (1.6s)
+  ✓   2 e2e/phase7-management.spec.ts:49:3 › @phase7 admin catalog and queue fit 320px with accessible controls (2.9s)
+  ✓   3 e2e/phase7-management.spec.ts:49:3 › @phase7 admin catalog and queue fit 390px with accessible controls (2.8s)
+  ✓   4 e2e/phase7-management.spec.ts:49:3 › @phase7 admin catalog and queue fit 768px with accessible controls (3.0s)
+  ✓   5 e2e/phase7-management.spec.ts:49:3 › @phase7 admin catalog and queue fit 1440px with accessible controls (3.6s)
+  ✓   6 e2e/phase7-management.spec.ts:79:1 › @phase7 admin creates edits activates and deactivates real catalog records with audit (3.5s)
+  ✓   7 e2e/phase7-management.spec.ts:144:1 › @phase7 unavailable catalog and queue retry without substituting fixtures (1.8s)
+  ✓   8 e2e/phase7-management.spec.ts:170:3 › @phase7 customer cannot modify the catalog or read admin dossiers (684ms)
+  ✓   9 e2e/phase7-management.spec.ts:170:3 › @phase7 technician cannot modify the catalog or read admin dossiers (516ms)
+  ✓  10 e2e/phase7-management.spec.ts:170:3 › @phase7 technician_inactive cannot modify the catalog or read admin dossiers (590ms)
+  ✓  11 e2e/phase7-management.spec.ts:188:1 › @phase7 real applicant submission admin review suspension and reactivation (2.3s)
+  ✓  12 e2e/phase7-management.spec.ts:275:1 › @phase7 queue pagination and review history controls request bounded pages (1.9s)
+
+  12 passed (26.3s)

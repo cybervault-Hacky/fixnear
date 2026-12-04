@@ -14,11 +14,19 @@ test('browser location resolves a foreground geolocation fix after the caller re
   const location = await requestBrowserLocation(
     mockGeolocation((success, _failure, requestOptions) => {
       options = requestOptions;
-      success({ coords: { latitude: 0.123, longitude: 0.456, accuracy: 18 } });
+      success({
+        timestamp: Date.UTC(2026, 11, 2),
+        coords: { latitude: 0.123, longitude: 0.456, accuracy: 18 },
+      });
     }),
   );
 
-  assert.deepEqual(location, { latitude: 0.123, longitude: 0.456, accuracyMeters: 18 });
+  assert.deepEqual(location, {
+    latitude: 0.123,
+    longitude: 0.456,
+    accuracyMeters: 18,
+    capturedAt: new Date(Date.UTC(2026, 11, 2)).toISOString(),
+  });
   assert.deepEqual(options, { enableHighAccuracy: true, maximumAge: 0, timeout: 10_000 });
 });
 
@@ -39,3 +47,29 @@ test('browser location reports unavailable hardware/data without inventing coord
     (error) => error instanceof BrowserLocationError && error.code === 'position_unavailable',
   );
 });
+
+test('foreground location preserves the device capture timestamp for server stale-fix validation', async () => {
+  const timestamp = Date.UTC(2026, 11, 2, 9, 30);
+  const location = await requestBrowserLocation(
+    mockGeolocation((success) =>
+      success({
+        timestamp,
+        coords: { latitude: 18.51, longitude: 73.85, accuracy: 25 },
+      }),
+    ),
+  );
+  assert.equal(location.capturedAt, new Date(timestamp).toISOString());
+});
+
+for (const timestamp of [undefined, NaN, Infinity, 0, -1, 1e100]) {
+  test(`foreground location rejects unusable capture timestamp ${String(timestamp)}`, async () => {
+    await assert.rejects(
+      requestBrowserLocation({
+        getCurrentPosition(success) {
+          success({ timestamp, coords: { latitude: 18.5, longitude: 73.8, accuracy: 20 } });
+        },
+      }),
+      (error) => error instanceof BrowserLocationError && error.code === 'position_unavailable',
+    );
+  });
+}

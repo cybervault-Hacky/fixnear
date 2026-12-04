@@ -1,0 +1,27 @@
+{
+  "width": 768,
+  "booking_id": "ed28fbf4-9341-4e7d-9451-25f958bbc9c6",
+  "booking_status": "completed",
+  "appliance_id": "e0cbdf4b-d8db-45bb-8230-df05da75ddfa",
+  "history_booking_id": "ed28fbf4-9341-4e7d-9451-25f958bbc9c6",
+  "history_appliance_id": "e0cbdf4b-d8db-45bb-8230-df05da75ddfa",
+  "history_source": "fixnear_verified",
+  "document_id": "9ecf5e04-38e1-4e00-a064-bd22f58d2148",
+  "document_appliance_id": "e0cbdf4b-d8db-45bb-8230-df05da75ddfa",
+  "document_warranty_id": "None",
+  "document_status": "available",
+  "provider": "local",
+  "stored_bytes": 2470,
+  "stored_sha256": "c6427c75d3b8a9122a7d9960e361eed43f5601f7334213ae424a2ace1f3abcb7",
+  "private_file_mode": "0o600",
+  "retrieved": {
+    "status": 200,
+    "bytes": 2470,
+    "sha256": "c6427c75d3b8a9122a7d9960e361eed43f5601f7334213ae424a2ace1f3abcb7",
+    "cache": "private, no-store, max-age=0"
+  },
+  "no_api_interception": true,
+  "strict_tls": true,
+  "denied_foreign_appliance_link": 422,
+  "denied_foreign_booking_link": 422
+}

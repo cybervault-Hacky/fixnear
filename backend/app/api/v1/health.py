@@ -34,7 +34,7 @@ def readiness_check():
                 .scalars()
                 .all()
             )
-            if revision != ["0021_household_seller_warranty"]:
+            if revision != ["0025_booking_communication"]:
                 raise RuntimeError("Schema not ready")
         if not get_settings().rate_limit_enabled:
             raise RuntimeError("Limiter disabled")

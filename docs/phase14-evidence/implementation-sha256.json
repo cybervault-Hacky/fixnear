@@ -1,0 +1,11 @@
+{
+  "backend/app/api/v1/booking_communication.py": "e519420c60e6e570f2a044a5827e7691201193b117ae9dc1f3d35732b3d588a2",
+  "backend/app/models/booking_communication.py": "5c6bf903bae9787911a02b10164cc282388a9c3d38cbe70d6fd49ef0498d4a93",
+  "backend/app/workers/communication_retention.py": "8b00f0d2a29ce3fe6e5ec197b1dbf433adcfda7a526d3d42feacd0b03e97d6e8",
+  "backend/migrations/versions/0025_booking_communication.py": "520689eb37de4dc2e6f8aa44eb91f5d8d3ea44f1d2b4691160429d849eb29099",
+  "backend/tests/test_phase14_communication.py": "dbd4ecff684ab9a9e6153188406eac625319436d10e5949d5fce2bada51e5541",
+  "frontend/features/communication/BookingConversation.tsx": "fd22cbe2b2fc4964370f2c5701533372e21701cf471e2526195a0679b5ce4fff",
+  "backend/app/db/session.py": "645a93f157592b75912bd67648faecc68c72a7aef0e47baeb80a514d85024cc6",
+  "frontend/e2e/phase14-communication.spec.ts": "bd9fd03a1f7a52a277712c3fc956ec74bfbb17f9bc149b49c7e1746755260171",
+  "docs/PHASE14_COMMUNICATION_POLICY.md": "f2d489273300f8ce169a809e896adebad0a54bfe4175534b63d45a0475a06e92"
+}

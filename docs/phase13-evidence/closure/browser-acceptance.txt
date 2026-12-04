@@ -1,0 +1,14 @@
+
+Running 6 tests using 1 worker
+
+  ✓  1 e2e/phase12-technician-jobs.spec.ts:100:3 › Phase12 real operational requests review reschedule reassignment privacy and axe 320 (1.5m)
+  ✓  2 e2e/phase12-technician-jobs.spec.ts:100:3 › Phase12 real operational requests review reschedule reassignment privacy and axe 390 (1.2m)
+  ✓  3 e2e/phase12-technician-jobs.spec.ts:100:3 › Phase12 real operational requests review reschedule reassignment privacy and axe 768 (1.3m)
+  ✓  4 e2e/phase12-technician-jobs.spec.ts:100:3 › Phase12 real operational requests review reschedule reassignment privacy and axe 1440 (1.3m)
+  ✓  5 e2e/phase12-technician-jobs.spec.ts:264:1 › Phase12 structured invitation rejection history idempotency and notification privacy (1.1m)
+
+  ✓  6 e2e/phase12-technician-jobs.spec.ts:318:1 › Phase12 expired invitation cannot be accepted through BFF and history stays private (1.1m)
+
+  Slow test file: e2e/phase12-technician-jobs.spec.ts (7.4m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  6 passed (7.5m)
