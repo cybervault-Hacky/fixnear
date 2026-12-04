@@ -12,6 +12,16 @@ from app.core.config import get_settings
 BACKEND_ROOT = Path(__file__).resolve().parents[1]
 ALEMBIC_CONFIG = BACKEND_ROOT / "alembic.ini"
 EXPECTED_TABLES = {
+    "booking_messages",
+    "communication_reports",
+    "technician_job_reports",
+    "technician_presence",
+    "booking_completion_evidence",
+    "booking_completions",
+    "booking_issue_reports",
+    "booking_progress_evidence",
+    "booking_progress_updates",
+    "booking_reschedules",
     "warranty_revisions",
     "household_profiles",
     "booking_matching",

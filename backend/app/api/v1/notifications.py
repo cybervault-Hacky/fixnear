@@ -5,6 +5,10 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import StreamingResponse
+from app.auth.dependencies import get_current_identity
+from app.auth.tokens import VerifiedIdentity
+from app.services.notification_stream import frames
 from pydantic import BaseModel, ConfigDict, StrictBool
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
@@ -99,6 +103,24 @@ def list_notifications(
     )
 
 
+@router.get("/stream")
+def stream_notifications(
+    actor: Actor,
+    session: DB,
+    identity: Annotated[VerifiedIdentity, Depends(get_current_identity)],
+):
+    # Authentication is checked before response headers and on every frame.
+    return StreamingResponse(
+        frames(session, identity),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "private, no-store",
+            "X-Accel-Buffering": "no",
+            "Vary": "Authorization",
+        },
+    )
+
+
 @router.get("/preferences")
 def get_preferences(actor: Actor, session: DB) -> dict[str, bool]:
     stored = {
@@ -123,6 +145,7 @@ def set_preference(
         raise HTTPException(
             status_code=422, detail="Security alerts cannot be disabled."
         )
+    session.scalar(select(AppUser.id).where(AppUser.id == actor.id).with_for_update())
     item = session.scalar(
         select(NotificationPreference)
         .where(

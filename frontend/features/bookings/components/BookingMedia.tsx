@@ -4,7 +4,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { FileText } from 'lucide-react';
 import { DashboardCard } from '@/features/dashboard/components/DashboardCard';
 import { apiRequest } from '@/lib/api/client';
-import { prepareBookingAttachmentUpload } from '@/lib/api/bookings';
+import {
+  prepareBookingAttachmentUpload,
+  prepareTechnicianBookingAttachmentUpload,
+} from '@/lib/api/bookings';
 import { downloadPrivateFile, uploadPrivateFile } from '@/lib/api/media';
 
 type Attachment = { id: string; original_filename: string; size_bytes: number; status: string };
@@ -12,9 +15,11 @@ type Attachment = { id: string; original_filename: string; size_bytes: number; s
 export function BookingMedia({
   bookingId,
   canUpload = false,
+  uploader = 'customer',
 }: {
   bookingId: string;
   canUpload?: boolean;
+  uploader?: 'customer' | 'technician';
 }) {
   const picker = useRef<HTMLInputElement>(null);
   const [items, setItems] = useState<Attachment[]>([]);
@@ -47,7 +52,11 @@ export function BookingMedia({
     setNotice('');
     setProgress(0);
     try {
-      const intent = await prepareBookingAttachmentUpload(bookingId, {
+      const prepare =
+        uploader === 'technician'
+          ? prepareTechnicianBookingAttachmentUpload
+          : prepareBookingAttachmentUpload;
+      const intent = await prepare(bookingId, {
         original_filename: file.name,
         content_type: file.type,
         size_bytes: file.size,

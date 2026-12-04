@@ -1,0 +1,378 @@
+
+Running 372 tests using 2 workers
+
+  ✓    1 [chromium] › e2e/dashboard.spec.ts:75:3 › /dashboard/profile renders the appropriate real or legacy dashboard layout (2.7s)
+  ✓    2 [chromium] › e2e/dashboard.spec.ts:75:3 › /dashboard renders the appropriate real or legacy dashboard layout (2.7s)
+  ✓    3 [chromium] › e2e/dashboard.spec.ts:75:3 › /dashboard/addresses renders the appropriate real or legacy dashboard layout (2.5s)
+  ✓    4 [chromium] › e2e/dashboard.spec.ts:75:3 › /dashboard/activity renders the appropriate real or legacy dashboard layout (2.6s)
+  ✓    6 [chromium] › e2e/dashboard.spec.ts:101:5 › /dashboard/warranties fits 320 × 740 mobile without horizontal overflow (1.9s)
+  ✓    5 [chromium] › e2e/dashboard.spec.ts:101:5 › /dashboard/homepassport fits 320 × 740 mobile without horizontal overflow (2.4s)
+  ✓    7 [chromium] › e2e/dashboard.spec.ts:101:5 › /dashboard/claims fits 320 × 740 mobile without horizontal overflow (2.2s)
+  ✓    8 [chromium] › e2e/dashboard.spec.ts:101:5 › /dashboard/documents fits 320 × 740 mobile without horizontal overflow (2.3s)
+  ✓    9 [chromium] › e2e/dashboard.spec.ts:109:5 › /dashboard fits 320 × 740 mobile without horizontal overflow (1.8s)
+  ✓   10 [chromium] › e2e/dashboard.spec.ts:109:5 › /dashboard/profile fits 320 × 740 mobile without horizontal overflow (1.4s)
+  ✓   11 [chromium] › e2e/dashboard.spec.ts:109:5 › /dashboard/addresses fits 320 × 740 mobile without horizontal overflow (1.4s)
+  ✓   12 [chromium] › e2e/dashboard.spec.ts:109:5 › /dashboard/activity fits 320 × 740 mobile without horizontal overflow (1.4s)
+  ✓   13 [chromium] › e2e/dashboard.spec.ts:101:5 › /dashboard/homepassport fits 360 × 800 mobile without horizontal overflow (1.2s)
+  ✓   14 [chromium] › e2e/dashboard.spec.ts:101:5 › /dashboard/warranties fits 360 × 800 mobile without horizontal overflow (1.6s)
+  ✓   15 [chromium] › e2e/dashboard.spec.ts:101:5 › /dashboard/claims fits 360 × 800 mobile without horizontal overflow (1.6s)
+  ✓   16 [chromium] › e2e/dashboard.spec.ts:101:5 › /dashboard/documents fits 360 × 800 mobile without horizontal overflow (2.1s)
+  ✓   17 [chromium] › e2e/dashboard.spec.ts:109:5 › /dashboard fits 360 × 800 mobile without horizontal overflow (1.6s)
+  ✓   18 [chromium] › e2e/dashboard.spec.ts:109:5 › /dashboard/profile fits 360 × 800 mobile without horizontal overflow (2.1s)
+  ✓   19 [chromium] › e2e/dashboard.spec.ts:109:5 › /dashboard/addresses fits 360 × 800 mobile without horizontal overflow (1.8s)
+  ✓   20 [chromium] › e2e/dashboard.spec.ts:109:5 › /dashboard/activity fits 360 × 800 mobile without horizontal overflow (1.9s)
+  ✓   21 [chromium] › e2e/dashboard.spec.ts:101:5 › /dashboard/homepassport fits 390 × 844 mobile without horizontal overflow (2.2s)
+  ✓   22 [chromium] › e2e/dashboard.spec.ts:101:5 › /dashboard/warranties fits 390 × 844 mobile without horizontal overflow (1.9s)
+  ✓   23 [chromium] › e2e/dashboard.spec.ts:101:5 › /dashboard/claims fits 390 × 844 mobile without horizontal overflow (2.1s)
+  ✓   24 [chromium] › e2e/dashboard.spec.ts:101:5 › /dashboard/documents fits 390 × 844 mobile without horizontal overflow (2.3s)
+  ✓   25 [chromium] › e2e/dashboard.spec.ts:109:5 › /dashboard fits 390 × 844 mobile without horizontal overflow (2.1s)
+  ✓   26 [chromium] › e2e/dashboard.spec.ts:109:5 › /dashboard/profile fits 390 × 844 mobile without horizontal overflow (1.9s)
+  ✓   27 [chromium] › e2e/dashboard.spec.ts:109:5 › /dashboard/addresses fits 390 × 844 mobile without horizontal overflow (1.6s)
+  ✓   28 [chromium] › e2e/dashboard.spec.ts:109:5 › /dashboard/activity fits 390 × 844 mobile without horizontal overflow (1.6s)
+  ✓   29 [chromium] › e2e/dashboard.spec.ts:101:5 › /dashboard/homepassport fits 430 × 932 mobile without horizontal overflow (2.2s)
+  ✓   30 [chromium] › e2e/dashboard.spec.ts:101:5 › /dashboard/warranties fits 430 × 932 mobile without horizontal overflow (1.8s)
+  ✓   31 [chromium] › e2e/dashboard.spec.ts:101:5 › /dashboard/claims fits 430 × 932 mobile without horizontal overflow (1.9s)
+  ✓   32 [chromium] › e2e/dashboard.spec.ts:101:5 › /dashboard/documents fits 430 × 932 mobile without horizontal overflow (2.3s)
+  ✓   33 [chromium] › e2e/dashboard.spec.ts:109:5 › /dashboard fits 430 × 932 mobile without horizontal overflow (2.0s)
+  ✓   34 [chromium] › e2e/dashboard.spec.ts:109:5 › /dashboard/profile fits 430 × 932 mobile without horizontal overflow (1.9s)
+  ✓   35 [chromium] › e2e/dashboard.spec.ts:109:5 › /dashboard/addresses fits 430 × 932 mobile without horizontal overflow (1.7s)
+  ✓   36 [chromium] › e2e/dashboard.spec.ts:109:5 › /dashboard/activity fits 430 × 932 mobile without horizontal overflow (2.1s)
+  ✓   37 [chromium] › e2e/dashboard.spec.ts:101:5 › /dashboard/homepassport fits 768 × 1024 tablet without horizontal overflow (2.5s)
+  ✓   38 [chromium] › e2e/dashboard.spec.ts:101:5 › /dashboard/warranties fits 768 × 1024 tablet without horizontal overflow (2.1s)
+  ✓   39 [chromium] › e2e/dashboard.spec.ts:101:5 › /dashboard/claims fits 768 × 1024 tablet without horizontal overflow (2.3s)
+  ✓   40 [chromium] › e2e/dashboard.spec.ts:101:5 › /dashboard/documents fits 768 × 1024 tablet without horizontal overflow (1.7s)
+  ✓   41 [chromium] › e2e/dashboard.spec.ts:109:5 › /dashboard fits 768 × 1024 tablet without horizontal overflow (2.1s)
+  ✓   42 [chromium] › e2e/dashboard.spec.ts:109:5 › /dashboard/profile fits 768 × 1024 tablet without horizontal overflow (2.1s)
+  ✓   43 [chromium] › e2e/dashboard.spec.ts:109:5 › /dashboard/addresses fits 768 × 1024 tablet without horizontal overflow (1.8s)
+  ✓   44 [chromium] › e2e/dashboard.spec.ts:109:5 › /dashboard/activity fits 768 × 1024 tablet without horizontal overflow (1.8s)
+  ✓   45 [chromium] › e2e/dashboard.spec.ts:101:5 › /dashboard/homepassport fits 1440 × 900 desktop without horizontal overflow (1.9s)
+  ✓   46 [chromium] › e2e/dashboard.spec.ts:101:5 › /dashboard/warranties fits 1440 × 900 desktop without horizontal overflow (2.2s)
+  ✓   47 [chromium] › e2e/dashboard.spec.ts:101:5 › /dashboard/claims fits 1440 × 900 desktop without horizontal overflow (1.6s)
+  ✓   48 [chromium] › e2e/dashboard.spec.ts:101:5 › /dashboard/documents fits 1440 × 900 desktop without horizontal overflow (1.4s)
+  ✓   49 [chromium] › e2e/dashboard.spec.ts:109:5 › /dashboard fits 1440 × 900 desktop without horizontal overflow (1.5s)
+  ✓   50 [chromium] › e2e/dashboard.spec.ts:109:5 › /dashboard/profile fits 1440 × 900 desktop without horizontal overflow (1.4s)
+  ✓   51 [chromium] › e2e/dashboard.spec.ts:109:5 › /dashboard/addresses fits 1440 × 900 desktop without horizontal overflow (1.4s)
+  ✓   52 [chromium] › e2e/dashboard.spec.ts:109:5 › /dashboard/activity fits 1440 × 900 desktop without horizontal overflow (1.2s)
+  ✓   53 [chromium] › e2e/dashboard.spec.ts:118:1 › legacy profile validates and retains session changes without contaminating the real overview (3.0s)
+  ✓   54 [chromium] › e2e/dashboard.spec.ts:161:1 › addresses support validation, add, edit, default selection and delete with session-only feedback (3.5s)
+  ✓   55 [chromium] › e2e/dashboard.spec.ts:215:3 › /dashboard/homepassport renders the account-linked layout without the demo notice (1.8s)
+  ✓   56 [chromium] › e2e/dashboard.spec.ts:215:3 › /dashboard/warranties renders the account-linked layout without the demo notice (1.7s)
+  ✓   57 [chromium] › e2e/dashboard.spec.ts:215:3 › /dashboard/claims renders the account-linked layout without the demo notice (1.9s)
+  ✓   58 [chromium] › e2e/dashboard.spec.ts:215:3 › /dashboard/documents renders the account-linked layout without the demo notice (1.5s)
+  ✓   59 [chromium] › e2e/dashboard.spec.ts:233:1 › HomePassport renders either the account workspace or an authorization message (1.4s)
+  ✓   60 [chromium] › e2e/dashboard.spec.ts:249:1 › warranty page carries the coverage disclaimer (1.8s)
+  ✓   62 [chromium] › e2e/dashboard.spec.ts:284:1 › dashboard respects reduced motion while keeping its navigation and content available (2.0s)
+  ✓   61 [chromium] › e2e/dashboard.spec.ts:257:1 › mobile dashboard drawer is keyboard-operable and navigates between sections (3.5s)
+  ✓   64 [chromium] › e2e/homepage.spec.ts:14:3 › homepage fits standard mobile without horizontal overflow (2.2s)
+  ✓   63 [chromium] › e2e/homepage.spec.ts:14:3 › homepage fits small Android without horizontal overflow (2.7s)
+  ✓   65 [chromium] › e2e/homepage.spec.ts:14:3 › homepage fits large mobile without horizontal overflow (2.9s)
+  ✓   66 [chromium] › e2e/homepage.spec.ts:14:3 › homepage fits tablet without horizontal overflow (2.9s)
+  ✓   67 [chromium] › e2e/homepage.spec.ts:14:3 › homepage fits laptop without horizontal overflow (3.0s)
+  ✓   68 [chromium] › e2e/homepage.spec.ts:14:3 › homepage fits large desktop without horizontal overflow (3.0s)
+  ✓   69 [chromium] › e2e/homepage.spec.ts:36:1 › reduced-motion users see revealed content without animation (3.2s)
+  ✓   70 [chromium] › e2e/homepage.spec.ts:47:1 › mobile menu toggles, closes on Escape, and closes after section selection (4.7s)
+  ✓   71 [chromium] › e2e/homepage.spec.ts:77:1 › search requests the backend catalog without implying live availability (2.6s)
+  ✓   72 [chromium] › e2e/homepage.spec.ts:100:1 › account and technician calls to action lead to the real account flows (6.2s)
+  ✓   74 [chromium] › e2e/location-discovery.spec.ts:158:1 › device geolocation is requested only after a tap and denied permission falls back to manual search (2.8s)
+  ✓   73 [chromium] › e2e/location-discovery.spec.ts:90:1 › manual area discovery switches between list and schematic map on a narrow Android-sized viewport (10.2s)
+  ✓   75 [chromium] › e2e/location-discovery.spec.ts:185:1 › granted device geolocation is used only for the explicit nearby search (2.7s)
+  -   77 [chromium] › e2e/phase10-lifecycle.spec.ts:146:3 › real lifecycle, security, concurrency and full axe 320px
+  -   78 [chromium] › e2e/phase10-lifecycle.spec.ts:146:3 › real lifecycle, security, concurrency and full axe 390px
+  -   79 [chromium] › e2e/phase10-lifecycle.spec.ts:146:3 › real lifecycle, security, concurrency and full axe 768px
+  -   80 [chromium] › e2e/phase10-lifecycle.spec.ts:146:3 › real lifecycle, security, concurrency and full axe 1440px
+  -   81 [chromium] › e2e/phase11-notifications.spec.ts:83:3 › real persisted live notifications, read state, reconnect and all-role accessibility at 320
+  -   82 [chromium] › e2e/phase11-notifications.spec.ts:83:3 › real persisted live notifications, read state, reconnect and all-role accessibility at 390
+  -   83 [chromium] › e2e/phase11-notifications.spec.ts:83:3 › real persisted live notifications, read state, reconnect and all-role accessibility at 768
+  -   84 [chromium] › e2e/phase11-notifications.spec.ts:83:3 › real persisted live notifications, read state, reconnect and all-role accessibility at 1440
+  -   85 [chromium] › e2e/phase11-notifications.spec.ts:172:1 › periodic refresh recovers committed updates when EventSource is unavailable
+  -   86 [chromium] › e2e/phase12-technician-jobs.spec.ts:100:3 › Phase12 real operational requests review reschedule reassignment privacy and axe 320
+  -   87 [chromium] › e2e/phase12-technician-jobs.spec.ts:100:3 › Phase12 real operational requests review reschedule reassignment privacy and axe 390
+  -   88 [chromium] › e2e/phase12-technician-jobs.spec.ts:100:3 › Phase12 real operational requests review reschedule reassignment privacy and axe 768
+  -   89 [chromium] › e2e/phase12-technician-jobs.spec.ts:100:3 › Phase12 real operational requests review reschedule reassignment privacy and axe 1440
+  -   90 [chromium] › e2e/phase12-technician-jobs.spec.ts:263:1 › Phase12 structured invitation rejection history idempotency and notification privacy
+  -   91 [chromium] › e2e/phase12-technician-jobs.spec.ts:317:1 › Phase12 expired invitation cannot be accepted through BFF and history stays private
+  -   92 [chromium] › e2e/phase13-location.spec.ts:59:1 › Phase13 real scoped consent stale fixes privacy health stop and terminal cleanup
+  ✓   76 [chromium] › e2e/location-discovery.spec.ts:243:1 › unavailable browser geolocation leaves manual area and PIN search usable (2.5s)
+  ✓   93 [chromium] › e2e/phase16-media.spec.ts:87:3 › vault validates, confirms, downloads and deletes at 390px (2.5s)
+  ✓   94 [chromium] › e2e/phase16-media.spec.ts:87:3 › vault validates, confirms, downloads and deletes at 1440px (2.5s)
+  ✓   95 [chromium] › e2e/phase16-media.spec.ts:112:1 › vault rejects unsafe selection and supports retry without premature success (2.3s)
+  ✓   96 [chromium] › e2e/phase16-media.spec.ts:135:1 › unconfigured vault has no decorative upload control (1.8s)
+  ✓   98 [chromium] › e2e/phase17-marketplace.spec.ts:106:3 › operations dashboard renders actual API counts and fits 1440px (2.3s)
+  ✓   97 [chromium] › e2e/phase17-marketplace.spec.ts:106:3 › operations dashboard renders actual API counts and fits 390px (2.9s)
+  ✓   99 [chromium] › e2e/phase17-marketplace.spec.ts:125:1 › booking filters are submitted and link to the existing detail workspace (2.1s)
+  ✓  100 [chromium] › e2e/phase17-marketplace.spec.ts:147:1 › coverage changes require a reason and explicit confirmation through secure BFF helper (2.3s)
+  ✓  101 [chromium] › e2e/phase17-marketplace.spec.ts:170:1 › forbidden operations response never renders fabricated metrics (1.6s)
+  ✓  103 [chromium] › e2e/phase18-design.spec.ts:26:3 › shared workspaces fit 390px with readable controls (18.5s)
+  ✓  102 [chromium] › e2e/phase18-design.spec.ts:26:3 › shared workspaces fit 320px with readable controls (20.1s)
+  ✓  105 [chromium] › e2e/phase18-design.spec.ts:26:3 › shared workspaces fit 768px with readable controls (14.9s)
+  ✓  104 [chromium] › e2e/phase18-design.spec.ts:26:3 › shared workspaces fit 430px with readable controls (15.2s)
+  ✓  106 [chromium] › e2e/phase18-design.spec.ts:26:3 › shared workspaces fit 1280px with readable controls (15.3s)
+  ✓  107 [chromium] › e2e/phase18-design.spec.ts:26:3 › shared workspaces fit 1920px with readable controls (15.2s)
+  ✓  108 [chromium] › e2e/phase18-design.spec.ts:61:5 › WCAG automated scan /login at 390px (2.7s)
+  ✓  109 [chromium] › e2e/phase18-design.spec.ts:61:5 › WCAG automated scan / at 390px (4.2s)
+  ✓  110 [chromium] › e2e/phase18-design.spec.ts:61:5 › WCAG automated scan /dashboard/profile at 390px (2.2s)
+  ✓  111 [chromium] › e2e/phase18-design.spec.ts:61:5 › WCAG automated scan /technician/manage at 390px (2.5s)
+  ✓  112 [chromium] › e2e/phase18-design.spec.ts:61:5 › WCAG automated scan /admin/operations at 390px (3.1s)
+  ✓  113 [chromium] › e2e/phase18-design.spec.ts:61:5 › WCAG automated scan /admin/notification-deliveries at 390px (2.6s)
+  ✓  115 [chromium] › e2e/phase18-design.spec.ts:61:5 › WCAG automated scan /login at 1440px (1.8s)
+  ✓  114 [chromium] › e2e/phase18-design.spec.ts:61:5 › WCAG automated scan / at 1440px (4.0s)
+  ✓  116 [chromium] › e2e/phase18-design.spec.ts:61:5 › WCAG automated scan /dashboard/profile at 1440px (2.3s)
+  ✓  117 [chromium] › e2e/phase18-design.spec.ts:61:5 › WCAG automated scan /technician/manage at 1440px (2.7s)
+  ✓  119 [chromium] › e2e/phase18-design.spec.ts:61:5 › WCAG automated scan /admin/notification-deliveries at 1440px (2.1s)
+  ✓  118 [chromium] › e2e/phase18-design.spec.ts:61:5 › WCAG automated scan /admin/operations at 1440px (3.4s)
+  ✓  121 [chromium] › e2e/phase18-design.spec.ts:104:3 › dashboard drawer contains keyboard focus and restores it on Escape (2.4s)
+  ✓  120 [chromium] › e2e/phase18-design.spec.ts:87:1 › FAQ uses keyboard disclosures and states approval limits honestly (2.6s)
+  ✓  123 [chromium] › e2e/phase18-design.spec.ts:122:1 › admin disclosure closes on Escape and restores focus (1.7s)
+  ✓  122 [chromium] › e2e/phase18-design.spec.ts:104:3 › technician drawer contains keyboard focus and restores it on Escape (4.1s)
+  ✓  124 [chromium] › e2e/phase18-design.spec.ts:133:1 › delivery retry requires modal confirmation; Escape sends nothing (2.6s)
+  ✓  125 [chromium] › e2e/phase18-design.spec.ts:184:1 › cursor leaves text and fields native and is disabled with reduced motion (1.4s)
+  ✓  127 [chromium] › e2e/phase18-design.spec.ts:199:3 › notification feedback follows API failure (2.1s)
+  ✓  128 [chromium] › e2e/phase19-readiness.spec.ts:7:5 › critical content does not wait for hydration › homepage hero is opaque without JavaScript at 390px (521ms)
+  ✓  126 [chromium] › e2e/phase18-design.spec.ts:199:3 › notification feedback follows API confirmation (3.6s)
+  ✓  129 [chromium] › e2e/phase19-readiness.spec.ts:7:5 › critical content does not wait for hydration › homepage hero is opaque without JavaScript at 1440px (906ms)
+  ✓  130 [chromium] › e2e/phase2-homepage.spec.ts:6:3 › Phase 2 responsive layout at 320px (2.1s)
+  ✓  131 [chromium] › e2e/phase2-homepage.spec.ts:6:3 › Phase 2 responsive layout at 360px (2.5s)
+  ✓  132 [chromium] › e2e/phase2-homepage.spec.ts:6:3 › Phase 2 responsive layout at 390px (1.5s)
+  ✓  133 [chromium] › e2e/phase2-homepage.spec.ts:6:3 › Phase 2 responsive layout at 430px (2.2s)
+  ✓  134 [chromium] › e2e/phase2-homepage.spec.ts:6:3 › Phase 2 responsive layout at 768px (2.0s)
+  ✓  136 [chromium] › e2e/phase2-homepage.spec.ts:6:3 › Phase 2 responsive layout at 1440px (2.2s)
+  ✓  135 [chromium] › e2e/phase2-homepage.spec.ts:6:3 › Phase 2 responsive layout at 1024px (2.4s)
+  ✓  138 [chromium] › e2e/phase2-homepage.spec.ts:62:1 › query URL, keyboard submission, no results and clear use catalog requests (4.0s)
+  ✓  137 [chromium] › e2e/phase2-homepage.spec.ts:33:1 › loading, empty catalog and retryable errors never show fallback services (5.0s)
+  ✓  139 [chromium] › e2e/phase2-homepage.spec.ts:84:1 › catalog and resource links follow actual API slugs (4.5s)
+  ✓  140 [chromium] › e2e/phase2-homepage.spec.ts:103:1 › authenticated navigation uses the existing session, not a demo account (4.8s)
+  -  142 [chromium] › e2e/phase2-homepage.spec.ts:133:1 › actual local BFF reaches FastAPI catalog and search without interception
+  ✓  141 [chromium] › e2e/phase2-homepage.spec.ts:119:1 › homepage contrast, landmarks and labels pass axe with reduced motion (5.5s)
+  ✓  143 [chromium] › e2e/phase3-services.spec.ts:7:3 › all published guides and directory fit 320px (17.7s)
+  ✓  144 [chromium] › e2e/phase3-services.spec.ts:7:3 › all published guides and directory fit 360px (13.6s)
+  ✓  146 [chromium] › e2e/phase3-services.spec.ts:7:3 › all published guides and directory fit 430px (13.4s)
+  ✓  145 [chromium] › e2e/phase3-services.spec.ts:7:3 › all published guides and directory fit 390px (14.1s)
+  ✓  148 [chromium] › e2e/phase3-services.spec.ts:7:3 › all published guides and directory fit 1024px (13.4s)
+  ✓  147 [chromium] › e2e/phase3-services.spec.ts:7:3 › all published guides and directory fit 768px (14.1s)
+  ✓  150 [chromium] › e2e/phase3-services.spec.ts:35:1 › backend query, URL preservation and restoration (4.2s)
+  ✓  151 [chromium] › e2e/phase3-services.spec.ts:51:1 › directory loading, error, retry and empty do not substitute static guides (4.3s)
+  ✓  152 [chromium] › e2e/phase3-services.spec.ts:72:1 › inactive guide has no booking CTA and transport failure is retryable (4.6s)
+  ✓  149 [chromium] › e2e/phase3-services.spec.ts:7:3 › all published guides and directory fit 1440px (14.5s)
+  ✓  153 [chromium] › e2e/phase3-services.spec.ts:91:1 › anonymous booking handoff retains selected guide (4.7s)
+  ✓  154 [chromium] › e2e/phase3-services.spec.ts:99:3 › accessible published content /services (4.1s)
+  ✓  156 [chromium] › e2e/phase3-services.spec.ts:126:3 › isolated login return policy customer /bookings/new?service=plumbing (3.2s)
+  ✓  155 [chromium] › e2e/phase3-services.spec.ts:99:3 › accessible published content /services/electrical (5.2s)
+  ✓  157 [chromium] › e2e/phase3-services.spec.ts:126:3 › isolated login return policy customer //example.invalid/ (3.6s)
+  ✓  159 [chromium] › e2e/phase3-services.spec.ts:126:3 › isolated login return policy customer /dashboard/../admin (3.2s)
+  ✓  158 [chromium] › e2e/phase3-services.spec.ts:126:3 › isolated login return policy customer /dashboard/history (6.0s)
+  ✓  161 [chromium] › e2e/phase3-services.spec.ts:126:3 › isolated login return policy technician /technician/manage (4.0s)
+  ✓  160 [chromium] › e2e/phase3-services.spec.ts:126:3 › isolated login return policy technician /bookings/new?service=plumbing (4.9s)
+  ✓  162 [chromium] › e2e/phase3-services.spec.ts:126:3 › isolated login return policy technician /technician/../admin (2.5s)
+  ✓  163 [chromium] › e2e/phase3-services.spec.ts:126:3 › isolated login return policy admin /technician/manage (5.7s)
+  -  165 [chromium] › e2e/phase4-dashboard.spec.ts:29:3 › real isolated customer dashboard at 320px
+  ✓  164 [chromium] › e2e/phase3-services.spec.ts:148:1 › inactive selection is not silently changed to the first published service (3.9s)
+  -  166 [chromium] › e2e/phase4-dashboard.spec.ts:29:3 › real isolated customer dashboard at 360px
+  -  167 [chromium] › e2e/phase4-dashboard.spec.ts:29:3 › real isolated customer dashboard at 390px
+  -  168 [chromium] › e2e/phase4-dashboard.spec.ts:29:3 › real isolated customer dashboard at 430px
+  -  169 [chromium] › e2e/phase4-dashboard.spec.ts:29:3 › real isolated customer dashboard at 768px
+  -  170 [chromium] › e2e/phase4-dashboard.spec.ts:29:3 › real isolated customer dashboard at 1024px
+  -  171 [chromium] › e2e/phase4-dashboard.spec.ts:29:3 › real isolated customer dashboard at 1440px
+  -  172 [chromium] › e2e/phase4-dashboard.spec.ts:71:1 › real anonymous, invalid and expired sessions cannot read dashboard data
+  -  173 [chromium] › e2e/phase4-dashboard.spec.ts:88:3 › real technician session cannot read customer workspace
+  -  174 [chromium] › e2e/phase4-dashboard.spec.ts:88:3 › real admin session cannot read customer workspace
+  -  175 [chromium] › e2e/phase4-dashboard.spec.ts:88:3 › real mixed session cannot read customer workspace
+  -  176 [chromium] › e2e/phase4-dashboard.spec.ts:99:1 › real cross-customer isolation ignores browser customer IDs and hides sensitive fields
+  -  177 [chromium] › e2e/phase4-dashboard.spec.ts:148:1 › real customer navigation reaches existing bookings, records, account and catalog
+  -  178 [chromium] › e2e/phase4-dashboard.spec.ts:126:1 › real empty customer has honest zeroes and registration navigation
+  -  180 [chromium] › e2e/phase5-technician.spec.ts:29:3 › real professional workspace at 320px
+  -  181 [chromium] › e2e/phase5-technician.spec.ts:29:3 › real professional workspace at 360px
+  -  182 [chromium] › e2e/phase5-technician.spec.ts:29:3 › real professional workspace at 390px
+  -  183 [chromium] › e2e/phase5-technician.spec.ts:29:3 › real professional workspace at 430px
+  -  184 [chromium] › e2e/phase5-technician.spec.ts:29:3 › real professional workspace at 768px
+  -  185 [chromium] › e2e/phase5-technician.spec.ts:29:3 › real professional workspace at 1024px
+  -  186 [chromium] › e2e/phase5-technician.spec.ts:29:3 › real professional workspace at 1440px
+  -  187 [chromium] › e2e/phase5-technician.spec.ts:81:1 › anonymous access safely redirects to login
+  -  188 [chromium] › e2e/phase5-technician.spec.ts:86:3 › customer cannot read professional records
+  -  189 [chromium] › e2e/phase5-technician.spec.ts:86:3 › admin cannot read professional records
+  -  190 [chromium] › e2e/phase5-technician.spec.ts:86:3 › mixed cannot read professional records
+  -  191 [chromium] › e2e/phase5-technician.spec.ts:86:3 › technician_inactive cannot read professional records
+  -  192 [chromium] › e2e/phase5-technician.spec.ts:86:3 › invalid cannot read professional records
+  -  193 [chromium] › e2e/phase5-technician.spec.ts:86:3 › expired cannot read professional records
+  -  194 [chromium] › e2e/phase5-technician.spec.ts:97:1 › explicit mixed technician grant follows authoritative membership policy
+  -  195 [chromium] › e2e/phase5-technician.spec.ts:108:1 › second professional sees only own incomplete and empty profile
+  -  196 [chromium] › e2e/phase5-technician.spec.ts:137:1 › retry after server failure never substitutes samples
+  -  197 [chromium] › e2e/phase5-technician.spec.ts:154:1 › malformed response is rejected at the API boundary
+  -  198 [chromium] › e2e/phase5-technician.spec.ts:165:1 › loading state waits for real records
+  -  199 [chromium] › e2e/phase5-technician.spec.ts:182:1 › real management mutations persist and refresh the professional home
+  ✓  179 [chromium] › e2e/phase4-dashboard.spec.ts:176:1 › loading, malformed response, retry and forbidden states never substitute samples (5.2s)
+  ✓  201 [chromium] › e2e/phase6-auth.spec.ts:14:3 › authentication pages fit 360px with accessible controls (26.6s)
+  ✓  200 [chromium] › e2e/phase6-auth.spec.ts:14:3 › authentication pages fit 320px with accessible controls (30.8s)
+  ✓  202 [chromium] › e2e/phase6-auth.spec.ts:14:3 › authentication pages fit 390px with accessible controls (12.7s)
+  ✓  203 [chromium] › e2e/phase6-auth.spec.ts:14:3 › authentication pages fit 430px with accessible controls (12.2s)
+  ✓  204 [chromium] › e2e/phase6-auth.spec.ts:14:3 › authentication pages fit 768px with accessible controls (9.2s)
+  ✓  205 [chromium] › e2e/phase6-auth.spec.ts:14:3 › authentication pages fit 1024px with accessible controls (9.3s)
+  ✓  207 [chromium] › e2e/phase6-auth.spec.ts:38:1 › technician application requires an explicit language and never stores passwords (1.8s)
+  -  208 [chromium] › e2e/phase6-auth.spec.ts:60:1 › unconfigured provider never reports login or recovery success
+  -  209 [chromium] › e2e/phase6-auth.spec.ts:92:3 › real TLS customer logout clears cookies and blocks bearer replay despite absent provider
+  -  210 [chromium] › e2e/phase6-auth.spec.ts:92:3 › real TLS technician logout clears cookies and blocks bearer replay despite absent provider
+  ✓  211 [chromium] › e2e/phase6-auth.spec.ts:153:1 › isolated registration form preserves selected onboarding language without secrets (2.6s)
+  ✓  212 [chromium] › e2e/phase7-api.spec.ts:30:1 › public services directory prefers published database catalog data when API is available (2.2s)
+  ✓  213 [chromium] › e2e/phase7-api.spec.ts:48:1 › homepage category discovery uses the active catalog API when it is available (2.7s)
+  ✓  206 [chromium] › e2e/phase6-auth.spec.ts:14:3 › authentication pages fit 1440px with accessible controls (11.7s)
+  ✓  214 [chromium] › e2e/phase7-api.spec.ts:66:1 › dynamic database service guides use the active catalog for related guides (2.0s)
+  ✓  215 [chromium] › e2e/phase7-api.spec.ts:109:1 › account-backed technician tools show no demo record when access is denied (1.4s)
+  ✓  217 [chromium] › e2e/phase7-api.spec.ts:186:1 › admin service catalog hides data and mutations for non-admin accounts (2.0s)
+  -  218 [chromium] › e2e/phase7-management.spec.ts:49:3 › @phase7 admin catalog and queue fit 320px with accessible controls
+  -  219 [chromium] › e2e/phase7-management.spec.ts:49:3 › @phase7 admin catalog and queue fit 390px with accessible controls
+  -  220 [chromium] › e2e/phase7-management.spec.ts:49:3 › @phase7 admin catalog and queue fit 768px with accessible controls
+  -  221 [chromium] › e2e/phase7-management.spec.ts:49:3 › @phase7 admin catalog and queue fit 1440px with accessible controls
+  -  222 [chromium] › e2e/phase7-management.spec.ts:79:1 › @phase7 admin creates edits activates and deactivates real catalog records with audit
+  -  223 [chromium] › e2e/phase7-management.spec.ts:144:1 › @phase7 unavailable catalog and queue retry without substituting fixtures
+  -  224 [chromium] › e2e/phase7-management.spec.ts:170:3 › @phase7 customer cannot modify the catalog or read admin dossiers
+  -  225 [chromium] › e2e/phase7-management.spec.ts:170:3 › @phase7 technician cannot modify the catalog or read admin dossiers
+  -  226 [chromium] › e2e/phase7-management.spec.ts:170:3 › @phase7 technician_inactive cannot modify the catalog or read admin dossiers
+  -  227 [chromium] › e2e/phase7-management.spec.ts:188:1 › @phase7 real applicant submission admin review suspension and reactivation
+  -  228 [chromium] › e2e/phase7-management.spec.ts:275:1 › @phase7 queue pagination and review history controls request bounded pages
+  ✓  216 [chromium] › e2e/phase7-api.spec.ts:136:1 › admin catalog screen reads database records and soft-deactivates guides through the API (4.2s)
+  ✓  229 [chromium] › e2e/phase8-bookings.spec.ts:366:1 › customer can submit a private service request, review its status and cancel it (8.8s)
+  ✓  231 [chromium] › e2e/phase8-bookings.spec.ts:888:1 › technician accepts an assignment before seeing the exact address, records an ETA and starts inspection (6.5s)
+  ✓  230 [chromium] › e2e/phase8-bookings.spec.ts:567:1 › customer rejects a quote with a reason, a technician revises it, and approval gates paid work (15.4s)
+  ✓  232 [chromium] › e2e/phase8-bookings.spec.ts:1091:1 › technician can decline an assignment without receiving the exact service address (2.8s)
+  ✓  234 [chromium] › e2e/phase8-bookings.spec.ts:1422:1 › customer, technician, and admin booking screens keep private records unavailable without role access (9.3s)
+  ✓  233 [chromium] › e2e/phase8-bookings.spec.ts:1194:1 › admin filters and assigns bookings, then records visit ETA and readable audit history (14.1s)
+  ✓  235 [chromium] › e2e/phase8-bookings.spec.ts:1544:1 › booking sharing requires explicit consent and a separate foreground GPS tap, with pause and stop controls (2.6s)
+  ✓  236 [chromium] › e2e/phase8-bookings.spec.ts:1668:1 › private technician invitations require an explicit decision and fit mobile (2.4s)
+  ✓  237 [chromium] › e2e/phase8-bookings.spec.ts:1721:3 › Phase13 foreground consent denied GPS map fallback and accessibility 320 (5.1s)
+  ✓  238 [chromium] › e2e/phase8-bookings.spec.ts:1721:3 › Phase13 foreground consent denied GPS map fallback and accessibility 390 (5.0s)
+  ✓  239 [chromium] › e2e/phase8-bookings.spec.ts:1721:3 › Phase13 foreground consent denied GPS map fallback and accessibility 768 (4.5s)
+  -  241 [chromium] › e2e/phase8-real-matching.spec.ts:129:3 › @phase8 real booking review matching decline accept privacy and axe at 320px
+  -  242 [chromium] › e2e/phase8-real-matching.spec.ts:129:3 › @phase8 real booking review matching decline accept privacy and axe at 390px
+  -  243 [chromium] › e2e/phase8-real-matching.spec.ts:129:3 › @phase8 real booking review matching decline accept privacy and axe at 768px
+  -  244 [chromium] › e2e/phase8-real-matching.spec.ts:129:3 › @phase8 real booking review matching decline accept privacy and axe at 1440px
+  -  245 [chromium] › e2e/phase8-real-matching.spec.ts:275:3 › @phase8 real concurrent BFF accepts same booking
+  -  246 [chromium] › e2e/phase8-real-matching.spec.ts:275:3 › @phase8 real concurrent BFF accepts overlapping bookings
+  -  247 [chromium] › e2e/phase9-acceptance.spec.ts:70:3 › @phase9 closure real booking repair private filesystem documents and selectors 320px
+  -  248 [chromium] › e2e/phase9-acceptance.spec.ts:70:3 › @phase9 closure real booking repair private filesystem documents and selectors 390px
+  -  249 [chromium] › e2e/phase9-acceptance.spec.ts:70:3 › @phase9 closure real booking repair private filesystem documents and selectors 768px
+  -  250 [chromium] › e2e/phase9-acceptance.spec.ts:70:3 › @phase9 closure real booking repair private filesystem documents and selectors 1440px
+  -  251 [chromium] › e2e/phase9-homepassport.spec.ts:14:3 › @phase9 real household appliance seller warranty and private history at 320px
+  -  252 [chromium] › e2e/phase9-homepassport.spec.ts:14:3 › @phase9 real household appliance seller warranty and private history at 390px
+  -  253 [chromium] › e2e/phase9-homepassport.spec.ts:14:3 › @phase9 real household appliance seller warranty and private history at 768px
+  -  254 [chromium] › e2e/phase9-homepassport.spec.ts:14:3 › @phase9 real household appliance seller warranty and private history at 1440px
+  ✓  255 [chromium] › e2e/services.spec.ts:42:3 › service directory fits 320 × 740 mobile without horizontal overflow (995ms)
+  ✓  240 [chromium] › e2e/phase8-bookings.spec.ts:1721:3 › Phase13 foreground consent denied GPS map fallback and accessibility 1440 (4.4s)
+  ✓  256 [chromium] › e2e/services.spec.ts:52:5 › AC Repair guide fits 320 × 740 mobile without horizontal overflow (2.1s)
+  ✓  257 [chromium] › e2e/services.spec.ts:52:5 › Refrigerator Repair guide fits 320 × 740 mobile without horizontal overflow (1.8s)
+  ✓  258 [chromium] › e2e/services.spec.ts:52:5 › Washing Machine Repair guide fits 320 × 740 mobile without horizontal overflow (2.8s)
+  ✓  259 [chromium] › e2e/services.spec.ts:52:5 › RO Water Purifier Repair guide fits 320 × 740 mobile without horizontal overflow (3.4s)
+  ✓  260 [chromium] › e2e/services.spec.ts:52:5 › Electrical Services guide fits 320 × 740 mobile without horizontal overflow (2.4s)
+  ✓  261 [chromium] › e2e/services.spec.ts:52:5 › Plumbing Services guide fits 320 × 740 mobile without horizontal overflow (2.0s)
+  ✓  262 [chromium] › e2e/services.spec.ts:42:3 › service directory fits 360 × 800 mobile without horizontal overflow (1.4s)
+  ✓  263 [chromium] › e2e/services.spec.ts:52:5 › AC Repair guide fits 360 × 800 mobile without horizontal overflow (2.5s)
+  ✓  264 [chromium] › e2e/services.spec.ts:52:5 › Refrigerator Repair guide fits 360 × 800 mobile without horizontal overflow (2.6s)
+  ✓  265 [chromium] › e2e/services.spec.ts:52:5 › Washing Machine Repair guide fits 360 × 800 mobile without horizontal overflow (2.3s)
+  ✓  266 [chromium] › e2e/services.spec.ts:52:5 › RO Water Purifier Repair guide fits 360 × 800 mobile without horizontal overflow (2.4s)
+  ✓  267 [chromium] › e2e/services.spec.ts:52:5 › Electrical Services guide fits 360 × 800 mobile without horizontal overflow (2.5s)
+  ✓  268 [chromium] › e2e/services.spec.ts:52:5 › Plumbing Services guide fits 360 × 800 mobile without horizontal overflow (2.4s)
+  ✓  269 [chromium] › e2e/services.spec.ts:42:3 › service directory fits 390 × 844 mobile without horizontal overflow (1.1s)
+  ✓  270 [chromium] › e2e/services.spec.ts:52:5 › AC Repair guide fits 390 × 844 mobile without horizontal overflow (2.3s)
+  ✓  271 [chromium] › e2e/services.spec.ts:52:5 › Refrigerator Repair guide fits 390 × 844 mobile without horizontal overflow (2.5s)
+  ✓  273 [chromium] › e2e/services.spec.ts:52:5 › RO Water Purifier Repair guide fits 390 × 844 mobile without horizontal overflow (2.0s)
+  ✓  272 [chromium] › e2e/services.spec.ts:52:5 › Washing Machine Repair guide fits 390 × 844 mobile without horizontal overflow (2.6s)
+  ✓  274 [chromium] › e2e/services.spec.ts:52:5 › Electrical Services guide fits 390 × 844 mobile without horizontal overflow (2.8s)
+  ✓  275 [chromium] › e2e/services.spec.ts:52:5 › Plumbing Services guide fits 390 × 844 mobile without horizontal overflow (2.7s)
+  ✓  276 [chromium] › e2e/services.spec.ts:42:3 › service directory fits 430 × 932 mobile without horizontal overflow (1.7s)
+  ✓  277 [chromium] › e2e/services.spec.ts:52:5 › AC Repair guide fits 430 × 932 mobile without horizontal overflow (2.8s)
+  ✓  278 [chromium] › e2e/services.spec.ts:52:5 › Refrigerator Repair guide fits 430 × 932 mobile without horizontal overflow (3.4s)
+  ✓  279 [chromium] › e2e/services.spec.ts:52:5 › Washing Machine Repair guide fits 430 × 932 mobile without horizontal overflow (4.2s)
+  ✓  280 [chromium] › e2e/services.spec.ts:52:5 › RO Water Purifier Repair guide fits 430 × 932 mobile without horizontal overflow (2.9s)
+  ✓  281 [chromium] › e2e/services.spec.ts:52:5 › Electrical Services guide fits 430 × 932 mobile without horizontal overflow (3.3s)
+  ✓  282 [chromium] › e2e/services.spec.ts:52:5 › Plumbing Services guide fits 430 × 932 mobile without horizontal overflow (3.3s)
+  ✓  283 [chromium] › e2e/services.spec.ts:42:3 › service directory fits 768 × 1024 tablet without horizontal overflow (1.5s)
+  ✓  284 [chromium] › e2e/services.spec.ts:52:5 › AC Repair guide fits 768 × 1024 tablet without horizontal overflow (2.3s)
+  ✓  285 [chromium] › e2e/services.spec.ts:52:5 › Refrigerator Repair guide fits 768 × 1024 tablet without horizontal overflow (2.4s)
+  ✓  286 [chromium] › e2e/services.spec.ts:52:5 › Washing Machine Repair guide fits 768 × 1024 tablet without horizontal overflow (2.6s)
+  ✓  287 [chromium] › e2e/services.spec.ts:52:5 › RO Water Purifier Repair guide fits 768 × 1024 tablet without horizontal overflow (2.4s)
+  ✓  288 [chromium] › e2e/services.spec.ts:52:5 › Electrical Services guide fits 768 × 1024 tablet without horizontal overflow (2.2s)
+  ✓  289 [chromium] › e2e/services.spec.ts:52:5 › Plumbing Services guide fits 768 × 1024 tablet without horizontal overflow (1.8s)
+  ✓  290 [chromium] › e2e/services.spec.ts:42:3 › service directory fits 1440 × 900 desktop without horizontal overflow (1.6s)
+  ✓  291 [chromium] › e2e/services.spec.ts:52:5 › AC Repair guide fits 1440 × 900 desktop without horizontal overflow (2.6s)
+  ✓  292 [chromium] › e2e/services.spec.ts:52:5 › Refrigerator Repair guide fits 1440 × 900 desktop without horizontal overflow (2.6s)
+  ✓  293 [chromium] › e2e/services.spec.ts:52:5 › Washing Machine Repair guide fits 1440 × 900 desktop without horizontal overflow (3.7s)
+  ✓  294 [chromium] › e2e/services.spec.ts:52:5 › RO Water Purifier Repair guide fits 1440 × 900 desktop without horizontal overflow (2.8s)
+  ✓  296 [chromium] › e2e/services.spec.ts:52:5 › Plumbing Services guide fits 1440 × 900 desktop without horizontal overflow (2.1s)
+  ✓  295 [chromium] › e2e/services.spec.ts:52:5 › Electrical Services guide fits 1440 × 900 desktop without horizontal overflow (2.8s)
+  ✓  297 [chromium] › e2e/services.spec.ts:66:3 › /services/ac-repair has the complete service-guide journey (2.9s)
+  ✓  298 [chromium] › e2e/services.spec.ts:66:3 › /services/refrigerator-repair has the complete service-guide journey (2.8s)
+  ✓  299 [chromium] › e2e/services.spec.ts:66:3 › /services/washing-machine-repair has the complete service-guide journey (2.5s)
+  ✓  300 [chromium] › e2e/services.spec.ts:66:3 › /services/ro-repair has the complete service-guide journey (2.4s)
+  ✓  302 [chromium] › e2e/services.spec.ts:66:3 › /services/plumbing has the complete service-guide journey (2.8s)
+  ✓  301 [chromium] › e2e/services.spec.ts:66:3 › /services/electrical has the complete service-guide journey (2.9s)
+  ✓  304 [chromium] › e2e/services.spec.ts:127:1 › empty search state offers a working reset (2.7s)
+  ✓  303 [chromium] › e2e/services.spec.ts:94:1 › service directory filters by category and searches service names and common problems (4.8s)
+  ✓  305 [chromium] › e2e/services.spec.ts:142:1 › mobile service navigation returns to the directory from a detail guide (2.8s)
+  ✓  306 [chromium] › e2e/services.spec.ts:158:1 › service discovery keeps reduced-motion users on a zero-motion path (2.5s)
+  ✓  307 [chromium] › e2e/technician.spec.ts:72:3 › /technician/preview renders its route, the demo notice and active workspace link (2.1s)
+  ✓  308 [chromium] › e2e/technician.spec.ts:72:3 › /technician/profile renders its route, the demo notice and active workspace link (2.5s)
+  ✓  309 [chromium] › e2e/technician.spec.ts:72:3 › /technician/services renders its route, the demo notice and active workspace link (2.4s)
+  ✓  310 [chromium] › e2e/technician.spec.ts:72:3 › /technician/coverage renders its route, the demo notice and active workspace link (2.0s)
+  ✓  311 [chromium] › e2e/technician.spec.ts:72:3 › /technician/availability renders its route, the demo notice and active workspace link (2.0s)
+  ✓  313 [chromium] › e2e/technician.spec.ts:72:3 › /technician/earnings renders its route, the demo notice and active workspace link (2.1s)
+  ✓  312 [chromium] › e2e/technician.spec.ts:72:3 › /technician/jobs renders its route, the demo notice and active workspace link (2.4s)
+  ✓  315 [chromium] › e2e/technician.spec.ts:95:5 › /technician/preview fits 320 × 740 mobile without horizontal overflow (953ms)
+  ✓  314 [chromium] › e2e/technician.spec.ts:72:3 › /technician/verification renders its route, the demo notice and active workspace link (2.1s)
+  ✓  316 [chromium] › e2e/technician.spec.ts:95:5 › /technician/profile fits 320 × 740 mobile without horizontal overflow (1.3s)
+  ✓  317 [chromium] › e2e/technician.spec.ts:95:5 › /technician/services fits 320 × 740 mobile without horizontal overflow (1.2s)
+  ✓  318 [chromium] › e2e/technician.spec.ts:95:5 › /technician/coverage fits 320 × 740 mobile without horizontal overflow (1.2s)
+  ✓  319 [chromium] › e2e/technician.spec.ts:95:5 › /technician/availability fits 320 × 740 mobile without horizontal overflow (1.1s)
+  ✓  320 [chromium] › e2e/technician.spec.ts:95:5 › /technician/jobs fits 320 × 740 mobile without horizontal overflow (1.2s)
+  ✓  321 [chromium] › e2e/technician.spec.ts:95:5 › /technician/earnings fits 320 × 740 mobile without horizontal overflow (1.2s)
+  ✓  322 [chromium] › e2e/technician.spec.ts:95:5 › /technician/verification fits 320 × 740 mobile without horizontal overflow (1.1s)
+  ✓  324 [chromium] › e2e/technician.spec.ts:95:5 › /technician/profile fits 360 × 800 mobile without horizontal overflow (1.0s)
+  ✓  323 [chromium] › e2e/technician.spec.ts:95:5 › /technician/preview fits 360 × 800 mobile without horizontal overflow (1.4s)
+  ✓  325 [chromium] › e2e/technician.spec.ts:95:5 › /technician/services fits 360 × 800 mobile without horizontal overflow (1.2s)
+  ✓  326 [chromium] › e2e/technician.spec.ts:95:5 › /technician/coverage fits 360 × 800 mobile without horizontal overflow (1.2s)
+  ✓  327 [chromium] › e2e/technician.spec.ts:95:5 › /technician/availability fits 360 × 800 mobile without horizontal overflow (1.3s)
+  ✓  328 [chromium] › e2e/technician.spec.ts:95:5 › /technician/jobs fits 360 × 800 mobile without horizontal overflow (1.3s)
+  ✓  329 [chromium] › e2e/technician.spec.ts:95:5 › /technician/earnings fits 360 × 800 mobile without horizontal overflow (1.1s)
+  ✓  330 [chromium] › e2e/technician.spec.ts:95:5 › /technician/verification fits 360 × 800 mobile without horizontal overflow (1.2s)
+  ✓  331 [chromium] › e2e/technician.spec.ts:95:5 › /technician/preview fits 390 × 844 mobile without horizontal overflow (1.3s)
+  ✓  332 [chromium] › e2e/technician.spec.ts:95:5 › /technician/profile fits 390 × 844 mobile without horizontal overflow (1.1s)
+  ✓  333 [chromium] › e2e/technician.spec.ts:95:5 › /technician/services fits 390 × 844 mobile without horizontal overflow (1.3s)
+  ✓  334 [chromium] › e2e/technician.spec.ts:95:5 › /technician/coverage fits 390 × 844 mobile without horizontal overflow (2.1s)
+  ✓  335 [chromium] › e2e/technician.spec.ts:95:5 › /technician/availability fits 390 × 844 mobile without horizontal overflow (1.3s)
+  ✓  336 [chromium] › e2e/technician.spec.ts:95:5 › /technician/jobs fits 390 × 844 mobile without horizontal overflow (1.4s)
+  ✓  337 [chromium] › e2e/technician.spec.ts:95:5 › /technician/earnings fits 390 × 844 mobile without horizontal overflow (1.1s)
+  ✓  338 [chromium] › e2e/technician.spec.ts:95:5 › /technician/verification fits 390 × 844 mobile without horizontal overflow (1.2s)
+  ✓  339 [chromium] › e2e/technician.spec.ts:95:5 › /technician/preview fits 430 × 932 mobile without horizontal overflow (1.3s)
+  ✓  340 [chromium] › e2e/technician.spec.ts:95:5 › /technician/profile fits 430 × 932 mobile without horizontal overflow (1.2s)
+  ✓  341 [chromium] › e2e/technician.spec.ts:95:5 › /technician/services fits 430 × 932 mobile without horizontal overflow (1.3s)
+  ✓  342 [chromium] › e2e/technician.spec.ts:95:5 › /technician/coverage fits 430 × 932 mobile without horizontal overflow (1.3s)
+  ✓  343 [chromium] › e2e/technician.spec.ts:95:5 › /technician/availability fits 430 × 932 mobile without horizontal overflow (1.3s)
+  ✓  344 [chromium] › e2e/technician.spec.ts:95:5 › /technician/jobs fits 430 × 932 mobile without horizontal overflow (1.3s)
+  ✓  345 [chromium] › e2e/technician.spec.ts:95:5 › /technician/earnings fits 430 × 932 mobile without horizontal overflow (1.3s)
+  ✓  346 [chromium] › e2e/technician.spec.ts:95:5 › /technician/verification fits 430 × 932 mobile without horizontal overflow (1.1s)
+  ✓  347 [chromium] › e2e/technician.spec.ts:95:5 › /technician/preview fits 768 × 1024 tablet without horizontal overflow (1.3s)
+  ✓  348 [chromium] › e2e/technician.spec.ts:95:5 › /technician/profile fits 768 × 1024 tablet without horizontal overflow (1.2s)
+  ✓  349 [chromium] › e2e/technician.spec.ts:95:5 › /technician/services fits 768 × 1024 tablet without horizontal overflow (1.3s)
+  ✓  350 [chromium] › e2e/technician.spec.ts:95:5 › /technician/coverage fits 768 × 1024 tablet without horizontal overflow (1.3s)
+  ✓  351 [chromium] › e2e/technician.spec.ts:95:5 › /technician/availability fits 768 × 1024 tablet without horizontal overflow (1.3s)
+  ✓  352 [chromium] › e2e/technician.spec.ts:95:5 › /technician/jobs fits 768 × 1024 tablet without horizontal overflow (1.2s)
+  ✓  353 [chromium] › e2e/technician.spec.ts:95:5 › /technician/earnings fits 768 × 1024 tablet without horizontal overflow (1.2s)
+  ✓  354 [chromium] › e2e/technician.spec.ts:95:5 › /technician/verification fits 768 × 1024 tablet without horizontal overflow (1.2s)
+  ✓  355 [chromium] › e2e/technician.spec.ts:95:5 › /technician/preview fits 1440 × 900 desktop without horizontal overflow (1.4s)
+  ✓  356 [chromium] › e2e/technician.spec.ts:95:5 › /technician/profile fits 1440 × 900 desktop without horizontal overflow (1.4s)
+  ✓  357 [chromium] › e2e/technician.spec.ts:95:5 › /technician/services fits 1440 × 900 desktop without horizontal overflow (1.3s)
+  ✓  358 [chromium] › e2e/technician.spec.ts:95:5 › /technician/coverage fits 1440 × 900 desktop without horizontal overflow (1.4s)
+  ✓  359 [chromium] › e2e/technician.spec.ts:95:5 › /technician/availability fits 1440 × 900 desktop without horizontal overflow (1.3s)
+  ✓  360 [chromium] › e2e/technician.spec.ts:95:5 › /technician/jobs fits 1440 × 900 desktop without horizontal overflow (1.4s)
+  ✓  361 [chromium] › e2e/technician.spec.ts:95:5 › /technician/earnings fits 1440 × 900 desktop without horizontal overflow (1.2s)
+  ✓  362 [chromium] › e2e/technician.spec.ts:95:5 › /technician/verification fits 1440 × 900 desktop without horizontal overflow (1.3s)
+  ✓  363 [chromium] › e2e/technician.spec.ts:104:1 › profile validates sample fields, saves, cancels, and shares session state with overview (3.4s)
+  ✓  364 [chromium] › e2e/technician.spec.ts:160:1 › service categories and example experience fields can be validated, saved, and reset (3.7s)
+  ✓  365 [chromium] › e2e/technician.spec.ts:197:1 › coverage zones support add, remove, empty, save and reset interactions (3.1s)
+  ✓  366 [chromium] › e2e/technician.spec.ts:226:1 › weekly availability supports day toggles, time validation, save and reset (3.2s)
+  ✓  367 [chromium] › e2e/technician.spec.ts:261:1 › work history shows illustrative completed and cancelled cards with expandable details (1.8s)
+  ✓  369 [chromium] › e2e/technician.spec.ts:293:1 › verification page shows all future stages without collecting identity documents (1.3s)
+  ✓  368 [chromium] › e2e/technician.spec.ts:278:1 › earnings view presents fictional amounts and an accessible chart without payments (1.4s)
+  ✓  371 [chromium] › e2e/technician.spec.ts:340:1 › technician pages respect reduced motion and keep the mobile menu available (1.8s)
+  ✓  370 [chromium] › e2e/technician.spec.ts:313:1 › mobile technician navigation is keyboard-operable and navigates between sections (2.9s)
+  ✓  372 [chromium] › e2e/technician.spec.ts:362:1 › homepage directs technicians to the real application, not a demo (2.1s)
+
+  79 skipped
+  293 passed (8.6m)

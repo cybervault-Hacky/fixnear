@@ -173,6 +173,12 @@ export async function proxyBackendRequest(
     headers.set('Authorization', `Bearer ${accessToken}`);
   }
 
+  const notificationStream = method === 'GET' && path.join('/') === 'v1/notifications/stream';
+  if (notificationStream && !headers.has('Authorization')) {
+    return jsonError(401, 'unauthorized', 'Sign in to receive live updates.');
+  }
+  if (notificationStream) headers.set('Accept', 'text/event-stream');
+
   const mediaContent =
     path.length === 5 &&
     path[1] === 'media' &&
@@ -226,7 +232,7 @@ export async function proxyBackendRequest(
       cache: 'no-store',
       credentials: 'omit',
       redirect: 'error',
-      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)]),
     });
   } catch {
     return jsonError(502, 'api_unavailable', 'The FixNear database API could not be reached.');
@@ -267,6 +273,23 @@ export async function proxyBackendRequest(
         'X-Content-Type-Options': 'nosniff',
         'Content-Security-Policy': "sandbox; default-src 'none'",
         'Referrer-Policy': 'no-referrer',
+        Vary: 'Cookie',
+      },
+    });
+  }
+  // Only this exact authenticated read may pass through a streaming response.
+  if (
+    notificationStream &&
+    upstream.ok &&
+    contentType.split(';')[0].trim() === 'text/event-stream'
+  ) {
+    return new Response(upstream.body, {
+      status: 200,
+      headers: {
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'private, no-store',
+        'X-Accel-Buffering': 'no',
+        'X-Content-Type-Options': 'nosniff',
         Vary: 'Cookie',
       },
     });

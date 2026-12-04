@@ -5,12 +5,14 @@ import type {
   BookingQuote,
   BookingStatus,
   BookingVisitStatus,
+  CompletionState,
 } from '@/lib/api/bookings';
 
 export const bookingStatusLabels: Record<BookingStatus, string> = {
   requested: 'Request received',
   assigned: 'Technician assigned',
   accepted: 'Technician accepted',
+  preparing: 'Technician preparing',
   inspection_pending: 'Inspection in progress',
   quote_pending: 'Quote needs your decision',
   quote_rejected: 'Quote declined',
@@ -18,6 +20,13 @@ export const bookingStatusLabels: Record<BookingStatus, string> = {
   in_progress: 'Repair in progress',
   completed: 'Service completed',
   cancelled: 'Request cancelled',
+};
+
+export const completionStateLabels: Record<CompletionState, string> = {
+  not_submitted: 'Not submitted',
+  pending_confirmation: 'Awaiting your review',
+  confirmed: 'Confirmed by you',
+  issue_reported: 'Issue reported',
 };
 
 export function formatPaise(paise: number, currency = 'INR'): string {
@@ -105,6 +114,15 @@ export function LoadingNotice({ label = 'Loading booking information…' }: { la
 }
 
 const eventLabels: Record<string, string> = {
+  'booking.technician.cannot_attend': 'Technician reported inability to attend',
+  'booking.technician.cannot_complete': 'Technician requested help completing the job',
+  'booking.technician.reschedule': 'Technician requested a different window (not confirmed)',
+  'booking.technician_request.reviewed': 'Admin reviewed the technician request',
+  'booking.matching.declined': 'A technician declined an invitation',
+  'booking.matching.expired': 'Invitation window expired',
+  'booking.matching.no_candidates': 'No eligible technician currently available',
+  'booking.matching.started': 'Invitations sent to eligible technicians',
+
   'booking.created': 'Request submitted',
   'booking.status_changed': 'Status updated',
   'booking.assignment.assigned': 'Technician assigned',
@@ -112,9 +130,15 @@ const eventLabels: Record<string, string> = {
   'booking.assignment.accepted': 'Technician accepted the work',
   'booking.assignment.declined': 'Technician declined the assignment',
   'booking.assignment.removed': 'Technician assignment removed',
+  'booking.preparation.started': 'Technician started preparing',
   'booking.inspection.started': 'Inspection started',
   'booking.work.started': 'Repair work started after quote approval',
   'booking.completed': 'Service marked complete',
+  'booking.completion.submitted': 'Technician submitted completion for review',
+  'booking.completion.confirmed': 'Customer confirmed the completed work',
+  'booking.completion.issue_reported': 'Customer reported an unresolved issue',
+  'booking.progress.recorded': 'Technician recorded a progress update',
+  'booking.rescheduled': 'Preferred window changed',
   'booking.cancelled': 'Request cancelled',
   'booking.visit.updated': 'Manual visit status updated',
   'booking.escalation.escalated': 'Admin escalation opened',
@@ -257,5 +281,139 @@ export function PriceLockQuoteCard({
       ) : null}
       {actions ? <div className="mt-4 border-t border-midnight/8 pt-4">{actions}</div> : null}
     </article>
+  );
+}
+
+export const issueCategoryLabels: Record<string, string> = {
+  incomplete_work: 'Work was not completed',
+  quality_concern: 'Quality concern',
+  damage_or_safety: 'Damage or safety concern',
+  other: 'Other unresolved issue',
+};
+
+export function CompletionPanel({
+  completion,
+  reviewer,
+}: {
+  completion: import('@/lib/api/bookings').BookingCompletion;
+  reviewer: 'customer' | 'technician' | 'admin';
+}) {
+  const heading =
+    completion.state === 'pending_customer'
+      ? reviewer === 'customer'
+        ? 'Technician submitted completion for your review'
+        : 'Awaiting the customer’s review'
+      : completion.state === 'confirmed'
+        ? 'Completion confirmed'
+        : 'Unresolved issue reported';
+  return (
+    <section aria-label="Completion" className="grid gap-3">
+      <p className="text-sm font-semibold text-midnight">{heading}</p>
+      {completion.note ? (
+        <p className="whitespace-pre-wrap break-words rounded-xl bg-[#f8faf7] p-3 text-sm leading-6 text-midnight/75">
+          <span className="font-semibold text-midnight">Technician note: </span>
+          {completion.note}
+        </p>
+      ) : null}
+      {completion.evidence.length > 0 ? (
+        <ul className="grid gap-1.5 text-sm text-midnight/75">
+          {completion.evidence.map((item) => (
+            <li key={item.attachment_id} className="break-words text-xs leading-5 text-muted">
+              Evidence: {item.original_filename}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {completion.reviewed_at ? (
+        <p className="text-xs leading-5 text-muted">
+          Reviewed {formatDateTime(completion.reviewed_at)}
+          {completion.review_note ? ` · ${completion.review_note}` : ''}
+        </p>
+      ) : null}
+      {completion.issue ? (
+        <div
+          role="status"
+          className="rounded-xl border border-[#e9b8b2] bg-[#fff3f1] p-3 text-sm leading-6 text-[#8d3028]"
+        >
+          <p className="font-semibold">
+            Unresolved issue ·{' '}
+            {issueCategoryLabels[completion.issue.category] ?? completion.issue.category}
+          </p>
+          <p className="mt-1 whitespace-pre-wrap break-words">{completion.issue.details}</p>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+export function ProgressUpdatesList({
+  updates,
+}: {
+  updates: import('@/lib/api/bookings').BookingProgressUpdate[];
+}) {
+  if (updates.length === 0) {
+    return (
+      <p className="text-sm leading-6 text-muted">
+        No technician progress updates have been recorded yet.
+      </p>
+    );
+  }
+  return (
+    <ol className="grid gap-3">
+      {updates.map((update) => (
+        <li
+          key={update.id}
+          className="rounded-xl border border-midnight/10 bg-white p-3 text-sm leading-6"
+        >
+          <p className="whitespace-pre-wrap break-words text-midnight/80">{update.note}</p>
+          {update.evidence.length > 0 ? (
+            <ul className="mt-1.5 grid gap-1">
+              {update.evidence.map((item) => (
+                <li key={item.attachment_id} className="break-words text-xs text-muted">
+                  Evidence: {item.original_filename}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <p className="mt-1.5 text-[0.68rem] tabular-nums text-muted">
+            {update.author_name ?? 'Assigned technician'} ·{' '}
+            <time dateTime={update.created_at}>{formatDateTime(update.created_at)}</time>
+          </p>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export function RescheduleHistoryList({
+  reschedules,
+}: {
+  reschedules: import('@/lib/api/bookings').BookingReschedule[];
+}) {
+  if (reschedules.length === 0) {
+    return null;
+  }
+  return (
+    <ol className="grid gap-2 border-t border-midnight/8 pt-4">
+      {reschedules.map((entry) => (
+        <li
+          key={entry.id}
+          className="rounded-xl bg-[#f8faf7] p-3 text-xs leading-5 text-midnight/70"
+        >
+          <p className="font-semibold text-midnight">
+            {formatBookingDate(entry.previous_date)}{' '}
+            {formatWindow(entry.previous_start, entry.previous_end)} →{' '}
+            {formatBookingDate(entry.new_date)} {formatWindow(entry.new_start, entry.new_end)}{' '}
+            {entry.new_timezone}
+          </p>
+          <p className="mt-1 break-words">
+            Changed by a {entry.actor_role} · {entry.reason}
+          </p>
+          <time className="mt-1 block text-[0.65rem] text-muted" dateTime={entry.created_at}>
+            {formatDateTime(entry.created_at)}
+          </time>
+        </li>
+      ))}
+    </ol>
   );
 }

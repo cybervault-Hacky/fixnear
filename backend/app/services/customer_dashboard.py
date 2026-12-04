@@ -51,7 +51,7 @@ def read_customer_dashboard(
     upcoming = and_(
         open_booking,
         Booking.preferred_date >= today,
-        Booking.status.in_(("requested", "assigned", "accepted")),
+        Booking.status.in_(("requested", "assigned", "accepted", "preparing")),
     )
     active = and_(open_booking, not_(upcoming))
     completed = Booking.status == "completed"

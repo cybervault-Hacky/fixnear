@@ -11,7 +11,8 @@ import type { ReactNode } from 'react';
 const statusLabels: Record<DashboardBooking['status'], string> = {
   requested: 'Requested',
   assigned: 'Assigned',
-  accepted: 'Accepted',
+  accepted: 'Technician accepted',
+  preparing: 'Technician preparing',
   inspection_pending: 'Inspection pending',
   quote_pending: 'Quote pending',
   quote_rejected: 'Quote rejected',

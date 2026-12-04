@@ -1,0 +1,16 @@
+{
+  "profile_passes": {
+    "legacy45": 35,
+    "legacy27": 12,
+    "matching": 10,
+    "media": 4,
+    "lifecycle": 4,
+    "notifications": 5,
+    "acceptance": 6,
+    "phase13-final": 5,
+    "auth": 3
+  },
+  "original_guarded_identities_passed": 79,
+  "general_passes": 293,
+  "unique_union": 376
+}

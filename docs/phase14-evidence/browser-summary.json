@@ -1,0 +1,90 @@
+{
+  "general-definitive": {
+    "startTime": "2026-12-03T20:51:10.583Z",
+    "duration": 569924.5,
+    "expected": 293,
+    "skipped": 87,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "phase14-complete": {
+    "startTime": "2026-12-03T21:11:00.769Z",
+    "duration": 285806.369,
+    "expected": 4,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "auth-final": {
+    "startTime": "2026-12-03T21:16:35.453Z",
+    "duration": 6234.475,
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "legacy45": {
+    "startTime": "2026-12-03T20:42:05.685Z",
+    "duration": 68086.541,
+    "expected": 35,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "legacy27": {
+    "startTime": "2026-12-03T20:43:20.518Z",
+    "duration": 43425.791999999994,
+    "expected": 12,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "matching": {
+    "startTime": "2026-12-03T20:44:14.146Z",
+    "duration": 151120.569,
+    "expected": 10,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "media": {
+    "startTime": "2026-12-03T20:46:53.310Z",
+    "duration": 340566.18100000004,
+    "expected": 4,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "lifecycle": {
+    "startTime": "2026-12-03T20:52:39.129Z",
+    "duration": 477333.39800000004,
+    "expected": 4,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "notifications": {
+    "startTime": "2026-12-03T21:00:42.909Z",
+    "duration": 91126.052,
+    "expected": 5,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "acceptance": {
+    "startTime": "2026-12-03T21:02:16.706Z",
+    "duration": 430475.10599999997,
+    "expected": 6,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "phase13": {
+    "startTime": "2026-12-03T21:09:35.173Z",
+    "duration": 15511.819,
+    "expected": 5,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

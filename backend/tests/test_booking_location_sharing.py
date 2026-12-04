@@ -40,7 +40,12 @@ def test_booking_scoped_sharing_consent_ownership_staleness_and_audit(booking_ap
     tech_path = f"/api/v1/technician/bookings/{booking.id}/location-sharing"
     customer_path = f"/api/v1/customer/bookings/{booking.id}/technician-location"
     admin_path = f"/api/v1/admin/bookings/{booking.id}/technician-location"
-    location = {"latitude": 18.51, "longitude": 73.85, "accuracy_meters": 25}
+    location = {
+        "latitude": 18.51,
+        "longitude": 73.85,
+        "accuracy_meters": 25,
+        "captured_at": datetime.now(UTC).isoformat(),
+    }
     assert client.get(customer_path).json()["freshness"] == "unavailable"
     _set_actor(identities, other_tech)
     assert client.put(tech_path, json={"state": "enabled"}).status_code == 404
@@ -124,7 +129,12 @@ def test_booking_state_change_invalidates_old_consent(booking_api):
     assert (
         client.post(
             path + "/location",
-            json={"latitude": 1, "longitude": 1, "accuracy_meters": 10},
+            json={
+                "latitude": 1,
+                "longitude": 1,
+                "accuracy_meters": 10,
+                "captured_at": datetime.now(UTC).isoformat(),
+            },
         ).status_code
         == 200
     )
@@ -134,7 +144,12 @@ def test_booking_state_change_invalidates_old_consent(booking_api):
     assert (
         client.post(
             path + "/location",
-            json={"latitude": 1, "longitude": 1, "accuracy_meters": 10},
+            json={
+                "latitude": 1,
+                "longitude": 1,
+                "accuracy_meters": 10,
+                "captured_at": datetime.now(UTC).isoformat(),
+            },
         ).status_code
         == 409
     )

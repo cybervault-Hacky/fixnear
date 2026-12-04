@@ -1,0 +1,1 @@
+module.exports={testDir:'/home/user/fixnear/frontend/e2e',fullyParallel:false,workers:1,timeout:120000,use:{baseURL:'https://localhost:3443',ignoreHTTPSErrors:false,timezoneId:'UTC',trace:'retain-on-failure',launchOptions:{executablePath:'/tmp/chromium',args:['--no-sandbox'] }},outputDir:'/tmp/fixnear-phase13-closure/tls-results'};

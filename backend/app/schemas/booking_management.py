@@ -11,6 +11,7 @@ BookingStatus = Literal[
     "requested",
     "assigned",
     "accepted",
+    "preparing",
     "inspection_pending",
     "quote_pending",
     "quote_rejected",
@@ -182,6 +183,17 @@ class BookingAssignmentDecisionRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
     decision: Literal["accept", "decline"]
+    rejection_reason: (
+        Literal[
+            "schedule_conflict",
+            "outside_expertise",
+            "travel_constraints",
+            "equipment",
+            "other",
+            "not_specified",
+        ]
+        | None
+    ) = None
     note: Annotated[str, Field(max_length=500)] | None = None
 
 
@@ -194,8 +206,79 @@ class BookingAssignmentDecisionResponse(BaseModel):
 class BookingTransitionRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
-    action: Literal["start_inspection", "start_work", "complete"]
-    note: Annotated[str, Field(max_length=500)] | None = None
+    action: Literal["start_preparation", "start_inspection", "start_work", "complete"]
+    note: Annotated[str, Field(max_length=2000)] | None = None
+    attachment_ids: Annotated[list[UUID], Field(max_length=10)] = []
+
+    @model_validator(mode="after")
+    def evidence_only_for_completion(self):
+        if self.attachment_ids and self.action != "complete":
+            raise ValueError("Evidence can only be attached when completing work.")
+        if len(set(self.attachment_ids)) != len(self.attachment_ids):
+            raise ValueError("Evidence attachments must not be repeated.")
+        return self
+
+
+class BookingProgressCreateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    note: Annotated[str, Field(min_length=3, max_length=2000)]
+    attachment_ids: Annotated[list[UUID], Field(max_length=10)] = []
+
+    @model_validator(mode="after")
+    def unique_evidence(self):
+        if len(set(self.attachment_ids)) != len(self.attachment_ids):
+            raise ValueError("Evidence attachments must not be repeated.")
+        return self
+
+
+CompletionState = Literal[
+    "not_submitted", "pending_confirmation", "confirmed", "issue_reported"
+]
+IssueCategory = Literal[
+    "incomplete_work", "quality_concern", "damage_or_safety", "other"
+]
+
+
+class BookingCompletionReviewRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    decision: Literal["confirm", "report_issue"]
+    note: Annotated[str, Field(max_length=2000)] | None = None
+    category: IssueCategory | None = None
+
+    @model_validator(mode="after")
+    def validate_review(self):
+        if self.decision == "report_issue":
+            if self.category is None:
+                raise ValueError("Choose the kind of unresolved issue.")
+            if self.note is None or len(self.note.strip()) < 10:
+                raise ValueError(
+                    "Describe the unresolved issue in at least 10 characters."
+                )
+        elif self.category is not None:
+            raise ValueError("An issue category is only used when reporting an issue.")
+        return self
+
+
+class BookingRescheduleRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    preferred_date: date
+    preferred_start: time
+    preferred_end: time
+    timezone_name: Annotated[str, Field(min_length=1, max_length=64)] = "Asia/Kolkata"
+    reason: Annotated[str, Field(min_length=5, max_length=1000)]
+
+    @model_validator(mode="after")
+    def validate_window(self):
+        if self.preferred_start >= self.preferred_end:
+            raise ValueError("Preferred end time must be later than the start time.")
+        try:
+            ZoneInfo(self.timezone_name)
+        except (ZoneInfoNotFoundError, ValueError):
+            raise ValueError("Select a supported time zone.") from None
+        return self
 
 
 class BookingEscalationRequest(BaseModel):
@@ -365,6 +448,7 @@ class BookingSummaryResponse(BaseModel):
     service_title: str
     appliance_id: UUID | None = None
     status: BookingStatus
+    completion_state: CompletionState = "not_submitted"
     preferred_date: date
     preferred_start: time
     preferred_end: time
@@ -388,6 +472,66 @@ class BookingApplianceResponse(BaseModel):
     model_number: str
 
 
+class BookingEvidenceResponse(BaseModel):
+    attachment_id: UUID
+    original_filename: str
+    content_type: str
+    size_bytes: int
+    status: str
+
+
+class BookingIssueReportResponse(BaseModel):
+    id: UUID
+    category: IssueCategory
+    details: str
+    state: Literal["open", "resolved", "closed"]
+    created_at: datetime
+
+
+class BookingCompletionResponse(BaseModel):
+    id: UUID
+    state: Literal["pending_customer", "confirmed", "issue_reported"]
+    note: str | None
+    submitted_by_user_id: UUID
+    submitted_by_name: str | None = None
+    submitted_at: datetime
+    reviewed_by_user_id: UUID | None
+    reviewed_at: datetime | None
+    review_note: str | None
+    evidence: list[BookingEvidenceResponse]
+    issue: BookingIssueReportResponse | None = None
+
+
+class BookingProgressResponse(BaseModel):
+    id: UUID
+    note: str
+    author_user_id: UUID
+    author_name: str | None = None
+    created_at: datetime
+    evidence: list[BookingEvidenceResponse]
+
+
+class BookingRescheduleResponse(BaseModel):
+    id: UUID
+    actor_user_id: UUID | None
+    actor_role: Literal["customer", "technician", "admin"]
+    previous_date: date
+    previous_start: time
+    previous_end: time
+    previous_timezone: str
+    new_date: date
+    new_start: time
+    new_end: time
+    new_timezone: str
+    reason: str
+    created_at: datetime
+
+
+class BookingServiceRecordResponse(BaseModel):
+    appliance_id: UUID
+    service_history_id: UUID
+
+
 class BookingDetailResponse(BookingSummaryResponse):
     appliance: BookingApplianceResponse | None = None
     customer_user_id: UUID
@@ -397,10 +541,17 @@ class BookingDetailResponse(BookingSummaryResponse):
     location_access_limited: bool = False
     problem_description: str
     cancellation_reason: str | None
+    cancelled_at: datetime | None = None
+    cancelled_by_user_id: UUID | None = None
+    cancelled_by_role: Literal["customer", "technician", "admin"] | None = None
     escalation_reason: str | None
     visit: BookingVisitResponse | None
     quotes: list[BookingQuoteResponse]
     events: list[BookingEventResponse]
+    completion: BookingCompletionResponse | None = None
+    progress_updates: list[BookingProgressResponse] = []
+    reschedules: list[BookingRescheduleResponse] = []
+    service_record: BookingServiceRecordResponse | None = None
 
 
 class EligibleTechnicianResponse(BaseModel):

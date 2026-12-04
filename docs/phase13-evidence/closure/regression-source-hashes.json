@@ -1,0 +1,1357 @@
+[
+  {
+    "path": ".env.example",
+    "sha256": "e4ea5b7213e164cd7c90a7989233aa94341a46108341602c1d35f7655602d5bb",
+    "match": true
+  },
+  {
+    "path": "eslint.config.mjs",
+    "sha256": "6c6e994d0047ca23c9a723917dad2f68bceec6adc68b63f0ce461aa044ef8993",
+    "match": true
+  },
+  {
+    "path": "host-policy.d.mts",
+    "sha256": "313d63a13094e7764f133159b6891399a51beba437e2f352b5e9bb90edebd8cc",
+    "match": true
+  },
+  {
+    "path": "host-policy.mjs",
+    "sha256": "1a5371d0e305e4f9af2106967d4fa701b4a68806a53604d075406428a0ffac03",
+    "match": true
+  },
+  {
+    "path": "next.config.ts",
+    "sha256": "8be93f932a44df7f530ce8e0a17da784f6f16317c63832ab41008a60218ec623",
+    "match": true
+  },
+  {
+    "path": "package-lock.json",
+    "sha256": "5bd896a8099932be3732950206139ca0dbb98b80f05ec0c4a2c9bfe5f47a157c",
+    "match": true
+  },
+  {
+    "path": "package.json",
+    "sha256": "d4f0886de44f1042d558e9b5befa1943a5c744f1fea7d8e6d8c75a4037134966",
+    "match": true
+  },
+  {
+    "path": "playwright.config.ts",
+    "sha256": "2cbba6599015e6ca424d98fb23c977e4b22ec75fc323f9d74ce60956b62d2bbd",
+    "match": true
+  },
+  {
+    "path": "postcss.config.mjs",
+    "sha256": "95b9772a34e671a5fcc21c5780ea60f04360b0bee914622dcef95dd40cd3d17f",
+    "match": true
+  },
+  {
+    "path": "production-config.mjs",
+    "sha256": "b8c3c7755591d8a124b3e8a07d5bbdab61bd1c9676852abec3f8b861b2711a51",
+    "match": true
+  },
+  {
+    "path": "proxy.ts",
+    "sha256": "2ad1b4f8104bdcf1af24be384563f2691b6916ea348dc6b09fcd0cf164300ae8",
+    "match": true
+  },
+  {
+    "path": "security-headers.d.mts",
+    "sha256": "a5587dfa8c215c134e3dbe21c83ff763a1591d014eb2e674af82d8f1489cd28e",
+    "match": true
+  },
+  {
+    "path": "security-headers.mjs",
+    "sha256": "2b472718bb648c192a7b69570897f686d8dcf6a096dfa8e7bc118662299befca",
+    "match": true
+  },
+  {
+    "path": "tsconfig.json",
+    "sha256": "d6275a8e04b3ad2a270ac78869814b79de6f6335e98f50c720914b0a05e6395e",
+    "match": true
+  },
+  {
+    "path": "app/globals.css",
+    "sha256": "5c2a3afa567bb48b899087ad3ff5c67b33ccf940349a10ca0d061a5496b2ac79",
+    "match": true
+  },
+  {
+    "path": "app/layout.tsx",
+    "sha256": "03368d5350a643e939018a94dde1de884d74a986d17c09ae7d6a731d209c1874",
+    "match": true
+  },
+  {
+    "path": "app/page.tsx",
+    "sha256": "6e1f4e972d8564005ad1daa004426c392f0b133c006bce706ad1be6e6ac8743d",
+    "match": true
+  },
+  {
+    "path": "app/admin/page.tsx",
+    "sha256": "9dbe652836df88d85f8f1e23d1329643db99baa45fe4e07e03eae6cdbfb3dd10",
+    "match": true
+  },
+  {
+    "path": "app/admin/audit/page.tsx",
+    "sha256": "1b5f8d3cabc5efcb66a7d3a8d0e5805f9a20aefceda56321d7f68490bd1ebdd6",
+    "match": true
+  },
+  {
+    "path": "app/admin/bookings/page.tsx",
+    "sha256": "be9ff9ce77a91164ecf4637402e0b4be095b11ee4ab072eba2beb82bf875525e",
+    "match": true
+  },
+  {
+    "path": "app/admin/bookings/[bookingId]/page.tsx",
+    "sha256": "5bc27d8c15652fab7c770eef8e06a1e46461fedcdaf7573b2030609bfa4cb1e0",
+    "match": true
+  },
+  {
+    "path": "app/admin/customers/page.tsx",
+    "sha256": "53b11f709efffacfc7781bf40152b153e7c30a331253ba4d99bea79c3ee4ce23",
+    "match": true
+  },
+  {
+    "path": "app/admin/homepassport/page.tsx",
+    "sha256": "63c7b98acd564ac0ae3ddaabe3f4445978ae374dc6cb48468a9757768f97fc36",
+    "match": true
+  },
+  {
+    "path": "app/admin/notification-deliveries/page.tsx",
+    "sha256": "69ce3746b5efb3250c3df8fcdb17321fb638d3362469b1934e1cd61107dfa8a8",
+    "match": true
+  },
+  {
+    "path": "app/admin/operations/page.tsx",
+    "sha256": "38468cc9407cde5f0b228d8ef2273655cdb822b9e12e87d6cfa915daba514032",
+    "match": true
+  },
+  {
+    "path": "app/admin/reviews/page.tsx",
+    "sha256": "95d1caa2e5f7a84f8559d5ebe8fb37042bab176bb1acc23d011a0bee9b4053c1",
+    "match": true
+  },
+  {
+    "path": "app/admin/service-catalog/page.tsx",
+    "sha256": "5356eada77d9b71c9fd4f710dc20127123b8c440c50e356ff9f235dae3d428c0",
+    "match": true
+  },
+  {
+    "path": "app/admin/support/page.tsx",
+    "sha256": "25932c3f1032c5a2778d41a40699cea52014043ac72c69457c7074c3acf8adb5",
+    "match": true
+  },
+  {
+    "path": "app/admin/technicians/page.tsx",
+    "sha256": "1972f6d30b4afbf6a05224fb2ec7d7fca999794a9a3ce3abbea9783601d88d0c",
+    "match": true
+  },
+  {
+    "path": "app/admin/notifications/page.tsx",
+    "sha256": "a8507328d6c71260a1c40de05a791798f28187dbde49f3753d585d1bef56a866",
+    "match": true
+  },
+  {
+    "path": "app/admin/technician-job-management/page.tsx",
+    "sha256": "68dde4218b1a6192f6fb452b3fa26ab151dab278456c331fc393d24f9b04596e",
+    "match": true
+  },
+  {
+    "path": "app/api/auth/login/route.ts",
+    "sha256": "23a39d3a42f046ae23fe41e3c76b9b5b875b42a9986cf36fb09168312f610285",
+    "match": true
+  },
+  {
+    "path": "app/api/auth/logout/route.ts",
+    "sha256": "bdfb05a19dcea1bdcb9a0a6bff7b624d2ede101f566c112d2bc6042d5f73d590",
+    "match": true
+  },
+  {
+    "path": "app/api/auth/recover/route.ts",
+    "sha256": "3feb32a824248397743178e9407179d8496b8d94233df482076aedacfb9ceb31",
+    "match": true
+  },
+  {
+    "path": "app/api/auth/resend/route.ts",
+    "sha256": "88c838cfe85eafee2ccdf1eb0375da1ba90350878bcba2f16422437893afcf46",
+    "match": true
+  },
+  {
+    "path": "app/api/auth/reset-password/route.ts",
+    "sha256": "45b3a93e68053c28d3a6f5e7856ae3841a61c26490308a843c562d4e8b7ec2f1",
+    "match": true
+  },
+  {
+    "path": "app/api/auth/session/route.ts",
+    "sha256": "1ed2534c9a7e6682a1515728b723e79eb239b8891ae44607b19118f658a562e8",
+    "match": true
+  },
+  {
+    "path": "app/api/auth/signup/route.ts",
+    "sha256": "23780b718bab24e75eedfe3b9805367c9fc4e29beb64ca8af9eca51f48e75230",
+    "match": true
+  },
+  {
+    "path": "app/api/auth/verify/customer/route.ts",
+    "sha256": "947132c16ddc74b80afddd562d3b868cd505aa1c02d9f26f006a334e56e9282a",
+    "match": true
+  },
+  {
+    "path": "app/api/auth/verify/technician/route.ts",
+    "sha256": "c66556be77173d9d2beb02f5d55b115fcfa413220be8557578e1702722d1df70",
+    "match": true
+  },
+  {
+    "path": "app/api/backend/[...path]/route.ts",
+    "sha256": "e2558d27a54660b0931f6a069bcd8c2ab91c6565510b56bcf326b4f75b37e9f3",
+    "match": true
+  },
+  {
+    "path": "app/bookings/page.tsx",
+    "sha256": "1bba3c3640ea10a307695dc5b21b4b6060ef6d130ad5d78998032228ac29bea4",
+    "match": true
+  },
+  {
+    "path": "app/bookings/[bookingId]/page.tsx",
+    "sha256": "97e31ac7cfbeaad3521cf6d2435606f8a47f99d3e4d2fdffc076e94e930b04ad",
+    "match": true
+  },
+  {
+    "path": "app/bookings/new/page.tsx",
+    "sha256": "7255c1d46f10ef2b4e0036adaff06bae96591962e2a780b4015455301d0f39c1",
+    "match": true
+  },
+  {
+    "path": "app/dashboard/layout.tsx",
+    "sha256": "21f368fe359a8e24c7e6191d9332ed524ed876715061eaf73f8d3dbeded95305",
+    "match": true
+  },
+  {
+    "path": "app/dashboard/page.tsx",
+    "sha256": "d840250dddedeaf4a6002f5403b338edc2b25f24572e7f396a8413eba96197e6",
+    "match": true
+  },
+  {
+    "path": "app/dashboard/account/page.tsx",
+    "sha256": "52b0d1f458b7eccc0a990f6592a91126305cf5a5c8d7a2304a84cae9520cdcb4",
+    "match": true
+  },
+  {
+    "path": "app/dashboard/activity/page.tsx",
+    "sha256": "82e27dcf7f0ec218d6971fbc2f322bb874be16f23968196e10cf51681dd82f69",
+    "match": true
+  },
+  {
+    "path": "app/dashboard/addresses/page.tsx",
+    "sha256": "bec25cd36239bca3ccd29862b1ae9357ac49f149eedf0ddfd6fcdd5e4cfe7f8a",
+    "match": true
+  },
+  {
+    "path": "app/dashboard/claims/page.tsx",
+    "sha256": "af51a7d8fe9c70e4c210f87251446aea6d7dd9292a5d108a94133a5f92da775d",
+    "match": true
+  },
+  {
+    "path": "app/dashboard/documents/page.tsx",
+    "sha256": "b4a4616053c395228b94338416675cede738d582823188125c3d5d0d8f5d739b",
+    "match": true
+  },
+  {
+    "path": "app/dashboard/history/page.tsx",
+    "sha256": "0df5a311f9d0902a952497ac6e3c6f947eaf945eadf8267b19407e835b01ee4c",
+    "match": true
+  },
+  {
+    "path": "app/dashboard/homepassport/page.tsx",
+    "sha256": "b3611bfc29db279549e35230c82d8747b9a2956a1dd8e3762db15ab8b6df1bc2",
+    "match": true
+  },
+  {
+    "path": "app/dashboard/homepassport/[applianceId]/page.tsx",
+    "sha256": "ef1932bac7df862923f764c88aff27397fea5fb657fb9995d798dbce191e971c",
+    "match": true
+  },
+  {
+    "path": "app/dashboard/notifications/page.tsx",
+    "sha256": "b7dda36d56881c67990ef4676d19961957668a098cb1c738d8988cb66f0d6dac",
+    "match": true
+  },
+  {
+    "path": "app/dashboard/profile/page.tsx",
+    "sha256": "29b5038e0a8e1a3bed2e0fb781ca588b4325bded88ad5a4d42c629660abf2978",
+    "match": true
+  },
+  {
+    "path": "app/dashboard/reviews/page.tsx",
+    "sha256": "55561b4cc4d67e49a48a654619760a42c94a79407130c91d786a5f8dfe315c95",
+    "match": true
+  },
+  {
+    "path": "app/dashboard/simulated-payments/page.tsx",
+    "sha256": "9cc79a8f8b2f0beee13f34c6418e6ebd0ae8c28aef2057a80c49a53d2856b7c1",
+    "match": true
+  },
+  {
+    "path": "app/dashboard/support/page.tsx",
+    "sha256": "f7e5a119dd306c268a58870a9d467fc7dd6b1be9152ae02d305fa44a503c9a11",
+    "match": true
+  },
+  {
+    "path": "app/dashboard/warranties/page.tsx",
+    "sha256": "f2fff8b5c69060d36e734c76ce79b072f0dd8048215699bdd7f9a7dbee437383",
+    "match": true
+  },
+  {
+    "path": "app/dashboard/warranties/[warrantyId]/page.tsx",
+    "sha256": "313cc7a28067f90394f5b8a7bb88427dae56badcc8b2afd1ae3a57642fe6355c",
+    "match": true
+  },
+  {
+    "path": "app/forgot-password/page.tsx",
+    "sha256": "aee8dc47393a04c3efcd66834eb7f476639caf2a8908efdb352b64621146d5dc",
+    "match": true
+  },
+  {
+    "path": "app/login/page.tsx",
+    "sha256": "5e738a3d9d774c75c3df1d3af63f62afafb6778c1d88997fa07bb5073c40f13d",
+    "match": true
+  },
+  {
+    "path": "app/reset-password/page.tsx",
+    "sha256": "f75cc4073cf500002dc7231c84c40eb2e529efa72837c0a2640346538e22ede2",
+    "match": true
+  },
+  {
+    "path": "app/services/page.tsx",
+    "sha256": "5ff179949bb9ea687b491a5b3a5e111e8deec85bdb5b250c70e7ad00e082dad2",
+    "match": true
+  },
+  {
+    "path": "app/services/[slug]/page.tsx",
+    "sha256": "9f3e80dcd5a9ef29507de68bf259ce0759b1f6edd66716385df2418de32f1b50",
+    "match": true
+  },
+  {
+    "path": "app/signup/page.tsx",
+    "sha256": "8151c0240be1bc4515773faad841cbcf307d3e865c8ff2d0a871c0d55a6cc1f9",
+    "match": true
+  },
+  {
+    "path": "app/signup/technician/page.tsx",
+    "sha256": "c99a03ccefc9b24bca96dd4e660df890863776b76cd59a69b40fb0bfa101b57f",
+    "match": true
+  },
+  {
+    "path": "app/technician/layout.tsx",
+    "sha256": "d7d7122695c19905d78c36c2108abc093a9eeb0cb286ed9024bb685566b98c7e",
+    "match": true
+  },
+  {
+    "path": "app/technician/page.tsx",
+    "sha256": "afd96ac577e3bee10cbbe8250cc10eb21990ac3162507a361879b2c40ec860d4",
+    "match": true
+  },
+  {
+    "path": "app/technician/availability/page.tsx",
+    "sha256": "47f9b5be548e2933fbedcfc3c01f233501ccd24deb0dbfb2d946bc5eaf77c68b",
+    "match": true
+  },
+  {
+    "path": "app/technician/bookings/page.tsx",
+    "sha256": "3c1c47dbc84916f80d3ecaf28b3cc514eea9cf0f018a77066e055bfe5f90cf5b",
+    "match": true
+  },
+  {
+    "path": "app/technician/bookings/[bookingId]/page.tsx",
+    "sha256": "9773f14826ebfc8acc0e37267bea5d11bcc336bc9a221b5f9a36be06ccda1427",
+    "match": true
+  },
+  {
+    "path": "app/technician/coverage/page.tsx",
+    "sha256": "0c0a263738cf0af2eefd772ede08d82a45d186504de512375d112c4c80b593c0",
+    "match": true
+  },
+  {
+    "path": "app/technician/earnings/page.tsx",
+    "sha256": "e8d0ac29e39290ba2713325890e7e6d5839ba4e3a1407fd8dfef19f91c4985b1",
+    "match": true
+  },
+  {
+    "path": "app/technician/jobs/page.tsx",
+    "sha256": "46ccb2a3f5399be1a25efbb296510924812776652cfd3ebef47470ac38372fcf",
+    "match": true
+  },
+  {
+    "path": "app/technician/manage/page.tsx",
+    "sha256": "6e2a0516da9738dcfc897b1e62afee3becd1428781d02d98ae96110243cf5ce2",
+    "match": true
+  },
+  {
+    "path": "app/technician/notifications/page.tsx",
+    "sha256": "d556fd16cdf3cc8945fc1bd6e8775345b56f49554faa6246b4173dd4f581f981",
+    "match": true
+  },
+  {
+    "path": "app/technician/preview/page.tsx",
+    "sha256": "07412776173718bc27fff38db3150d3e4924860a07cb1c438a3c3bd26db3a85f",
+    "match": true
+  },
+  {
+    "path": "app/technician/profile/page.tsx",
+    "sha256": "bd6a4a6dfc9d78ddd32f93b9f74e981539b7a15daf8c7b40447e5f37a26848f4",
+    "match": true
+  },
+  {
+    "path": "app/technician/reviews/page.tsx",
+    "sha256": "e0668aa98c5d4c252f2c0d9d5f6f1fca1cfd9fabbc36a261edd86b3c331a9b53",
+    "match": true
+  },
+  {
+    "path": "app/technician/services/page.tsx",
+    "sha256": "b9edd489b16b967c7f2dcdc6bfbfeaefb47581f055bca8ba261d14b41083c94d",
+    "match": true
+  },
+  {
+    "path": "app/technician/verification/page.tsx",
+    "sha256": "fdb439b89356a8cd98feecb8bdff2ddf7675cabbeb897e434367dba1290cd1d1",
+    "match": true
+  },
+  {
+    "path": "app/technician/presence/page.tsx",
+    "sha256": "08d15aae869eaab27889442e721f4c72a51a86451d1889fa25b45eabbd1d1a0c",
+    "match": true
+  },
+  {
+    "path": "app/technicians/[technicianId]/services/[serviceSlug]/page.tsx",
+    "sha256": "56c3b16886707a20916457ef50a87450ec8c39d1500615080f1e5984dbb209be",
+    "match": true
+  },
+  {
+    "path": "app/verify-email/page.tsx",
+    "sha256": "274c4c1273e43b5241f3fac364639221f8dc65c067c904d1642164f7f7669af2",
+    "match": true
+  },
+  {
+    "path": "components/animation/CustomCursor.tsx",
+    "sha256": "338e340ad7548538d88c6dfa970addc75e28f74d3585068d78974b7f121296c3",
+    "match": true
+  },
+  {
+    "path": "components/layout/Container.tsx",
+    "sha256": "49c35216c69b9fef4d7facf645ed2b7c685a96230231332bf7bca89e7a12475c",
+    "match": true
+  },
+  {
+    "path": "components/layout/Footer.tsx",
+    "sha256": "3ad0c10af0bd699d64f92262c09b4461128193896cf3150e0f28382f4c55381e",
+    "match": true
+  },
+  {
+    "path": "components/navigation/Navbar.tsx",
+    "sha256": "c7583152ad9cf641ae74a49669e775507cd56badbbab62e8a15c5129a36cf4c4",
+    "match": true
+  },
+  {
+    "path": "components/navigation/useDrawerFocus.ts",
+    "sha256": "6e0866418076ea5f345d686c8561fd4eecf0af512358fadbee506105500211b7",
+    "match": true
+  },
+  {
+    "path": "components/shared/Brand.tsx",
+    "sha256": "2654cc13e545f5d9f40767d60a84619004c7c04e5d1978c320abd383b6a7c366",
+    "match": true
+  },
+  {
+    "path": "components/shared/PageEntrance.tsx",
+    "sha256": "b91395fdf09af3d1094bc65d0889e263324015dd18b1bb9bac5ab73763216123",
+    "match": true
+  },
+  {
+    "path": "components/shared/Reveal.tsx",
+    "sha256": "dd4772810d6bbd0a0003c8699f2f58c5d7def564c173e9fa15d9f7c75c8f8be1",
+    "match": true
+  },
+  {
+    "path": "components/shared/SectionHeading.tsx",
+    "sha256": "f8a1a8baa24cb87164e17c67c5edb211e6ebacac2531b37fdbfe888b3b8d446e",
+    "match": true
+  },
+  {
+    "path": "components/ui/Badge.tsx",
+    "sha256": "1bc997e45c6b03d034d9e89d9d97be65dcbd4f46c12581208eedbc07f6416ec1",
+    "match": true
+  },
+  {
+    "path": "components/ui/Button.tsx",
+    "sha256": "af46fdd62ee152eeaf6723a607af59974e17456a7601758675f51285012e8f0b",
+    "match": true
+  },
+  {
+    "path": "components/ui/ComingSoonButton.tsx",
+    "sha256": "46db2251cabbf81f4e26d1a6412b8e7d55c39e8b85f452531022afb10988b71f",
+    "match": true
+  },
+  {
+    "path": "components/ui/Dialog.tsx",
+    "sha256": "a4763bc0d70396c46e14c5884006f41ba7e90c80fcaac669c08db256e7517b5a",
+    "match": true
+  },
+  {
+    "path": "components/ui/Feedback.tsx",
+    "sha256": "e6a9ef3b2d21443d628fe60d55cd612435e7906d15da9b9d7392660e46ecf086",
+    "match": true
+  },
+  {
+    "path": "components/ui/Toast.tsx",
+    "sha256": "33788ad4f68bf556257495020e52c0b698818d045a3b60bec2a593244ff947d0",
+    "match": true
+  },
+  {
+    "path": "components/ui/Tooltip.tsx",
+    "sha256": "c2cde581fc779f00ea7c65ac6681ae11a86f6dfd56f37d88b932dee28c3586ff",
+    "match": true
+  },
+  {
+    "path": "components/ui/styles.ts",
+    "sha256": "963a3821dcc2eda135a4852fb5dd545eee7dfe7707ba91f2b929f9e8fc453e5b",
+    "match": true
+  },
+  {
+    "path": "e2e/dashboard.spec.ts",
+    "sha256": "2cf23e9694c36c494848fdca97a6fedf339ff83546b032f25fcc79a11002d016",
+    "match": true
+  },
+  {
+    "path": "e2e/homepage.spec.ts",
+    "sha256": "c41f3ca2bcd04c304afe8914b8e25d8052b2fc73e17e07d4d956986514490e62",
+    "match": true
+  },
+  {
+    "path": "e2e/location-discovery.spec.ts",
+    "sha256": "dc331ccec470db00fbb61a6d3b678566bca78b48a1f052c0783fbd227def4dad",
+    "match": true
+  },
+  {
+    "path": "e2e/phase16-media.spec.ts",
+    "sha256": "5bdf2227f5207aeae62a8d2036a61a6b460c6671fd819b96d5fd607c1bad7d26",
+    "match": true
+  },
+  {
+    "path": "e2e/phase17-marketplace.spec.ts",
+    "sha256": "6f621474eaed812a0d3546c98a2044a992588da9343383d49865f2b6cb75b5e6",
+    "match": true
+  },
+  {
+    "path": "e2e/phase18-design.spec.ts",
+    "sha256": "db5493b6f8a4c56a2c1f2e75ab348697ce25510d61f201858b1af8b337e5e15c",
+    "match": true
+  },
+  {
+    "path": "e2e/phase19-readiness.spec.ts",
+    "sha256": "45b53d388ea4ef66542cf029fbfefbd2a84a1ed0e514a1065e57b890b66fb36c",
+    "match": true
+  },
+  {
+    "path": "e2e/phase2-homepage.spec.ts",
+    "sha256": "f22f22abcbda3c378c434f4b7cb09d58bf0e4132c60f5dd2640bdf754bcea12e",
+    "match": true
+  },
+  {
+    "path": "e2e/phase3-services.spec.ts",
+    "sha256": "ebf0f43dc2db93ecfbed0b22455bad29b46587062c20f25be73cb46ae375dd14",
+    "match": true
+  },
+  {
+    "path": "e2e/phase4-dashboard.spec.ts",
+    "sha256": "b1ed044114f0dd690a7b0a02075e2259c18dbc9627ec3ece52d6662e6a83877e",
+    "match": true
+  },
+  {
+    "path": "e2e/phase5-technician.spec.ts",
+    "sha256": "a64b65d9fbe31821922b7591ae6ca3d720d4e0b663c1e8d8f53608f1f030c9ea",
+    "match": true
+  },
+  {
+    "path": "e2e/phase6-auth.spec.ts",
+    "sha256": "3fe19101a75da5778e74cd2f3107951f20c988bd58230c82a980d85c7768d99d",
+    "match": true
+  },
+  {
+    "path": "e2e/phase7-api.spec.ts",
+    "sha256": "318da4c5600754bbf60f42135e1cf93ab240eaab8511d0d72f58c7fa17dadb23",
+    "match": true
+  },
+  {
+    "path": "e2e/phase10-lifecycle.spec.ts",
+    "sha256": "9a9fbf4e635f70ff175d8b9e29dfe6511ddc5c7c6d4a4747476e9f5f9526f749",
+    "match": true
+  },
+  {
+    "path": "e2e/phase8-bookings.spec.ts",
+    "sha256": "6c624f211c4b7bd3db92f103408326cc7c5879581ce21cc8dfe836401eaa4f12",
+    "match": true
+  },
+  {
+    "path": "e2e/phase8-real-matching.spec.ts",
+    "sha256": "df054b680d3deb0e3f134cab91ec4b8dfa25f0443b1cdad134418280cff114b8",
+    "match": true
+  },
+  {
+    "path": "e2e/phase9-acceptance.spec.ts",
+    "sha256": "90ed4671acd2570415668b0352aec35c807089f9bb21e294aecbe6a0252416fd",
+    "match": true
+  },
+  {
+    "path": "e2e/phase9-homepassport.spec.ts",
+    "sha256": "e81c22ab40fd2c2a7eb8910e4f9b6e90af560caf7b76a2d7153250fa9c14fa60",
+    "match": true
+  },
+  {
+    "path": "e2e/services.spec.ts",
+    "sha256": "cb8a6319b31ecbe9cf0cde64e39f6d482096287c39cd8e99a3283e30ebf0e784",
+    "match": true
+  },
+  {
+    "path": "e2e/technician.spec.ts",
+    "sha256": "f4a46513c60ee06c81a896d866a737da30018c65485bda612fce75f9aa1c1290",
+    "match": true
+  },
+  {
+    "path": "e2e/phase11-notifications.spec.ts",
+    "sha256": "47be4fbb5dc92b43593fe69e2cdf4f04e3fdf5eac2c1ddb46cad12b7ffa4b356",
+    "match": true
+  },
+  {
+    "path": "e2e/phase12-technician-jobs.spec.ts",
+    "sha256": "84d77134a62a6e65ac5aed97d81435a1291bc8b12a01cb7e8e215fa8cfc5f4f2",
+    "match": true
+  },
+  {
+    "path": "e2e/phase7-management.spec.ts",
+    "sha256": "7bdcc49b1781b6b314101f98fadb658a9b28344d9809c870e74137c82a4a9f24",
+    "match": true
+  },
+  {
+    "path": "e2e/phase13-location.spec.ts",
+    "sha256": "54ff55a6bd62b04f7754d8814f684ba34144340724bda62ae9ae7f8683867e4d",
+    "match": true
+  },
+  {
+    "path": "e2e/fixtures/customer-dashboard.ts",
+    "sha256": "0648b81ffa41fd8a9cd04584ba02dab1e36e6c006ef2e9c416768240aba1b9b7",
+    "match": true
+  },
+  {
+    "path": "e2e/fixtures/private-record.png",
+    "sha256": "c6427c75d3b8a9122a7d9960e361eed43f5601f7334213ae424a2ace1f3abcb7",
+    "match": true
+  },
+  {
+    "path": "e2e/fixtures/public-catalog.ts",
+    "sha256": "9df8b2adb0ac7ce804530f2d97f2382f6f34089d25dbed4308ac01ba8cc7f895",
+    "match": true
+  },
+  {
+    "path": "features/admin/components/AdminAuditPage.tsx",
+    "sha256": "983b7a4afc06fb117997ba242afd25ba9e4083b13eb9ac681863865b7fdba88a",
+    "match": true
+  },
+  {
+    "path": "features/admin/components/AdminReviewsPage.tsx",
+    "sha256": "4f9a8c8175866701126c0d644ccb66fa9b188574fff5aa969af24465a63c3701",
+    "match": true
+  },
+  {
+    "path": "features/admin/components/AdminCustomersPage.tsx",
+    "sha256": "3d0339fba89c15cacdb65daef5d48225c936d99e5cf6c8f22f017b5483206c53",
+    "match": true
+  },
+  {
+    "path": "features/admin/components/AdminOverviewPage.tsx",
+    "sha256": "17cda75d012d604e3be43a4fb1f441d7d75e6599898dae8b0304518567ff1e95",
+    "match": true
+  },
+  {
+    "path": "features/admin/components/AdminServiceCatalogPage.tsx",
+    "sha256": "123d7aeb6be509d7e3a3fa46793e498a8e67a4c3fd2f3d0745f1f4009eeb919f",
+    "match": true
+  },
+  {
+    "path": "features/admin/components/AdminShell.tsx",
+    "sha256": "597b57e869f2791dc735a762d287d80a91e0d0fc60f584712953e7355bee28c8",
+    "match": true
+  },
+  {
+    "path": "features/admin/components/AdminTechnicianReviewPage.tsx",
+    "sha256": "eae1171b3539c723bd7d6adc5e17fb6e8d94fe48556383a163c28df7b2e6d05b",
+    "match": true
+  },
+  {
+    "path": "features/admin/components/MarketplaceOperationsPage.tsx",
+    "sha256": "fe280ca3a799e467b6fd745e6292c2f1995af032d2b89be3c904b2d9b7c56c3e",
+    "match": true
+  },
+  {
+    "path": "features/admin/components/admin-errors.ts",
+    "sha256": "e5605e8b7256cff21edb0131ede48ac8c93672f856fa858078e7a421702cdd6e",
+    "match": true
+  },
+  {
+    "path": "features/auth/components/LogoutButton.tsx",
+    "sha256": "b776d38d5552889031206505b34fad20f13bef5828bfa9a00773e9b44124279c",
+    "match": true
+  },
+  {
+    "path": "features/auth/components/RecoveryForm.tsx",
+    "sha256": "ff15ccc1f4fd1fed64ed34aa6d8ca66dc844f10973ed5780fd46ef15e507e77a",
+    "match": true
+  },
+  {
+    "path": "features/auth/components/SignupForm.tsx",
+    "sha256": "83ca1c552b1835135c8d539912f570eb613fb9b157978e92a313372284e0ea62",
+    "match": true
+  },
+  {
+    "path": "features/auth/components/VerifyEmailForm.tsx",
+    "sha256": "0d0bb7013d107e0164175620191cd1feeaa4236adb509c51a183bf67cf9a3ba5",
+    "match": true
+  },
+  {
+    "path": "features/bookings/components/AdminBookingDetailPage.tsx",
+    "sha256": "888c47f9721cff134049fb67a88188b3f510aae04338245acc1f4579618504b5",
+    "match": true
+  },
+  {
+    "path": "features/bookings/components/AdminBookingListPage.tsx",
+    "sha256": "7d45813bdc0622857190de6d4c4e887bdb1779572a905af097cce67986e4ca82",
+    "match": true
+  },
+  {
+    "path": "features/bookings/components/BookingFrame.tsx",
+    "sha256": "b5370eac93d6fb4051e4bd5cc474e38459d82bad3bfc3c175fb076b213b614cc",
+    "match": true
+  },
+  {
+    "path": "features/bookings/components/BookingLocationSharing.tsx",
+    "sha256": "fcc50a105beaa88bdb765fd95889b9f33de4211392f5e0795f9703fcd73e0d49",
+    "match": true
+  },
+  {
+    "path": "features/bookings/components/BookingMatchingPanel.tsx",
+    "sha256": "c2d5ef92adc664ece70efde44a48a026448e7e44dc003b42a42d7a3dfb00b771",
+    "match": true
+  },
+  {
+    "path": "features/bookings/components/BookingMedia.tsx",
+    "sha256": "26b9e9efb913892ed68e5d3cd72cfd422e5211df0256a87f7b170db231bcd356",
+    "match": true
+  },
+  {
+    "path": "features/bookings/components/BookingOperationsTools.tsx",
+    "sha256": "0d54bfea9ef15a210930184e6a0a0c973c92da99272d9d1c716920e7e0e1804d",
+    "match": true
+  },
+  {
+    "path": "features/bookings/components/CustomerBookingCreatePage.tsx",
+    "sha256": "f1586fb22c2f954a2fccfec717316349164b91d0972d70b31fda5817d2a8865f",
+    "match": true
+  },
+  {
+    "path": "features/bookings/components/CustomerBookingDetailPage.tsx",
+    "sha256": "31f60d5ca845e1a02bdad7eb7411931fdd48373a7af6598103553e269a79aafa",
+    "match": true
+  },
+  {
+    "path": "features/bookings/components/CustomerBookingListPage.tsx",
+    "sha256": "fef3154ca54103cf22efedde26c34eb47bd511fa3caac9fb6aa0defb410a8502",
+    "match": true
+  },
+  {
+    "path": "features/bookings/components/SimulatedPaymentStatus.tsx",
+    "sha256": "a8f3e16987835ae32c8f95bc8b456a4e7a715c4b12d0f31de6f7defb74aa0e1e",
+    "match": true
+  },
+  {
+    "path": "features/bookings/components/EvidencePicker.tsx",
+    "sha256": "b991d80b36bae1ca569aedfeea0f1a8578212bea677278db4b5fd3efd49e2bfb",
+    "match": true
+  },
+  {
+    "path": "features/bookings/components/TechnicianBookingDetailPage.tsx",
+    "sha256": "37a070e86e8fb2b62591c7fbdb92ff3c094368bb413388e0743b02a4a924142b",
+    "match": true
+  },
+  {
+    "path": "features/bookings/components/TechnicianBookingNotice.tsx",
+    "sha256": "1d8078ea087ed1c4689bcac8c6e65344edc788216d6d8ee02ff7cc2db3bac2b8",
+    "match": true
+  },
+  {
+    "path": "features/bookings/components/TechnicianBookingListPage.tsx",
+    "sha256": "01cc9de084c05b874ca64ef9be76c45ba2d26eb110b7b1c77b130d0fdb0e2d28",
+    "match": true
+  },
+  {
+    "path": "features/bookings/components/TechnicianJobReports.tsx",
+    "sha256": "57326541e17325a754e472f86c0b740f1c903d497b7824990a99d5552d3179ad",
+    "match": true
+  },
+  {
+    "path": "features/bookings/components/TechnicianJobRequests.tsx",
+    "sha256": "fc900f3bb53d4be6b1db8f0dd281378474706e976cdf549d3ce8a9f744703daf",
+    "match": true
+  },
+  {
+    "path": "features/bookings/components/booking-ui.tsx",
+    "sha256": "40baf81eb3cd19c510ef8a34a0220c87a99a6e8991db8372a5645156e5aa1e5c",
+    "match": true
+  },
+  {
+    "path": "features/bookings/components/BookingPositionMap.tsx",
+    "sha256": "bb803cd6f09b9c4741768122fa3b517ecca26932d1ece5cd9c04f9a4d6441afe",
+    "match": true
+  },
+  {
+    "path": "features/bookings/components/AdminLocationControls.tsx",
+    "sha256": "58844d8f0394c21e3fe71cbbfa8ea5269dcb5051831c13d46a2f45b5a3761ee0",
+    "match": true
+  },
+  {
+    "path": "features/home/FaqSection.tsx",
+    "sha256": "a1a644969d0b64138239547d5c1f07a65797030a4412573569d4f12778f3040d",
+    "match": true
+  },
+  {
+    "path": "features/home/FinalCtaSection.tsx",
+    "sha256": "90ae2370ec30fbbe5f63eec50dd7c5d61286232890f0191a95eb7a5fd360b94c",
+    "match": true
+  },
+  {
+    "path": "features/home/HeroVisual.tsx",
+    "sha256": "4d8d957e87f6b4b2916b7f765e6648d199ef97b868432d11293de84cccd08bbf",
+    "match": true
+  },
+  {
+    "path": "features/home/HomePassportSection.tsx",
+    "sha256": "0db4d0ebd557e82f2335a7684e98146574a094269953415b3023e24775bfbb17",
+    "match": true
+  },
+  {
+    "path": "features/home/HowItWorksSection.tsx",
+    "sha256": "4e202542adb2337d5bccc326ae9dce0e57a46ff736cb9c888c4d04dad183370f",
+    "match": true
+  },
+  {
+    "path": "features/home/PriceLockSection.tsx",
+    "sha256": "e5680a8cc8a4016729881b0f6ff64359ad23fa09c1cd8b19ec25ef099e5f6ee7",
+    "match": true
+  },
+  {
+    "path": "features/home/ServiceCategoryCard.tsx",
+    "sha256": "a46f08312f33c232a6ffdb1fa8f25064cd7b17b5e906177bbb1c4aa6e7a87eed",
+    "match": true
+  },
+  {
+    "path": "features/home/ServiceExplorer.tsx",
+    "sha256": "2a2b3173d06d80f344287acd632811f03f1c247450fdcc183db716f68487c443",
+    "match": true
+  },
+  {
+    "path": "features/home/TechnicianSection.tsx",
+    "sha256": "f36e019ac664ea083bfc2e93fee5db7a604c8cff77d24ca6cf1389fe766b054f",
+    "match": true
+  },
+  {
+    "path": "features/home/TrustSection.tsx",
+    "sha256": "175efd6cb76f466a3aa948de1e5998609220e5fd6585d18d600f318cb27ca4b9",
+    "match": true
+  },
+  {
+    "path": "features/home/home-data.ts",
+    "sha256": "fd979758aa8e393a083125f824857261eff7bbb1ed2173ac0fb27441dd55965e",
+    "match": true
+  },
+  {
+    "path": "features/dashboard/components/ActivityPageContent.tsx",
+    "sha256": "59512b132008122abfd3716f8e43ef4b21ea5734aeb76a53918bf5fe488997b7",
+    "match": true
+  },
+  {
+    "path": "features/dashboard/components/AddressesPageContent.tsx",
+    "sha256": "3ca94a17c76b97f53ef26abb319c72f9ac6a47a2f57192c17433e8dfe10906b7",
+    "match": true
+  },
+  {
+    "path": "features/dashboard/components/CustomerWorkspace.tsx",
+    "sha256": "ef6a85782438aae17645e83844d6f838d0eb2c67cc922e6059093b3bdbdfc729",
+    "match": true
+  },
+  {
+    "path": "features/dashboard/components/DashboardActionButton.tsx",
+    "sha256": "8d1e49dab8db7e30f58c81252a9aaa4544fd6d22ba57377dc7ea1479953bbcae",
+    "match": true
+  },
+  {
+    "path": "features/dashboard/components/DashboardCard.tsx",
+    "sha256": "82dae150025dca074fc49d45b5f965cb5775ed0b3c539e8c53de3b059a1d3c0c",
+    "match": true
+  },
+  {
+    "path": "features/dashboard/components/DashboardEmptyState.tsx",
+    "sha256": "7d69b780f30997462f84935be82e9d5da8aa0b0b8d3ada24c6c4823cb3996871",
+    "match": true
+  },
+  {
+    "path": "features/dashboard/components/DashboardFields.tsx",
+    "sha256": "bbb3023b5eed338d3f269111efdf884ea70b9cb282994b01d5fe0a4b679a61f3",
+    "match": true
+  },
+  {
+    "path": "features/dashboard/components/DashboardOverview.tsx",
+    "sha256": "88da16ccac06243876136305e5d96c61167aadc8ed8abbe2d63144db029e7fd9",
+    "match": true
+  },
+  {
+    "path": "features/dashboard/components/DashboardPageHeader.tsx",
+    "sha256": "e532c1b0477243805e5ce627970308048a5ecb50c626fe43c61215ac193f44e0",
+    "match": true
+  },
+  {
+    "path": "features/dashboard/components/DashboardShell.tsx",
+    "sha256": "b09116d7be54ca6275775abdf2727a6631840597c42a626ac31c2b2d6094d831",
+    "match": true
+  },
+  {
+    "path": "features/dashboard/components/DemoActivityCard.tsx",
+    "sha256": "c551a16e64090acf43e6b2d361dd67ed1ea9fb7022990d3a5fbf1d8a841a3508",
+    "match": true
+  },
+  {
+    "path": "features/dashboard/components/DemoDataNotice.tsx",
+    "sha256": "da04d8cd2bdfcedc1e1bdf6672f371ed6072114bb705e68852b674e76fa05087",
+    "match": true
+  },
+  {
+    "path": "features/dashboard/components/ProfilePageContent.tsx",
+    "sha256": "d7b99c881333b7b5648a29567f8956d84f4da0acced25ab4084ce56c01bbc393",
+    "match": true
+  },
+  {
+    "path": "features/dashboard/context/DashboardDemoContext.tsx",
+    "sha256": "77c5b558ce5a2bafa355abe9cd65f2099534ff405f0f2c9580c8ebd7f00fc1a9",
+    "match": true
+  },
+  {
+    "path": "features/dashboard/data/customer-copy.ts",
+    "sha256": "6119697b427564c21683949a6ee8f317b0e11d2a8834e629ef3fd8ee27857683",
+    "match": true
+  },
+  {
+    "path": "features/dashboard/data/demo-data.ts",
+    "sha256": "6d355a5db4d453914cb7a832d8deb62e7a6d61b4185cde32e2792cb79757e5de",
+    "match": true
+  },
+  {
+    "path": "features/dashboard/types/dashboard.ts",
+    "sha256": "cb7685d6c096ccbe33dfba465c7f2f33ff3c68f7472d40f2dfa8082e81befda8",
+    "match": true
+  },
+  {
+    "path": "features/homepassport/components/AdminHomePassportPage.tsx",
+    "sha256": "323c2fe4f56b3fa73d778c66ced79e73cd32bb0b072fb93730d3854916f3635e",
+    "match": true
+  },
+  {
+    "path": "features/homepassport/components/ApplianceDetailPage.tsx",
+    "sha256": "a17a6885af5ad4424c372abafed05994d382650bccb0e0f094ea3c1ec7b82636",
+    "match": true
+  },
+  {
+    "path": "features/homepassport/components/ApplianceForm.tsx",
+    "sha256": "53183eccb7447c16f615cad73604eb388e920d464c36375c98808a42056f3f89",
+    "match": true
+  },
+  {
+    "path": "features/homepassport/components/ClaimsPage.tsx",
+    "sha256": "b2d89b20929f6579d66cb47f3246ccf74702fabd355853bcd43db482eba9c419",
+    "match": true
+  },
+  {
+    "path": "features/homepassport/components/DocumentsPage.tsx",
+    "sha256": "9dddfa1eec96fb788e11cb6db85e12733bf2431cc46fe8e40332ad2501f20b3c",
+    "match": true
+  },
+  {
+    "path": "features/homepassport/components/HomePassportPageContent.tsx",
+    "sha256": "e79204268c3a0fe5f7f5ce793e5857d159c00fa3b8f30aab6d920f9eb7880fe3",
+    "match": true
+  },
+  {
+    "path": "features/homepassport/components/HouseholdProfilePanel.tsx",
+    "sha256": "cb0bf1492159d34000a90727e8502eaa5153303ab2d561c3ec507a452a4c8e05",
+    "match": true
+  },
+  {
+    "path": "features/homepassport/components/PassportRecordSelector.tsx",
+    "sha256": "e25eb4a02c18e1ba4cf85c213861e112553fe473d57c2cf5c62f8a68861c4a92",
+    "match": true
+  },
+  {
+    "path": "features/homepassport/components/WarrantiesPageContent.tsx",
+    "sha256": "939ac68531b22ea23287e4a0691641dff43775dbb9d72a8f9694cbbb1c2609f1",
+    "match": true
+  },
+  {
+    "path": "features/homepassport/components/WarrantyDetailPage.tsx",
+    "sha256": "f820cd835a003fddfadcc558fa199232d2109c1511217968053149e25fc3b922",
+    "match": true
+  },
+  {
+    "path": "features/homepassport/components/passport-ui.tsx",
+    "sha256": "13deb52300d06ef0735ceec0b03ac5b77b1e80ae949ae29dcc7338ddf6895223",
+    "match": true
+  },
+  {
+    "path": "features/notifications/useRealtimeRefresh.ts",
+    "sha256": "66f6917d136765a545b0637dd29bad5ebca6d50666ff10d432dd4ddb8036bdb4",
+    "match": true
+  },
+  {
+    "path": "features/notifications/components/NotificationCenter.tsx",
+    "sha256": "df337a040b2645ab376fed1da341185b80aca0016d12cc50fd6191530a3e5a63",
+    "match": true
+  },
+  {
+    "path": "features/notifications/components/UnreadNotifications.tsx",
+    "sha256": "9b0504207c4c40701cf4bde890ef5a77ed06622684c822f321891a1aec5c4b51",
+    "match": true
+  },
+  {
+    "path": "features/reviews/components/CustomerReviewsPage.tsx",
+    "sha256": "c286c4c08c820d23467077f86fe9fe2712933c7b4bc72d65b8c2291ad98be567",
+    "match": true
+  },
+  {
+    "path": "features/reviews/components/TechnicianReviewsPage.tsx",
+    "sha256": "d52af0bae2add671c32cddcf4aa1596b99acee275a19cab3ddcea9b2074ca670",
+    "match": true
+  },
+  {
+    "path": "features/services/components/LeafletCoverageMap.tsx",
+    "sha256": "f919c01dcd47e3e2a41a82337a4cb1f4e528254173def09c96ec30e53c6ed3d8",
+    "match": true
+  },
+  {
+    "path": "features/services/components/ServiceCard.tsx",
+    "sha256": "85168bad0d3ef6942b3fd3d5d6da9a252da8edf1847c61d51a0e2b7972adbf0c",
+    "match": true
+  },
+  {
+    "path": "features/services/components/NearbyTechnicianDiscovery.tsx",
+    "sha256": "ccb9aa197b4b1012e775e5b0f658f6cd96ff93af8f69b1f9fa3ab3030a4b1635",
+    "match": true
+  },
+  {
+    "path": "features/services/components/PublicTechnicianServiceProfilePage.tsx",
+    "sha256": "7d475b981b1b5ad25bb3d878b0884ca2162c5bb1563059a2b345a689eab8f742",
+    "match": true
+  },
+  {
+    "path": "features/services/components/ServiceAreaMap.tsx",
+    "sha256": "4a6a8d0983921982258165e8aef4512b22f1bc7522f3bc40e55fc416a612489c",
+    "match": true
+  },
+  {
+    "path": "features/services/components/ServiceCatalog.tsx",
+    "sha256": "a6c4ea15f387d8a2f7c5bf36adc7ee0e03ea32dd56c1f84d7bf06a11e3eb11e3",
+    "match": true
+  },
+  {
+    "path": "features/services/components/ServiceDetailLoader.tsx",
+    "sha256": "a97f26560f706562e5dcc0abf4a7e05bdd4d54e612d370f58c3fa915a837add2",
+    "match": true
+  },
+  {
+    "path": "features/services/components/ServiceDetailPage.tsx",
+    "sha256": "fbae55af290d881998c5f2dd81597b4515331803a7acb783866b048c7d651594",
+    "match": true
+  },
+  {
+    "path": "features/services/components/ServiceFaq.tsx",
+    "sha256": "19cd46b1548e358306069a10b86d9bd357311a4d732152963d8669f414e1d9ca",
+    "match": true
+  },
+  {
+    "path": "features/services/components/ServiceIllustration.tsx",
+    "sha256": "f2adc00aa0c771694498424de3f6b6687d175b293e8e81c0ee1620c81655b4d5",
+    "match": true
+  },
+  {
+    "path": "features/services/components/ServiceProblems.tsx",
+    "sha256": "9ea3cf867331ae00715a7f97fddad9ffce2c1aba485626bc45dcc9969e83460a",
+    "match": true
+  },
+  {
+    "path": "features/services/data/professional-guidance.ts",
+    "sha256": "4fe8128b377a6619de425898d2c20618261f6064b6148bc76d9d048e06ac853d",
+    "match": true
+  },
+  {
+    "path": "features/services/data/services.ts",
+    "sha256": "8a9c7c8f4ac5965166b3bc99c5a55dbe7a092ef26ab5aa678b17d7f49ed7bd32",
+    "match": true
+  },
+  {
+    "path": "features/services/data/service-api-mapper.ts",
+    "sha256": "027d1699fcdb4e0f66bcb737e6b38b6ee47d4bb9389597f912e259d170d9b311",
+    "match": true
+  },
+  {
+    "path": "features/services/types/service.ts",
+    "sha256": "f0b1f751c56c5b9c3014e30884729d47f8ad6188abd4d2e650025a099cf736b1",
+    "match": true
+  },
+  {
+    "path": "features/services/utils/search.ts",
+    "sha256": "69ffa5354d37b82c2dc47f19a44bfc5b719ef60bc8a5fae6cda7853ed5a37028",
+    "match": true
+  },
+  {
+    "path": "features/support/components/AdminSupportDeskPage.tsx",
+    "sha256": "cbb77da6f1217d3d18652eb61617768399d668603dca8afc08491c6a64178d72",
+    "match": true
+  },
+  {
+    "path": "features/support/components/CustomerSupportPage.tsx",
+    "sha256": "b9cfe81da3dcfe60107259fb37daaff97946ccdca5dffba400dac1ce0880da20",
+    "match": true
+  },
+  {
+    "path": "features/technician/components/TechnicianApiManagementPage.tsx",
+    "sha256": "8c55ac0b5a1cb31fcd6af10ae4dd359c99b71bc44c69ec9672e47a5fec21f69e",
+    "match": true
+  },
+  {
+    "path": "features/technician/components/TechnicianApiNotice.tsx",
+    "sha256": "083fb85cd62f0a246536144791eba32daf7b29bfc2273579b84c00d1f9c2f2f7",
+    "match": true
+  },
+  {
+    "path": "features/technician/components/TechnicianAvailabilityPage.tsx",
+    "sha256": "a34cfdafdee3aeba2ed3fece56f992ddf6c92f2a5ad887928a6a096d420eb892",
+    "match": true
+  },
+  {
+    "path": "features/technician/components/TechnicianCoveragePage.tsx",
+    "sha256": "ea64107d8541c417f1eac2986e4386af0c15b87f57c5b8971d798bda865abf76",
+    "match": true
+  },
+  {
+    "path": "features/technician/components/TechnicianDashboardShell.tsx",
+    "sha256": "c649863806fac7d0c97d6f368c35ed15f97185ab2ecf747b97404e03fa46bdbc",
+    "match": true
+  },
+  {
+    "path": "features/technician/components/TechnicianDemoNotice.tsx",
+    "sha256": "592c802b70fa87e5b8a6aef2a4d10d2c24f2fd8df5279ad4b42e30812d30c0c2",
+    "match": true
+  },
+  {
+    "path": "features/technician/components/TechnicianEarningsPage.tsx",
+    "sha256": "0199847c04c005305fa68b8b2a87b2fe9f4a9d1408142fb38f96d9c246a28937",
+    "match": true
+  },
+  {
+    "path": "features/technician/components/TechnicianFields.tsx",
+    "sha256": "fabe7add825cf2bac49fe8ecf896460c99cbc7fa69f68e745c00973a386510d8",
+    "match": true
+  },
+  {
+    "path": "features/technician/components/TechnicianJobStatusBadge.tsx",
+    "sha256": "74c46249a52bb73cb861bac1584980b7ffa7aed0940f730e57f3460fdf19d27a",
+    "match": true
+  },
+  {
+    "path": "features/technician/components/TechnicianJobsPage.tsx",
+    "sha256": "4ee0a0e38a2a676088dd6b39d9d180d1a329d7e8f692f6f6487bec6abf0455df",
+    "match": true
+  },
+  {
+    "path": "features/technician/components/TechnicianOverview.tsx",
+    "sha256": "9c55663dfa39abecc5a873b765ee8e4abe78b241cf3820bce724adc54ddb2180",
+    "match": true
+  },
+  {
+    "path": "features/technician/components/TechnicianProWorkspace.tsx",
+    "sha256": "3d2e281c9e63e3400d0b1895b9d1349a130939ba28b57c9642804dc70ab3f9f9",
+    "match": true
+  },
+  {
+    "path": "features/technician/components/TechnicianProfilePage.tsx",
+    "sha256": "7b41ef49940e1e3a12a8e944234a733f286053910b8af9c68fcc0dae4eaf7714",
+    "match": true
+  },
+  {
+    "path": "features/technician/components/TechnicianServicesPage.tsx",
+    "sha256": "5a2b2bd63054e4276c6d9f9f9ec336358e5083c3d249ae021ac8494e59f3f837",
+    "match": true
+  },
+  {
+    "path": "features/technician/components/TechnicianVerificationPage.tsx",
+    "sha256": "24ba8a91feda5497f7c0180d9cc452095816e6766a447ba7d495ec1c196a0cc3",
+    "match": true
+  },
+  {
+    "path": "features/technician/context/TechnicianDemoContext.tsx",
+    "sha256": "12c1997f1c087b73db92b40b5281d8bc594300727f93302516837a634538ea5b",
+    "match": true
+  },
+  {
+    "path": "features/technician/data/demo-data.ts",
+    "sha256": "b5554454238ba0c83184732ace4b61880d50f7eb7824c30ca998da3c9d5cdf4b",
+    "match": true
+  },
+  {
+    "path": "features/technician/types/technician.ts",
+    "sha256": "a9f274a491a05e504ad57c3493b595bff9c9c3136f3895e5bb9e8ac9ffc973fe",
+    "match": true
+  },
+  {
+    "path": "lib/api/admin.ts",
+    "sha256": "579538f41cb8e607b6e93cde10088632708ad0876150693be0bc785bcddabf24",
+    "match": true
+  },
+  {
+    "path": "lib/api/booking-matching.ts",
+    "sha256": "6cc2367880f25bfc7ae969724b166a70ed223f5fe2086dd4dc9bc6fd963aa16c",
+    "match": true
+  },
+  {
+    "path": "lib/api/bookings.ts",
+    "sha256": "ab85189abf42c44d37826bffb3e5a0b01188b6c7024e1213b0f9baf2b2dee2f5",
+    "match": true
+  },
+  {
+    "path": "lib/api/client.ts",
+    "sha256": "29f95ec06dfdf304ec760bce1619991d3103e19c22f6fbde14aa77587fe2892c",
+    "match": true
+  },
+  {
+    "path": "lib/api/customer-dashboard.ts",
+    "sha256": "a9dc741dacc687ce67ad5425869c4ac71e50e943ba7c80c42308064bad641b28",
+    "match": true
+  },
+  {
+    "path": "lib/api/homepassport-utils.ts",
+    "sha256": "0602144643867a7fc5e012086032cf0aee465d6903d871116e237db3b7091acd",
+    "match": true
+  },
+  {
+    "path": "lib/api/homepassport.ts",
+    "sha256": "cb8b7460a4ed2f22ad758d22017d814a8dfcae552d1c963fad14dc9b71385d66",
+    "match": true
+  },
+  {
+    "path": "lib/api/media.ts",
+    "sha256": "66b3cacadf3c95835d11ce7a4865701cfcd5c4089215543534c0b93749fb7fc3",
+    "match": true
+  },
+  {
+    "path": "lib/api/reviews.ts",
+    "sha256": "4f8b0d0928be3431c441a2dcaf35de0cb3e942de8e07e96029b1ec452595db7a",
+    "match": true
+  },
+  {
+    "path": "lib/api/service-catalog.ts",
+    "sha256": "2a24e5fe54da4da7162e3f341ad07fc9ee78282bc2bbdaeb061620405532ef68",
+    "match": true
+  },
+  {
+    "path": "lib/api/support.ts",
+    "sha256": "3ad986abb0454d96d708057c02409eea19c5831fe00bdec1ec8ddad27f870ca7",
+    "match": true
+  },
+  {
+    "path": "lib/api/technician-dashboard.ts",
+    "sha256": "c2eeab4e941714f1209dff19e958a3d6028b330d456fea4548a19230b5f895d7",
+    "match": true
+  },
+  {
+    "path": "lib/api/technician-discovery.ts",
+    "sha256": "cc97991c37bff9e8de606cfe6b527f8f1546285189c4e86a093ad8bea2bff7c1",
+    "match": true
+  },
+  {
+    "path": "lib/api/technician-management.ts",
+    "sha256": "b63b34a257d4679b86d3aef0258c65e5f004fa2ab74649c176ecf8518a9b59ab",
+    "match": true
+  },
+  {
+    "path": "lib/location/browser-location.ts",
+    "sha256": "3cfc0a89edc578bc210f333dd8b122ffeae0664e0af344957ca6a6f771602c7a",
+    "match": true
+  },
+  {
+    "path": "lib/server/auth.ts",
+    "sha256": "7b304f61092d7dc7c12f73277d1db8a48c89faae1e0d59dfa6f3db9439351bc7",
+    "match": true
+  },
+  {
+    "path": "tests/auth-api.test.mjs",
+    "sha256": "5f2fc3e38ae09ac47694ecf2b3c5799d003afb6af452742e84a11909f9f6a166",
+    "match": true
+  },
+  {
+    "path": "tests/backend-api.test.mjs",
+    "sha256": "b25d5e8270bd51abd817b6de89b1cdb44c69f130731ebe2e13e585eb724ccf72",
+    "match": true
+  },
+  {
+    "path": "tests/catalog-pagination.test.mjs",
+    "sha256": "13feec821ee875ab24db0d55aa96d266b615c524cb21698db264269b2cf93ef0",
+    "match": true
+  },
+  {
+    "path": "tests/homepassport-utils.test.mjs",
+    "sha256": "07405268df93e671356dfe3454fa7d1e277e9843af7ec7a9918c6ad624153c46",
+    "match": true
+  },
+  {
+    "path": "tests/host-policy.test.mjs",
+    "sha256": "a258467749f4359a87586a0b68a7b878d9e74f8eedbc4a55014f3ffc2f52a75d",
+    "match": true
+  },
+  {
+    "path": "tests/location.test.mjs",
+    "sha256": "96e8c31b05fa2e04433d60261d119b09ac13fb46e14cde8b3f772169cd11aa6a",
+    "match": true
+  },
+  {
+    "path": "tests/login-api.test.mjs",
+    "sha256": "37c96b81093d1408bd9a045f8c7c1d2b1442e8e7c668bd5b7764a657c16fed12",
+    "match": true
+  },
+  {
+    "path": "tests/production-config.test.mjs",
+    "sha256": "4fcf0b853a861867ea4112a32baa697a30f2ff85672e654eb0e37a9698578560",
+    "match": true
+  },
+  {
+    "path": "tests/recovery-api.test.mjs",
+    "sha256": "9e2937859eeab68e8c2828a843c165bd3fce4a2a4d4e4509eba2826682510682",
+    "match": true
+  },
+  {
+    "path": "tests/request-origin.test.mjs",
+    "sha256": "40efbbc5ec11c6634e2f3ffd2f857aefafa9775313692c23bf135121ddbd33e3",
+    "match": true
+  },
+  {
+    "path": "tests/security-headers.test.mjs",
+    "sha256": "b0387f6ce1fde06d60d7af25c18f503c66d086e7157be00f9798bb1ec2947eac",
+    "match": true
+  },
+  {
+    "path": "tests/signup-api.test.mjs",
+    "sha256": "3e51b16522aea4ee8b54a20290f687ede32e95cb15fb2d4c9cafecf69bd4a8eb",
+    "match": true
+  }
+]

@@ -24,6 +24,7 @@ const statusFilters: { value: '' | BookingStatus; label: string }[] = [
   { value: '', label: 'All assigned work' },
   { value: 'assigned', label: 'Awaiting my response' },
   { value: 'accepted', label: 'Accepted' },
+  { value: 'preparing', label: 'Preparing' },
   { value: 'inspection_pending', label: 'Inspection' },
   { value: 'quote_pending', label: 'Quote pending' },
   { value: 'quote_rejected', label: 'Quote declined' },

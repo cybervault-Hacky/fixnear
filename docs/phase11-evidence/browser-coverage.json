@@ -1,0 +1,3107 @@
+{
+  "unique_passed": 361,
+  "unexecuted": 0,
+  "generic_guarded_skips": 72,
+  "runs": {
+    "regression-isolated-final": {
+      "startTime": "2026-12-02T17:20:16.570Z",
+      "duration": 418711.459,
+      "expected": 289,
+      "skipped": 72,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "legacy45final": {
+      "startTime": "2026-12-02T16:42:59.759Z",
+      "duration": 42152.93,
+      "expected": 35,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "legacy27": {
+      "startTime": "2026-12-02T16:43:58.749Z",
+      "duration": 24855.394,
+      "expected": 12,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "legacy89-acceptance": {
+      "startTime": "2026-12-02T16:58:44.804Z",
+      "duration": 111274.394,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "legacy9closure": {
+      "startTime": "2026-12-02T17:00:46.135Z",
+      "duration": 345964.718,
+      "expected": 4,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "legacy6": {
+      "startTime": "2026-12-02T17:09:32.235Z",
+      "duration": 4858.409,
+      "expected": 3,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "real10-final-source": {
+      "startTime": "2026-12-02T17:10:21.927Z",
+      "duration": 542568.097,
+      "expected": 4,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "real11-final": {
+      "startTime": "2026-12-02T17:07:02.421Z",
+      "duration": 102859.375,
+      "expected": 5,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    }
+  },
+  "cases": [
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard fits 1440 \u00d7 900 desktop without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard fits 320 \u00d7 740 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard fits 360 \u00d7 800 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard fits 390 \u00d7 844 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard fits 430 \u00d7 932 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard fits 768 \u00d7 1024 tablet without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard renders the appropriate real or legacy dashboard layout",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/activity fits 1440 \u00d7 900 desktop without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/activity fits 320 \u00d7 740 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/activity fits 360 \u00d7 800 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/activity fits 390 \u00d7 844 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/activity fits 430 \u00d7 932 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/activity fits 768 \u00d7 1024 tablet without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/activity renders the appropriate real or legacy dashboard layout",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/addresses fits 1440 \u00d7 900 desktop without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/addresses fits 320 \u00d7 740 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/addresses fits 360 \u00d7 800 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/addresses fits 390 \u00d7 844 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/addresses fits 430 \u00d7 932 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/addresses fits 768 \u00d7 1024 tablet without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/addresses renders the appropriate real or legacy dashboard layout",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/claims fits 1440 \u00d7 900 desktop without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/claims fits 320 \u00d7 740 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/claims fits 360 \u00d7 800 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/claims fits 390 \u00d7 844 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/claims fits 430 \u00d7 932 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/claims fits 768 \u00d7 1024 tablet without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/claims renders the account-linked layout without the demo notice",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/documents fits 1440 \u00d7 900 desktop without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/documents fits 320 \u00d7 740 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/documents fits 360 \u00d7 800 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/documents fits 390 \u00d7 844 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/documents fits 430 \u00d7 932 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/documents fits 768 \u00d7 1024 tablet without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/documents renders the account-linked layout without the demo notice",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/homepassport fits 1440 \u00d7 900 desktop without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/homepassport fits 320 \u00d7 740 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/homepassport fits 360 \u00d7 800 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/homepassport fits 390 \u00d7 844 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/homepassport fits 430 \u00d7 932 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/homepassport fits 768 \u00d7 1024 tablet without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/homepassport renders the account-linked layout without the demo notice",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/profile fits 1440 \u00d7 900 desktop without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/profile fits 320 \u00d7 740 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/profile fits 360 \u00d7 800 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/profile fits 390 \u00d7 844 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/profile fits 430 \u00d7 932 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/profile fits 768 \u00d7 1024 tablet without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/profile renders the appropriate real or legacy dashboard layout",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/warranties fits 1440 \u00d7 900 desktop without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/warranties fits 320 \u00d7 740 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/warranties fits 360 \u00d7 800 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/warranties fits 390 \u00d7 844 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/warranties fits 430 \u00d7 932 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/warranties fits 768 \u00d7 1024 tablet without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "/dashboard/warranties renders the account-linked layout without the demo notice",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "HomePassport renders either the account workspace or an authorization message",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "addresses support validation, add, edit, default selection and delete with session-only feedback",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "dashboard respects reduced motion while keeping its navigation and content available",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "legacy profile validates and retains session changes without contaminating the real overview",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "mobile dashboard drawer is keyboard-operable and navigates between sections",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "warranty page carries the coverage disclaimer",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "homepage.spec.ts",
+      "title": "account and technician calls to action lead to the real account flows",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "homepage.spec.ts",
+      "title": "homepage fits laptop without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "homepage.spec.ts",
+      "title": "homepage fits large desktop without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "homepage.spec.ts",
+      "title": "homepage fits large mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "homepage.spec.ts",
+      "title": "homepage fits small Android without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "homepage.spec.ts",
+      "title": "homepage fits standard mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "homepage.spec.ts",
+      "title": "homepage fits tablet without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "homepage.spec.ts",
+      "title": "mobile menu toggles, closes on Escape, and closes after section selection",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "homepage.spec.ts",
+      "title": "reduced-motion users see revealed content without animation",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "homepage.spec.ts",
+      "title": "search requests the backend catalog without implying live availability",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "location-discovery.spec.ts",
+      "title": "device geolocation is requested only after a tap and denied permission falls back to manual search",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "location-discovery.spec.ts",
+      "title": "granted device geolocation is used only for the explicit nearby search",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "location-discovery.spec.ts",
+      "title": "manual area discovery switches between list and schematic map on a narrow Android-sized viewport",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "location-discovery.spec.ts",
+      "title": "unavailable browser geolocation leaves manual area and PIN search usable",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase10-lifecycle.spec.ts",
+      "title": "real lifecycle, security, concurrency and full axe 1440px",
+      "passing_runs": [
+        "real10-final-source"
+      ]
+    },
+    {
+      "file": "phase10-lifecycle.spec.ts",
+      "title": "real lifecycle, security, concurrency and full axe 320px",
+      "passing_runs": [
+        "real10-final-source"
+      ]
+    },
+    {
+      "file": "phase10-lifecycle.spec.ts",
+      "title": "real lifecycle, security, concurrency and full axe 390px",
+      "passing_runs": [
+        "real10-final-source"
+      ]
+    },
+    {
+      "file": "phase10-lifecycle.spec.ts",
+      "title": "real lifecycle, security, concurrency and full axe 768px",
+      "passing_runs": [
+        "real10-final-source"
+      ]
+    },
+    {
+      "file": "phase11-notifications.spec.ts",
+      "title": "periodic refresh recovers committed updates when EventSource is unavailable",
+      "passing_runs": [
+        "real11-final"
+      ]
+    },
+    {
+      "file": "phase11-notifications.spec.ts",
+      "title": "real persisted live notifications, read state, reconnect and all-role accessibility at 1440",
+      "passing_runs": [
+        "real11-final"
+      ]
+    },
+    {
+      "file": "phase11-notifications.spec.ts",
+      "title": "real persisted live notifications, read state, reconnect and all-role accessibility at 320",
+      "passing_runs": [
+        "real11-final"
+      ]
+    },
+    {
+      "file": "phase11-notifications.spec.ts",
+      "title": "real persisted live notifications, read state, reconnect and all-role accessibility at 390",
+      "passing_runs": [
+        "real11-final"
+      ]
+    },
+    {
+      "file": "phase11-notifications.spec.ts",
+      "title": "real persisted live notifications, read state, reconnect and all-role accessibility at 768",
+      "passing_runs": [
+        "real11-final"
+      ]
+    },
+    {
+      "file": "phase16-media.spec.ts",
+      "title": "unconfigured vault has no decorative upload control",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase16-media.spec.ts",
+      "title": "vault rejects unsafe selection and supports retry without premature success",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase16-media.spec.ts",
+      "title": "vault validates, confirms, downloads and deletes at 1440px",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase16-media.spec.ts",
+      "title": "vault validates, confirms, downloads and deletes at 390px",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase17-marketplace.spec.ts",
+      "title": "booking filters are submitted and link to the existing detail workspace",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase17-marketplace.spec.ts",
+      "title": "coverage changes require a reason and explicit confirmation through secure BFF helper",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase17-marketplace.spec.ts",
+      "title": "forbidden operations response never renders fabricated metrics",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase17-marketplace.spec.ts",
+      "title": "operations dashboard renders actual API counts and fits 1440px",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase17-marketplace.spec.ts",
+      "title": "operations dashboard renders actual API counts and fits 390px",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase18-design.spec.ts",
+      "title": "FAQ uses keyboard disclosures and states approval limits honestly",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase18-design.spec.ts",
+      "title": "WCAG automated scan / at 1440px",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase18-design.spec.ts",
+      "title": "WCAG automated scan / at 390px",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase18-design.spec.ts",
+      "title": "WCAG automated scan /admin/notification-deliveries at 1440px",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase18-design.spec.ts",
+      "title": "WCAG automated scan /admin/notification-deliveries at 390px",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase18-design.spec.ts",
+      "title": "WCAG automated scan /admin/operations at 1440px",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase18-design.spec.ts",
+      "title": "WCAG automated scan /admin/operations at 390px",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase18-design.spec.ts",
+      "title": "WCAG automated scan /dashboard/profile at 1440px",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase18-design.spec.ts",
+      "title": "WCAG automated scan /dashboard/profile at 390px",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase18-design.spec.ts",
+      "title": "WCAG automated scan /login at 1440px",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase18-design.spec.ts",
+      "title": "WCAG automated scan /login at 390px",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase18-design.spec.ts",
+      "title": "WCAG automated scan /technician/manage at 1440px",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase18-design.spec.ts",
+      "title": "WCAG automated scan /technician/manage at 390px",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase18-design.spec.ts",
+      "title": "admin disclosure closes on Escape and restores focus",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase18-design.spec.ts",
+      "title": "cursor leaves text and fields native and is disabled with reduced motion",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase18-design.spec.ts",
+      "title": "dashboard drawer contains keyboard focus and restores it on Escape",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase18-design.spec.ts",
+      "title": "delivery retry requires modal confirmation; Escape sends nothing",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase18-design.spec.ts",
+      "title": "notification feedback follows API confirmation",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase18-design.spec.ts",
+      "title": "notification feedback follows API failure",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase18-design.spec.ts",
+      "title": "shared workspaces fit 1280px with readable controls",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase18-design.spec.ts",
+      "title": "shared workspaces fit 1920px with readable controls",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase18-design.spec.ts",
+      "title": "shared workspaces fit 320px with readable controls",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase18-design.spec.ts",
+      "title": "shared workspaces fit 390px with readable controls",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase18-design.spec.ts",
+      "title": "shared workspaces fit 430px with readable controls",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase18-design.spec.ts",
+      "title": "shared workspaces fit 768px with readable controls",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase18-design.spec.ts",
+      "title": "technician drawer contains keyboard focus and restores it on Escape",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase19-readiness.spec.ts",
+      "title": "homepage hero is opaque without JavaScript at 1440px",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase19-readiness.spec.ts",
+      "title": "homepage hero is opaque without JavaScript at 390px",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase2-homepage.spec.ts",
+      "title": "Phase 2 responsive layout at 1024px",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase2-homepage.spec.ts",
+      "title": "Phase 2 responsive layout at 1440px",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase2-homepage.spec.ts",
+      "title": "Phase 2 responsive layout at 320px",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase2-homepage.spec.ts",
+      "title": "Phase 2 responsive layout at 360px",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase2-homepage.spec.ts",
+      "title": "Phase 2 responsive layout at 390px",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase2-homepage.spec.ts",
+      "title": "Phase 2 responsive layout at 430px",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase2-homepage.spec.ts",
+      "title": "Phase 2 responsive layout at 768px",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase2-homepage.spec.ts",
+      "title": "actual local BFF reaches FastAPI catalog and search without interception",
+      "passing_runs": [
+        "legacy27"
+      ]
+    },
+    {
+      "file": "phase2-homepage.spec.ts",
+      "title": "authenticated navigation uses the existing session, not a demo account",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase2-homepage.spec.ts",
+      "title": "catalog and resource links follow actual API slugs",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase2-homepage.spec.ts",
+      "title": "homepage contrast, landmarks and labels pass axe with reduced motion",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase2-homepage.spec.ts",
+      "title": "loading, empty catalog and retryable errors never show fallback services",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase2-homepage.spec.ts",
+      "title": "query URL, keyboard submission, no results and clear use catalog requests",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase3-services.spec.ts",
+      "title": "accessible published content /services",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase3-services.spec.ts",
+      "title": "accessible published content /services/electrical",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase3-services.spec.ts",
+      "title": "all published guides and directory fit 1024px",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase3-services.spec.ts",
+      "title": "all published guides and directory fit 1440px",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase3-services.spec.ts",
+      "title": "all published guides and directory fit 320px",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase3-services.spec.ts",
+      "title": "all published guides and directory fit 360px",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase3-services.spec.ts",
+      "title": "all published guides and directory fit 390px",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase3-services.spec.ts",
+      "title": "all published guides and directory fit 430px",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase3-services.spec.ts",
+      "title": "all published guides and directory fit 768px",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase3-services.spec.ts",
+      "title": "anonymous booking handoff retains selected guide",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase3-services.spec.ts",
+      "title": "backend query, URL preservation and restoration",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase3-services.spec.ts",
+      "title": "directory loading, error, retry and empty do not substitute static guides",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase3-services.spec.ts",
+      "title": "inactive guide has no booking CTA and transport failure is retryable",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase3-services.spec.ts",
+      "title": "inactive selection is not silently changed to the first published service",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase3-services.spec.ts",
+      "title": "isolated login return policy admin /technician/manage",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase3-services.spec.ts",
+      "title": "isolated login return policy customer //example.invalid/",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase3-services.spec.ts",
+      "title": "isolated login return policy customer /bookings/new?service=plumbing",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase3-services.spec.ts",
+      "title": "isolated login return policy customer /dashboard/../admin",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase3-services.spec.ts",
+      "title": "isolated login return policy customer /dashboard/history",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase3-services.spec.ts",
+      "title": "isolated login return policy technician /bookings/new?service=plumbing",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase3-services.spec.ts",
+      "title": "isolated login return policy technician /technician/../admin",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase3-services.spec.ts",
+      "title": "isolated login return policy technician /technician/manage",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase4-dashboard.spec.ts",
+      "title": "loading, malformed response, retry and forbidden states never substitute samples",
+      "passing_runs": [
+        "regression-isolated-final",
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase4-dashboard.spec.ts",
+      "title": "real admin session cannot read customer workspace",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase4-dashboard.spec.ts",
+      "title": "real anonymous, invalid and expired sessions cannot read dashboard data",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase4-dashboard.spec.ts",
+      "title": "real cross-customer isolation ignores browser customer IDs and hides sensitive fields",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase4-dashboard.spec.ts",
+      "title": "real customer navigation reaches existing bookings, records, account and catalog",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase4-dashboard.spec.ts",
+      "title": "real empty customer has honest zeroes and registration navigation",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase4-dashboard.spec.ts",
+      "title": "real isolated customer dashboard at 1024px",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase4-dashboard.spec.ts",
+      "title": "real isolated customer dashboard at 1440px",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase4-dashboard.spec.ts",
+      "title": "real isolated customer dashboard at 320px",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase4-dashboard.spec.ts",
+      "title": "real isolated customer dashboard at 360px",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase4-dashboard.spec.ts",
+      "title": "real isolated customer dashboard at 390px",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase4-dashboard.spec.ts",
+      "title": "real isolated customer dashboard at 430px",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase4-dashboard.spec.ts",
+      "title": "real isolated customer dashboard at 768px",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase4-dashboard.spec.ts",
+      "title": "real mixed session cannot read customer workspace",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase4-dashboard.spec.ts",
+      "title": "real technician session cannot read customer workspace",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "admin cannot read professional records",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "anonymous access safely redirects to login",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "customer cannot read professional records",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "expired cannot read professional records",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "explicit mixed technician grant follows authoritative membership policy",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "invalid cannot read professional records",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "loading state waits for real records",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "malformed response is rejected at the API boundary",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "mixed cannot read professional records",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "real management mutations persist and refresh the professional home",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "real professional workspace at 1024px",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "real professional workspace at 1440px",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "real professional workspace at 320px",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "real professional workspace at 360px",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "real professional workspace at 390px",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "real professional workspace at 430px",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "real professional workspace at 768px",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "retry after server failure never substitutes samples",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "second professional sees only own incomplete and empty profile",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "technician_inactive cannot read professional records",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase6-auth.spec.ts",
+      "title": "authentication pages fit 1024px with accessible controls",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase6-auth.spec.ts",
+      "title": "authentication pages fit 1440px with accessible controls",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase6-auth.spec.ts",
+      "title": "authentication pages fit 320px with accessible controls",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase6-auth.spec.ts",
+      "title": "authentication pages fit 360px with accessible controls",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase6-auth.spec.ts",
+      "title": "authentication pages fit 390px with accessible controls",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase6-auth.spec.ts",
+      "title": "authentication pages fit 430px with accessible controls",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase6-auth.spec.ts",
+      "title": "authentication pages fit 768px with accessible controls",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase6-auth.spec.ts",
+      "title": "isolated registration form preserves selected onboarding language without secrets",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase6-auth.spec.ts",
+      "title": "real TLS customer logout clears cookies and blocks bearer replay despite absent provider",
+      "passing_runs": [
+        "legacy6"
+      ]
+    },
+    {
+      "file": "phase6-auth.spec.ts",
+      "title": "real TLS technician logout clears cookies and blocks bearer replay despite absent provider",
+      "passing_runs": [
+        "legacy6"
+      ]
+    },
+    {
+      "file": "phase6-auth.spec.ts",
+      "title": "technician application requires an explicit language and never stores passwords",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase6-auth.spec.ts",
+      "title": "unconfigured provider never reports login or recovery success",
+      "passing_runs": [
+        "legacy6"
+      ]
+    },
+    {
+      "file": "phase7-api.spec.ts",
+      "title": "account-backed technician tools show no demo record when access is denied",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase7-api.spec.ts",
+      "title": "admin catalog screen reads database records and soft-deactivates guides through the API",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase7-api.spec.ts",
+      "title": "admin service catalog hides data and mutations for non-admin accounts",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase7-api.spec.ts",
+      "title": "dynamic database service guides use the active catalog for related guides",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase7-api.spec.ts",
+      "title": "homepage category discovery uses the active catalog API when it is available",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase7-api.spec.ts",
+      "title": "public services directory prefers published database catalog data when API is available",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase7-management.spec.ts",
+      "title": "@phase7 admin catalog and queue fit 1440px with accessible controls",
+      "passing_runs": [
+        "legacy27"
+      ]
+    },
+    {
+      "file": "phase7-management.spec.ts",
+      "title": "@phase7 admin catalog and queue fit 320px with accessible controls",
+      "passing_runs": [
+        "legacy27"
+      ]
+    },
+    {
+      "file": "phase7-management.spec.ts",
+      "title": "@phase7 admin catalog and queue fit 390px with accessible controls",
+      "passing_runs": [
+        "legacy27"
+      ]
+    },
+    {
+      "file": "phase7-management.spec.ts",
+      "title": "@phase7 admin catalog and queue fit 768px with accessible controls",
+      "passing_runs": [
+        "legacy27"
+      ]
+    },
+    {
+      "file": "phase7-management.spec.ts",
+      "title": "@phase7 admin creates edits activates and deactivates real catalog records with audit",
+      "passing_runs": [
+        "legacy27"
+      ]
+    },
+    {
+      "file": "phase7-management.spec.ts",
+      "title": "@phase7 customer cannot modify the catalog or read admin dossiers",
+      "passing_runs": [
+        "legacy27"
+      ]
+    },
+    {
+      "file": "phase7-management.spec.ts",
+      "title": "@phase7 queue pagination and review history controls request bounded pages",
+      "passing_runs": [
+        "legacy27"
+      ]
+    },
+    {
+      "file": "phase7-management.spec.ts",
+      "title": "@phase7 real applicant submission admin review suspension and reactivation",
+      "passing_runs": [
+        "legacy27"
+      ]
+    },
+    {
+      "file": "phase7-management.spec.ts",
+      "title": "@phase7 technician cannot modify the catalog or read admin dossiers",
+      "passing_runs": [
+        "legacy27"
+      ]
+    },
+    {
+      "file": "phase7-management.spec.ts",
+      "title": "@phase7 technician_inactive cannot modify the catalog or read admin dossiers",
+      "passing_runs": [
+        "legacy27"
+      ]
+    },
+    {
+      "file": "phase7-management.spec.ts",
+      "title": "@phase7 unavailable catalog and queue retry without substituting fixtures",
+      "passing_runs": [
+        "legacy27"
+      ]
+    },
+    {
+      "file": "phase8-bookings.spec.ts",
+      "title": "admin filters and assigns bookings, then records visit ETA and readable audit history",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase8-bookings.spec.ts",
+      "title": "booking sharing requires explicit consent and a separate foreground GPS tap, with pause and stop controls",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase8-bookings.spec.ts",
+      "title": "customer can submit a private service request, review its status and cancel it",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase8-bookings.spec.ts",
+      "title": "customer rejects a quote with a reason, a technician revises it, and approval gates paid work",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase8-bookings.spec.ts",
+      "title": "customer, technician, and admin booking screens keep private records unavailable without role access",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase8-bookings.spec.ts",
+      "title": "private technician invitations require an explicit decision and fit mobile",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase8-bookings.spec.ts",
+      "title": "technician accepts an assignment before seeing the exact address, records an ETA and starts inspection",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase8-bookings.spec.ts",
+      "title": "technician can decline an assignment without receiving the exact service address",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "phase8-real-matching.spec.ts",
+      "title": "@phase8 real booking review matching decline accept privacy and axe at 1440px",
+      "passing_runs": [
+        "legacy89-acceptance"
+      ]
+    },
+    {
+      "file": "phase8-real-matching.spec.ts",
+      "title": "@phase8 real booking review matching decline accept privacy and axe at 320px",
+      "passing_runs": [
+        "legacy89-acceptance"
+      ]
+    },
+    {
+      "file": "phase8-real-matching.spec.ts",
+      "title": "@phase8 real booking review matching decline accept privacy and axe at 390px",
+      "passing_runs": [
+        "legacy89-acceptance"
+      ]
+    },
+    {
+      "file": "phase8-real-matching.spec.ts",
+      "title": "@phase8 real booking review matching decline accept privacy and axe at 768px",
+      "passing_runs": [
+        "legacy89-acceptance"
+      ]
+    },
+    {
+      "file": "phase8-real-matching.spec.ts",
+      "title": "@phase8 real concurrent BFF accepts overlapping bookings",
+      "passing_runs": [
+        "legacy89-acceptance"
+      ]
+    },
+    {
+      "file": "phase8-real-matching.spec.ts",
+      "title": "@phase8 real concurrent BFF accepts same booking",
+      "passing_runs": [
+        "legacy89-acceptance"
+      ]
+    },
+    {
+      "file": "phase9-acceptance.spec.ts",
+      "title": "@phase9 closure real booking repair private filesystem documents and selectors 1440px",
+      "passing_runs": [
+        "legacy9closure"
+      ]
+    },
+    {
+      "file": "phase9-acceptance.spec.ts",
+      "title": "@phase9 closure real booking repair private filesystem documents and selectors 320px",
+      "passing_runs": [
+        "legacy9closure"
+      ]
+    },
+    {
+      "file": "phase9-acceptance.spec.ts",
+      "title": "@phase9 closure real booking repair private filesystem documents and selectors 390px",
+      "passing_runs": [
+        "legacy9closure"
+      ]
+    },
+    {
+      "file": "phase9-acceptance.spec.ts",
+      "title": "@phase9 closure real booking repair private filesystem documents and selectors 768px",
+      "passing_runs": [
+        "legacy9closure"
+      ]
+    },
+    {
+      "file": "phase9-homepassport.spec.ts",
+      "title": "@phase9 real household appliance seller warranty and private history at 1440px",
+      "passing_runs": [
+        "legacy89-acceptance"
+      ]
+    },
+    {
+      "file": "phase9-homepassport.spec.ts",
+      "title": "@phase9 real household appliance seller warranty and private history at 320px",
+      "passing_runs": [
+        "legacy89-acceptance"
+      ]
+    },
+    {
+      "file": "phase9-homepassport.spec.ts",
+      "title": "@phase9 real household appliance seller warranty and private history at 390px",
+      "passing_runs": [
+        "legacy89-acceptance"
+      ]
+    },
+    {
+      "file": "phase9-homepassport.spec.ts",
+      "title": "@phase9 real household appliance seller warranty and private history at 768px",
+      "passing_runs": [
+        "legacy89-acceptance"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "/services/ac-repair has the complete service-guide journey",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "/services/electrical has the complete service-guide journey",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "/services/plumbing has the complete service-guide journey",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "/services/refrigerator-repair has the complete service-guide journey",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "/services/ro-repair has the complete service-guide journey",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "/services/washing-machine-repair has the complete service-guide journey",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "AC Repair guide fits 1440 \u00d7 900 desktop without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "AC Repair guide fits 320 \u00d7 740 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "AC Repair guide fits 360 \u00d7 800 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "AC Repair guide fits 390 \u00d7 844 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "AC Repair guide fits 430 \u00d7 932 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "AC Repair guide fits 768 \u00d7 1024 tablet without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "Electrical Services guide fits 1440 \u00d7 900 desktop without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "Electrical Services guide fits 320 \u00d7 740 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "Electrical Services guide fits 360 \u00d7 800 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "Electrical Services guide fits 390 \u00d7 844 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "Electrical Services guide fits 430 \u00d7 932 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "Electrical Services guide fits 768 \u00d7 1024 tablet without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "Plumbing Services guide fits 1440 \u00d7 900 desktop without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "Plumbing Services guide fits 320 \u00d7 740 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "Plumbing Services guide fits 360 \u00d7 800 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "Plumbing Services guide fits 390 \u00d7 844 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "Plumbing Services guide fits 430 \u00d7 932 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "Plumbing Services guide fits 768 \u00d7 1024 tablet without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "RO Water Purifier Repair guide fits 1440 \u00d7 900 desktop without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "RO Water Purifier Repair guide fits 320 \u00d7 740 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "RO Water Purifier Repair guide fits 360 \u00d7 800 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "RO Water Purifier Repair guide fits 390 \u00d7 844 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "RO Water Purifier Repair guide fits 430 \u00d7 932 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "RO Water Purifier Repair guide fits 768 \u00d7 1024 tablet without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "Refrigerator Repair guide fits 1440 \u00d7 900 desktop without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "Refrigerator Repair guide fits 320 \u00d7 740 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "Refrigerator Repair guide fits 360 \u00d7 800 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "Refrigerator Repair guide fits 390 \u00d7 844 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "Refrigerator Repair guide fits 430 \u00d7 932 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "Refrigerator Repair guide fits 768 \u00d7 1024 tablet without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "Washing Machine Repair guide fits 1440 \u00d7 900 desktop without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "Washing Machine Repair guide fits 320 \u00d7 740 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "Washing Machine Repair guide fits 360 \u00d7 800 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "Washing Machine Repair guide fits 390 \u00d7 844 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "Washing Machine Repair guide fits 430 \u00d7 932 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "Washing Machine Repair guide fits 768 \u00d7 1024 tablet without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "empty search state offers a working reset",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "mobile service navigation returns to the directory from a detail guide",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "service directory filters by category and searches service names and common problems",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "service directory fits 1440 \u00d7 900 desktop without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "service directory fits 320 \u00d7 740 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "service directory fits 360 \u00d7 800 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "service directory fits 390 \u00d7 844 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "service directory fits 430 \u00d7 932 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "service directory fits 768 \u00d7 1024 tablet without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "services.spec.ts",
+      "title": "service discovery keeps reduced-motion users on a zero-motion path",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/availability fits 1440 \u00d7 900 desktop without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/availability fits 320 \u00d7 740 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/availability fits 360 \u00d7 800 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/availability fits 390 \u00d7 844 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/availability fits 430 \u00d7 932 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/availability fits 768 \u00d7 1024 tablet without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/availability renders its route, the demo notice and active workspace link",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/coverage fits 1440 \u00d7 900 desktop without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/coverage fits 320 \u00d7 740 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/coverage fits 360 \u00d7 800 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/coverage fits 390 \u00d7 844 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/coverage fits 430 \u00d7 932 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/coverage fits 768 \u00d7 1024 tablet without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/coverage renders its route, the demo notice and active workspace link",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/earnings fits 1440 \u00d7 900 desktop without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/earnings fits 320 \u00d7 740 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/earnings fits 360 \u00d7 800 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/earnings fits 390 \u00d7 844 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/earnings fits 430 \u00d7 932 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/earnings fits 768 \u00d7 1024 tablet without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/earnings renders its route, the demo notice and active workspace link",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/jobs fits 1440 \u00d7 900 desktop without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/jobs fits 320 \u00d7 740 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/jobs fits 360 \u00d7 800 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/jobs fits 390 \u00d7 844 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/jobs fits 430 \u00d7 932 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/jobs fits 768 \u00d7 1024 tablet without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/jobs renders its route, the demo notice and active workspace link",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/preview fits 1440 \u00d7 900 desktop without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/preview fits 320 \u00d7 740 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/preview fits 360 \u00d7 800 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/preview fits 390 \u00d7 844 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/preview fits 430 \u00d7 932 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/preview fits 768 \u00d7 1024 tablet without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/preview renders its route, the demo notice and active workspace link",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/profile fits 1440 \u00d7 900 desktop without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/profile fits 320 \u00d7 740 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/profile fits 360 \u00d7 800 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/profile fits 390 \u00d7 844 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/profile fits 430 \u00d7 932 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/profile fits 768 \u00d7 1024 tablet without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/profile renders its route, the demo notice and active workspace link",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/services fits 1440 \u00d7 900 desktop without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/services fits 320 \u00d7 740 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/services fits 360 \u00d7 800 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/services fits 390 \u00d7 844 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/services fits 430 \u00d7 932 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/services fits 768 \u00d7 1024 tablet without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/services renders its route, the demo notice and active workspace link",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/verification fits 1440 \u00d7 900 desktop without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/verification fits 320 \u00d7 740 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/verification fits 360 \u00d7 800 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/verification fits 390 \u00d7 844 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/verification fits 430 \u00d7 932 mobile without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/verification fits 768 \u00d7 1024 tablet without horizontal overflow",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "/technician/verification renders its route, the demo notice and active workspace link",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "coverage zones support add, remove, empty, save and reset interactions",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "earnings view presents fictional amounts and an accessible chart without payments",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "homepage directs technicians to the real application, not a demo",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "mobile technician navigation is keyboard-operable and navigates between sections",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "profile validates sample fields, saves, cancels, and shares session state with overview",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "service categories and example experience fields can be validated, saved, and reset",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "technician pages respect reduced motion and keep the mobile menu available",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "verification page shows all future stages without collecting identity documents",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "weekly availability supports day toggles, time validation, save and reset",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    },
+    {
+      "file": "technician.spec.ts",
+      "title": "work history shows illustrative completed and cancelled cards with expandable details",
+      "passing_runs": [
+        "regression-isolated-final"
+      ]
+    }
+  ],
+  "guarded_skips": [
+    {
+      "file": "phase10-lifecycle.spec.ts",
+      "title": "real lifecycle, security, concurrency and full axe 320px",
+      "passing_runs": [
+        "real10-final-source"
+      ]
+    },
+    {
+      "file": "phase10-lifecycle.spec.ts",
+      "title": "real lifecycle, security, concurrency and full axe 390px",
+      "passing_runs": [
+        "real10-final-source"
+      ]
+    },
+    {
+      "file": "phase10-lifecycle.spec.ts",
+      "title": "real lifecycle, security, concurrency and full axe 768px",
+      "passing_runs": [
+        "real10-final-source"
+      ]
+    },
+    {
+      "file": "phase10-lifecycle.spec.ts",
+      "title": "real lifecycle, security, concurrency and full axe 1440px",
+      "passing_runs": [
+        "real10-final-source"
+      ]
+    },
+    {
+      "file": "phase11-notifications.spec.ts",
+      "title": "real persisted live notifications, read state, reconnect and all-role accessibility at 320",
+      "passing_runs": [
+        "real11-final"
+      ]
+    },
+    {
+      "file": "phase11-notifications.spec.ts",
+      "title": "real persisted live notifications, read state, reconnect and all-role accessibility at 390",
+      "passing_runs": [
+        "real11-final"
+      ]
+    },
+    {
+      "file": "phase11-notifications.spec.ts",
+      "title": "real persisted live notifications, read state, reconnect and all-role accessibility at 768",
+      "passing_runs": [
+        "real11-final"
+      ]
+    },
+    {
+      "file": "phase11-notifications.spec.ts",
+      "title": "real persisted live notifications, read state, reconnect and all-role accessibility at 1440",
+      "passing_runs": [
+        "real11-final"
+      ]
+    },
+    {
+      "file": "phase11-notifications.spec.ts",
+      "title": "periodic refresh recovers committed updates when EventSource is unavailable",
+      "passing_runs": [
+        "real11-final"
+      ]
+    },
+    {
+      "file": "phase2-homepage.spec.ts",
+      "title": "actual local BFF reaches FastAPI catalog and search without interception",
+      "passing_runs": [
+        "legacy27"
+      ]
+    },
+    {
+      "file": "phase4-dashboard.spec.ts",
+      "title": "real isolated customer dashboard at 320px",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase4-dashboard.spec.ts",
+      "title": "real isolated customer dashboard at 360px",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase4-dashboard.spec.ts",
+      "title": "real isolated customer dashboard at 390px",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase4-dashboard.spec.ts",
+      "title": "real isolated customer dashboard at 430px",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase4-dashboard.spec.ts",
+      "title": "real isolated customer dashboard at 768px",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase4-dashboard.spec.ts",
+      "title": "real isolated customer dashboard at 1024px",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase4-dashboard.spec.ts",
+      "title": "real isolated customer dashboard at 1440px",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase4-dashboard.spec.ts",
+      "title": "real anonymous, invalid and expired sessions cannot read dashboard data",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase4-dashboard.spec.ts",
+      "title": "real technician session cannot read customer workspace",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase4-dashboard.spec.ts",
+      "title": "real admin session cannot read customer workspace",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase4-dashboard.spec.ts",
+      "title": "real mixed session cannot read customer workspace",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase4-dashboard.spec.ts",
+      "title": "real cross-customer isolation ignores browser customer IDs and hides sensitive fields",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase4-dashboard.spec.ts",
+      "title": "real empty customer has honest zeroes and registration navigation",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase4-dashboard.spec.ts",
+      "title": "real customer navigation reaches existing bookings, records, account and catalog",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "real professional workspace at 320px",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "real professional workspace at 360px",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "real professional workspace at 390px",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "real professional workspace at 430px",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "real professional workspace at 768px",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "real professional workspace at 1024px",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "real professional workspace at 1440px",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "anonymous access safely redirects to login",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "customer cannot read professional records",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "admin cannot read professional records",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "mixed cannot read professional records",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "technician_inactive cannot read professional records",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "invalid cannot read professional records",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "expired cannot read professional records",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "explicit mixed technician grant follows authoritative membership policy",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "second professional sees only own incomplete and empty profile",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "retry after server failure never substitutes samples",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "malformed response is rejected at the API boundary",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "loading state waits for real records",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase5-technician.spec.ts",
+      "title": "real management mutations persist and refresh the professional home",
+      "passing_runs": [
+        "legacy45final"
+      ]
+    },
+    {
+      "file": "phase6-auth.spec.ts",
+      "title": "unconfigured provider never reports login or recovery success",
+      "passing_runs": [
+        "legacy6"
+      ]
+    },
+    {
+      "file": "phase6-auth.spec.ts",
+      "title": "real TLS customer logout clears cookies and blocks bearer replay despite absent provider",
+      "passing_runs": [
+        "legacy6"
+      ]
+    },
+    {
+      "file": "phase6-auth.spec.ts",
+      "title": "real TLS technician logout clears cookies and blocks bearer replay despite absent provider",
+      "passing_runs": [
+        "legacy6"
+      ]
+    },
+    {
+      "file": "phase7-management.spec.ts",
+      "title": "@phase7 admin catalog and queue fit 320px with accessible controls",
+      "passing_runs": [
+        "legacy27"
+      ]
+    },
+    {
+      "file": "phase7-management.spec.ts",
+      "title": "@phase7 admin catalog and queue fit 390px with accessible controls",
+      "passing_runs": [
+        "legacy27"
+      ]
+    },
+    {
+      "file": "phase7-management.spec.ts",
+      "title": "@phase7 admin catalog and queue fit 768px with accessible controls",
+      "passing_runs": [
+        "legacy27"
+      ]
+    },
+    {
+      "file": "phase7-management.spec.ts",
+      "title": "@phase7 admin catalog and queue fit 1440px with accessible controls",
+      "passing_runs": [
+        "legacy27"
+      ]
+    },
+    {
+      "file": "phase7-management.spec.ts",
+      "title": "@phase7 admin creates edits activates and deactivates real catalog records with audit",
+      "passing_runs": [
+        "legacy27"
+      ]
+    },
+    {
+      "file": "phase7-management.spec.ts",
+      "title": "@phase7 unavailable catalog and queue retry without substituting fixtures",
+      "passing_runs": [
+        "legacy27"
+      ]
+    },
+    {
+      "file": "phase7-management.spec.ts",
+      "title": "@phase7 customer cannot modify the catalog or read admin dossiers",
+      "passing_runs": [
+        "legacy27"
+      ]
+    },
+    {
+      "file": "phase7-management.spec.ts",
+      "title": "@phase7 technician cannot modify the catalog or read admin dossiers",
+      "passing_runs": [
+        "legacy27"
+      ]
+    },
+    {
+      "file": "phase7-management.spec.ts",
+      "title": "@phase7 technician_inactive cannot modify the catalog or read admin dossiers",
+      "passing_runs": [
+        "legacy27"
+      ]
+    },
+    {
+      "file": "phase7-management.spec.ts",
+      "title": "@phase7 real applicant submission admin review suspension and reactivation",
+      "passing_runs": [
+        "legacy27"
+      ]
+    },
+    {
+      "file": "phase7-management.spec.ts",
+      "title": "@phase7 queue pagination and review history controls request bounded pages",
+      "passing_runs": [
+        "legacy27"
+      ]
+    },
+    {
+      "file": "phase8-real-matching.spec.ts",
+      "title": "@phase8 real booking review matching decline accept privacy and axe at 320px",
+      "passing_runs": [
+        "legacy89-acceptance"
+      ]
+    },
+    {
+      "file": "phase8-real-matching.spec.ts",
+      "title": "@phase8 real booking review matching decline accept privacy and axe at 390px",
+      "passing_runs": [
+        "legacy89-acceptance"
+      ]
+    },
+    {
+      "file": "phase8-real-matching.spec.ts",
+      "title": "@phase8 real booking review matching decline accept privacy and axe at 768px",
+      "passing_runs": [
+        "legacy89-acceptance"
+      ]
+    },
+    {
+      "file": "phase8-real-matching.spec.ts",
+      "title": "@phase8 real booking review matching decline accept privacy and axe at 1440px",
+      "passing_runs": [
+        "legacy89-acceptance"
+      ]
+    },
+    {
+      "file": "phase8-real-matching.spec.ts",
+      "title": "@phase8 real concurrent BFF accepts same booking",
+      "passing_runs": [
+        "legacy89-acceptance"
+      ]
+    },
+    {
+      "file": "phase8-real-matching.spec.ts",
+      "title": "@phase8 real concurrent BFF accepts overlapping bookings",
+      "passing_runs": [
+        "legacy89-acceptance"
+      ]
+    },
+    {
+      "file": "phase9-acceptance.spec.ts",
+      "title": "@phase9 closure real booking repair private filesystem documents and selectors 320px",
+      "passing_runs": [
+        "legacy9closure"
+      ]
+    },
+    {
+      "file": "phase9-acceptance.spec.ts",
+      "title": "@phase9 closure real booking repair private filesystem documents and selectors 390px",
+      "passing_runs": [
+        "legacy9closure"
+      ]
+    },
+    {
+      "file": "phase9-acceptance.spec.ts",
+      "title": "@phase9 closure real booking repair private filesystem documents and selectors 768px",
+      "passing_runs": [
+        "legacy9closure"
+      ]
+    },
+    {
+      "file": "phase9-acceptance.spec.ts",
+      "title": "@phase9 closure real booking repair private filesystem documents and selectors 1440px",
+      "passing_runs": [
+        "legacy9closure"
+      ]
+    },
+    {
+      "file": "phase9-homepassport.spec.ts",
+      "title": "@phase9 real household appliance seller warranty and private history at 320px",
+      "passing_runs": [
+        "legacy89-acceptance"
+      ]
+    },
+    {
+      "file": "phase9-homepassport.spec.ts",
+      "title": "@phase9 real household appliance seller warranty and private history at 390px",
+      "passing_runs": [
+        "legacy89-acceptance"
+      ]
+    },
+    {
+      "file": "phase9-homepassport.spec.ts",
+      "title": "@phase9 real household appliance seller warranty and private history at 768px",
+      "passing_runs": [
+        "legacy89-acceptance"
+      ]
+    },
+    {
+      "file": "phase9-homepassport.spec.ts",
+      "title": "@phase9 real household appliance seller warranty and private history at 1440px",
+      "passing_runs": [
+        "legacy89-acceptance"
+      ]
+    }
+  ]
+}

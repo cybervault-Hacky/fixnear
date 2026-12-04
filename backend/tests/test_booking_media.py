@@ -26,7 +26,15 @@ PDF = b"%PDF-1.4\n<< /Type /Catalog >>\n%%EOF"
 
 
 @pytest.mark.parametrize(
-    "viewer", ["assigned", "other_technician", "other_customer", "admin", "revoked"]
+    "viewer",
+    [
+        "assigned",
+        "pre_acceptance",
+        "other_technician",
+        "other_customer",
+        "admin",
+        "revoked",
+    ],
 )
 def test_booking_attachment_lifecycle_relationships_and_retention(
     booking_api, monkeypatch, viewer
@@ -56,6 +64,7 @@ def test_booking_attachment_lifecycle_relationships_and_retention(
     booking_id = booking_response.json()["id"]
     booking = session.get(Booking, UUID(booking_id))
     booking.assigned_technician_user_id = tech.id
+    booking.status = "assigned" if viewer == "pre_acceptance" else "accepted"
     session.commit()
     response = client.post(
         f"/api/v1/customer/bookings/{booking_id}/attachments/upload-intents",
@@ -80,7 +89,7 @@ def test_booking_attachment_lifecycle_relationships_and_retention(
         == 200
     )
     assert client.delete(f"/api/v1/media/attachments/{object_id}").status_code == 409
-    if viewer in {"assigned", "revoked"}:
+    if viewer in {"assigned", "pre_acceptance", "revoked"}:
         user = tech
         if viewer == "revoked":
             tech.technician_profile.verification_status = "rejected"

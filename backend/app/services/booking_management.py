@@ -5,32 +5,41 @@ import json
 import re
 import unicodedata
 from collections.abc import Callable
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
+from types import SimpleNamespace
 from typing import Any, Literal
 from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo
 
 from fastapi import HTTPException, status
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.exc import StaleDataError
 
 from app.models import (
     Appliance,
+    ApplianceServiceHistory,
     AppUser,
     Booking,
     BookingAttachment,
+    BookingCompletion,
+    BookingCompletionEvidence,
     BookingEvent,
+    BookingIssueReport,
     BookingLocationAccessEvent,
+    BookingProgressEvidence,
+    BookingProgressUpdate,
     BookingQuote,
     BookingQuoteLineItem,
+    BookingReschedule,
     BookingVisit,
     CustomerAddress,
     CustomerProfile,
     MutationIdempotency,
     Service,
     ServiceCategory,
+    TechnicianAvailabilityPreference,
     TechnicianCoverageArea,
     TechnicianProfile,
     TechnicianSkill,
@@ -40,9 +49,12 @@ from app.schemas.booking_management import (
     BookingAssignmentDecisionRequest,
     BookingAssignmentRequest,
     BookingCancelRequest,
+    BookingCompletionReviewRequest,
     BookingCreateRequest,
     BookingEscalationRequest,
+    BookingProgressCreateRequest,
     BookingQuoteCreateRequest,
+    BookingRescheduleRequest,
     BookingTransitionRequest,
     BookingVisitUpdateRequest,
     CustomerAddressInput,
@@ -58,10 +70,30 @@ CUSTOMER_CANCELLABLE = {
     "requested",
     "assigned",
     "accepted",
+    "preparing",
     "inspection_pending",
     "quote_pending",
     "quote_rejected",
     "approved",
+}
+RESCHEDULABLE = {
+    "requested",
+    "assigned",
+    "accepted",
+    "preparing",
+    "inspection_pending",
+    "quote_pending",
+    "quote_rejected",
+    "approved",
+}
+PROGRESS_RECORDABLE = {
+    "accepted",
+    "preparing",
+    "inspection_pending",
+    "quote_pending",
+    "quote_rejected",
+    "approved",
+    "in_progress",
 }
 QUOTE_EDITABLE_STATES = {
     "inspection_pending",
@@ -71,11 +103,18 @@ QUOTE_EDITABLE_STATES = {
 }
 TECHNICIAN_LOCATION_STATUSES = {
     "accepted",
+    "preparing",
     "inspection_pending",
     "quote_pending",
     "quote_rejected",
     "approved",
     "in_progress",
+}
+TECHNICIAN_TRANSITIONS: dict[str, tuple[set[str], str]] = {
+    "start_preparation": ({"accepted"}, "preparing"),
+    "start_inspection": ({"accepted", "preparing"}, "inspection_pending"),
+    "start_work": ({"approved"}, "in_progress"),
+    "complete": ({"in_progress"}, "completed"),
 }
 
 
@@ -252,7 +291,7 @@ def _event(
         from_status=from_status,
         to_status=to_status,
         reference_id=reference_id,
-        note=note,
+        note=note[:1000] if note else None,
         is_internal=is_internal,
     )
     session.add(event)
@@ -271,6 +310,12 @@ def _set_status(
         return
     previous = booking.status
     booking.status = new_status
+    if new_status in {'cancelled', 'completed'}:
+        from app.models import BookingLocationSharing
+        sharing = session.scalar(select(BookingLocationSharing).where(BookingLocationSharing.booking_id == booking.id).with_for_update())
+        if sharing:
+            sharing.state = 'stopped'
+            sharing.latitude = sharing.longitude = sharing.accuracy_meters = sharing.location_updated_at = None
     _event(
         session,
         booking=booking,
@@ -655,7 +700,7 @@ def assign_booking(
             "forbidden", "An admin role is required.", status.HTTP_403_FORBIDDEN
         )
     booking = _get_booking(session, booking_id, lock=True)
-    if booking.status not in {"requested", "assigned"}:
+    if booking.status not in {"requested", "assigned", "accepted", "preparing"}:
         raise _error(
             "invalid_assignment_state",
             "A booking can be assigned or reassigned only before the inspection begins.",
@@ -690,6 +735,21 @@ def assign_booking(
             note=request.note,
             is_internal=True,
         )
+    if previous is not None:
+        # Previous technician estimates and location consent never transfer.
+        from app.models import BookingLocationSharing
+        sharing = session.scalar(select(BookingLocationSharing).where(BookingLocationSharing.booking_id == booking.id).with_for_update())
+        if sharing:
+            sharing.state = 'stopped'
+            sharing.latitude = sharing.longitude = sharing.accuracy_meters = sharing.location_updated_at = None
+        previous_visit = session.scalar(select(BookingVisit).where(BookingVisit.booking_id == booking.id).with_for_update())
+        if previous_visit:
+            old_visit_status = previous_visit.status
+            previous_visit.status = 'cancelled'
+            previous_visit.eta_at = previous_visit.eta_source = None
+            previous_visit.eta_updated_at = datetime.now(UTC)
+            previous_visit.updated_by_user_id = actor.id
+            _event(session, booking=booking, actor_id=actor.id, event_type='booking.visit.updated', from_status=old_visit_status, to_status='cancelled')
     booking.assigned_technician_user_id = request.technician_user_id
     _event(
         session,
@@ -704,7 +764,7 @@ def assign_booking(
     from app.services.operations_audit import record_operations_audit
     record_operations_audit(session, actor=actor, entity_type="booking", entity_id=booking.id,
         action="booking.assigned", note=request.note, is_internal=True)
-    if booking.status == "requested":
+    if booking.status != "assigned":
         _set_status(session, booking=booking, actor=actor, new_status="assigned")
     return booking.id
 
@@ -725,6 +785,8 @@ def decide_assignment(
         raise _error(
             "assignment_unavailable", "This booking is not assigned to your account."
         )
+    if request.decision == 'accept' and request.rejection_reason is not None:
+        raise _error('invalid_rejection_reason', 'Rejection reasons cannot accompany acceptance.', 422)
     if request.decision == "accept":
         from app.services.marketplace import check_assignment_preferences
         check_assignment_preferences(session, booking, actor.id)
@@ -752,11 +814,60 @@ def decide_assignment(
             actor_id=actor.id,
             target_user_id=actor.id,
             event_type="booking.assignment.declined",
-            note=request.note,
+            note=f"Reason: {request.rejection_reason or 'not_specified'}." + (f" {request.note}" if request.note else ""),
             is_internal=True,
         )
         _set_status(session, booking=booking, actor=actor, new_status="requested")
     return booking.id
+
+
+def _validate_technician_evidence(
+    session: Session,
+    *,
+    booking: Booking,
+    actor: AppUser,
+    attachment_ids: list[UUID],
+) -> list[BookingAttachment]:
+    """Evidence must be available, private to this booking, and technician-uploaded."""
+
+    if not attachment_ids:
+        return []
+    unique_ids = set(attachment_ids)
+    attachments = list(
+        session.scalars(
+            select(BookingAttachment).where(
+                BookingAttachment.id.in_(unique_ids),
+                BookingAttachment.booking_id == booking.id,
+                BookingAttachment.uploaded_by_user_id == actor.id,
+                BookingAttachment.status == "available",
+            )
+        ).all()
+    )
+    if len(attachments) != len(unique_ids):
+        raise _error(
+            "invalid_evidence",
+            "Evidence must be an available attachment uploaded by you to this booking.",
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+        )
+    return attachments
+
+
+def _withdraw_matching_offers(session: Session, booking: Booking) -> None:
+    """Close outstanding invitations when the underlying request changes/closes."""
+
+    from app.models import BookingMatching, BookingMatchOffer
+
+    matching = session.get(BookingMatching, booking.id)
+    if matching is not None and matching.state == "offers_pending":
+        matching.state = "closed"
+    session.execute(
+        update(BookingMatchOffer)
+        .where(
+            BookingMatchOffer.booking_id == booking.id,
+            BookingMatchOffer.state == "pending",
+        )
+        .values(state="withdrawn")
+    )
 
 
 def transition_technician_booking(
@@ -772,19 +883,17 @@ def transition_technician_booking(
         or booking.assigned_technician_user_id != actor.id
     ):
         raise _error(
-            "booking_unavailable", "This booking is not assigned to your account."
+            "booking_unavailable",
+            "This booking is not assigned to your account.",
+            status.HTTP_404_NOT_FOUND,
         )
 
-    transitions: dict[str, tuple[str, str]] = {
-        "start_inspection": ("accepted", "inspection_pending"),
-        "start_work": ("approved", "in_progress"),
-        "complete": ("in_progress", "completed"),
-    }
-    required_status, next_status = transitions[request.action]
-    if booking.status != required_status:
+    required_statuses, next_status = TECHNICIAN_TRANSITIONS[request.action]
+    if booking.status not in required_statuses:
+        expected = " or ".join(sorted(required_statuses))
         raise _error(
             "invalid_booking_transition",
-            f"This action requires the booking to be in {required_status} status.",
+            f"This action requires the booking to be in {expected} status.",
         )
 
     if request.action == "start_work":
@@ -802,27 +911,379 @@ def transition_technician_booking(
                 "Paid repair work cannot start until the current quotation is approved by the customer.",
             )
 
-    event_type = {
-        "start_inspection": "booking.inspection.started",
-        "start_work": "booking.work.started",
-        "complete": "booking.completed",
-    }[request.action]
-    _event(
-        session,
-        booking=booking,
-        actor_id=actor.id,
-        target_user_id=actor.id,
-        event_type=event_type,
-        note=request.note,
-    )
-    _set_status(session, booking=booking, actor=actor, new_status=next_status)
     if request.action == "complete":
+        if booking.completion_state != "not_submitted":
+            raise _error(
+                "completion_already_submitted",
+                "Completion was already submitted for this booking.",
+            )
+        completion = BookingCompletion(
+            id=uuid4(),
+            booking_id=booking.id,
+            submitted_by_user_id=actor.id,
+            note=request.note,
+            state="pending_customer",
+        )
+        session.add(completion)
+        session.flush()
+        for attachment in _validate_technician_evidence(
+            session,
+            booking=booking,
+            actor=actor,
+            attachment_ids=request.attachment_ids,
+        ):
+            session.add(
+                BookingCompletionEvidence(
+                    completion_id=completion.id,
+                    attachment_id=attachment.id,
+                )
+            )
+        booking.completion_state = "pending_confirmation"
+        _event(
+            session,
+            booking=booking,
+            actor_id=actor.id,
+            target_user_id=actor.id,
+            event_type="booking.completed",
+            note=request.note,
+        )
+        _set_status(session, booking=booking, actor=actor, new_status=next_status)
+        _event(
+            session,
+            booking=booking,
+            actor_id=actor.id,
+            target_user_id=booking.customer_user_id,
+            event_type="booking.completion.submitted",
+            reference_id=completion.id,
+            note=(request.note or "")[:1000] or None,
+        )
         create_service_history_for_booking(
             session,
             booking=booking,
             actor=actor,
             work_note=request.note,
         )
+    else:
+        event_type = {
+            "start_preparation": "booking.preparation.started",
+            "start_inspection": "booking.inspection.started",
+            "start_work": "booking.work.started",
+        }[request.action]
+        _event(
+            session,
+            booking=booking,
+            actor_id=actor.id,
+            target_user_id=actor.id,
+            event_type=event_type,
+            note=request.note,
+        )
+        _set_status(session, booking=booking, actor=actor, new_status=next_status)
+    session.flush()
+    return booking.id
+
+
+def add_booking_progress(
+    session: Session,
+    *,
+    actor: AppUser,
+    booking_id: UUID,
+    request: BookingProgressCreateRequest,
+) -> UUID:
+    """Record a technician progress note without changing lifecycle state."""
+
+    booking = _get_booking(session, booking_id, lock=True)
+    if (
+        "technician" not in _roles(actor)
+        or booking.assigned_technician_user_id != actor.id
+    ):
+        raise _error(
+            "booking_unavailable",
+            "This booking is not assigned to your account.",
+            status.HTTP_404_NOT_FOUND,
+        )
+    if booking.status not in PROGRESS_RECORDABLE:
+        raise _error(
+            "progress_not_available",
+            "Progress can be recorded only while the booking is active.",
+        )
+    progress = BookingProgressUpdate(
+        id=uuid4(),
+        booking_id=booking.id,
+        author_user_id=actor.id,
+        note=request.note,
+    )
+    session.add(progress)
+    session.flush()
+    for attachment in _validate_technician_evidence(
+        session,
+        booking=booking,
+        actor=actor,
+        attachment_ids=request.attachment_ids,
+    ):
+        session.add(
+            BookingProgressEvidence(
+                progress_id=progress.id,
+                attachment_id=attachment.id,
+            )
+        )
+    _event(
+        session,
+        booking=booking,
+        actor_id=actor.id,
+        target_user_id=booking.customer_user_id,
+        event_type="booking.progress.recorded",
+        reference_id=progress.id,
+        note=request.note[:1000],
+    )
+    session.flush()
+    return booking.id
+
+
+def review_booking_completion(
+    session: Session,
+    *,
+    actor: AppUser,
+    booking_id: UUID,
+    request: BookingCompletionReviewRequest,
+) -> UUID:
+    """Customer confirms completion or reports an unresolved issue; never decides fault."""
+
+    booking = _get_booking(session, booking_id, lock=True)
+    if "customer" not in _roles(actor) or booking.customer_user_id != actor.id:
+        raise _not_found()
+    if booking.status != "completed":
+        raise _error(
+            "completion_not_available",
+            "Completion review is available only after the technician marks work completed.",
+        )
+    target_state = (
+        "confirmed" if request.decision == "confirm" else "issue_reported"
+    )
+    if booking.completion_state == target_state:
+        return booking.id  # Safe repeated submission; no duplicate event or issue.
+    if booking.completion_state != "pending_confirmation":
+        raise _error(
+            "completion_review_closed",
+            "This completion has already been reviewed or is not awaiting review.",
+        )
+    completion = session.scalar(
+        select(BookingCompletion)
+        .where(BookingCompletion.booking_id == booking.id)
+        .with_for_update()
+    )
+    if completion is None:
+        raise _error(
+            "completion_not_available",
+            "No technician completion submission exists for this booking.",
+        )
+    now = datetime.now(UTC)
+    completion.reviewed_by_user_id = actor.id
+    completion.reviewed_at = now
+    completion.review_note = request.note
+    if request.decision == "confirm":
+        completion.state = "confirmed"
+        booking.completion_state = "confirmed"
+        _event(
+            session,
+            booking=booking,
+            actor_id=actor.id,
+            target_user_id=booking.assigned_technician_user_id,
+            event_type="booking.completion.confirmed",
+            reference_id=completion.id,
+            note=request.note,
+        )
+    else:
+        completion.state = "issue_reported"
+        booking.completion_state = "issue_reported"
+        issue = BookingIssueReport(
+            id=uuid4(),
+            booking_id=booking.id,
+            completion_id=completion.id,
+            reported_by_user_id=actor.id,
+            category=request.category,
+            details=request.note or "",
+            state="open",
+        )
+        session.add(issue)
+        session.flush()
+        history = session.scalar(
+            select(ApplianceServiceHistory).where(
+                ApplianceServiceHistory.booking_id == booking.id
+            )
+        )
+        if history is not None:
+            history.completion_status = "disputed"
+        _event(
+            session,
+            booking=booking,
+            actor_id=actor.id,
+            target_user_id=booking.assigned_technician_user_id,
+            event_type="booking.completion.issue_reported",
+            reference_id=issue.id,
+            note=(request.note or "")[:1000],
+        )
+    session.flush()
+    return booking.id
+
+
+def reschedule_booking(
+    session: Session,
+    *,
+    actor: AppUser,
+    booking_id: UUID,
+    request: BookingRescheduleRequest,
+    actor_kind: Literal["customer", "admin"],
+) -> UUID:
+    """Apply an authorized preferred-window change while preserving old/new history."""
+
+    booking = _get_booking(session, booking_id, lock=True)
+    if actor_kind == "customer":
+        if "customer" not in _roles(actor) or booking.customer_user_id != actor.id:
+            raise _not_found()
+        actor_role = "customer"
+    else:
+        if "admin" not in _roles(actor):
+            raise _error(
+                "forbidden", "An admin role is required.", status.HTTP_403_FORBIDDEN
+            )
+        actor_role = "admin"
+    if booking.status not in RESCHEDULABLE:
+        raise _error(
+            "reschedule_not_allowed",
+            "Only bookings that have not started repair work can be rescheduled.",
+        )
+    zone = ZoneInfo(request.timezone_name)
+    new_start = datetime.combine(
+        request.preferred_date, request.preferred_start, zone
+    ).astimezone(UTC)
+    if new_start <= datetime.now(UTC):
+        raise _error(
+            "reschedule_window_elapsed",
+            "Choose a future preferred service window.",
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+        )
+    visit = session.scalar(
+        select(BookingVisit).where(BookingVisit.booking_id == booking.id)
+    )
+    if visit is not None and visit.status in {"en_route", "arrived", "completed"}:
+        raise _error(
+            "reschedule_visit_active",
+            "This visit is already underway. Contact support instead of rescheduling.",
+        )
+
+    from app.services import booking_matching
+
+    if booking.assigned_technician_user_id is not None:
+        session.scalar(
+            select(TechnicianProfile)
+            .where(
+                TechnicianProfile.user_id == booking.assigned_technician_user_id
+            )
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        preference = session.scalar(
+            select(TechnicianAvailabilityPreference)
+            .where(
+                TechnicianAvailabilityPreference.technician_user_id
+                == booking.assigned_technician_user_id
+            )
+            .execution_options(populate_existing=True)
+        )
+        probe = SimpleNamespace(
+            preferred_date=request.preferred_date,
+            preferred_start=request.preferred_start,
+            preferred_end=request.preferred_end,
+            timezone_name=request.timezone_name,
+        )
+        if not booking_matching._declared_available(probe, preference):
+            raise _error(
+                "technician_unavailable_for_reschedule",
+                "The assigned technician's declared schedule does not cover the new window.",
+            )
+        start_utc, end_utc = booking_matching._window(probe)
+        neighbors = session.scalars(
+            select(Booking)
+            .where(
+                Booking.assigned_technician_user_id
+                == booking.assigned_technician_user_id,
+                Booking.id != booking.id,
+                Booking.status.not_in(["completed", "cancelled"]),
+                Booking.preferred_date
+                >= request.preferred_date - timedelta(days=2),
+                Booking.preferred_date
+                <= request.preferred_date + timedelta(days=2),
+            )
+            .limit(1001)
+        ).all()
+        if len(neighbors) > 1000:
+            raise _error(
+                "reschedule_capacity",
+                "Schedule checks are temporarily unavailable. Please try again.",
+                status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        if any(
+            start_utc < booking_matching._window(other)[1]
+            and end_utc > booking_matching._window(other)[0]
+            for other in neighbors
+        ):
+            raise _error(
+                "technician_unavailable_for_reschedule",
+                "The assigned technician has another booking in the new window.",
+            )
+
+    previous = (
+        booking.preferred_date,
+        booking.preferred_start,
+        booking.preferred_end,
+        booking.timezone_name,
+    )
+    reschedule = BookingReschedule(
+        id=uuid4(),
+        booking_id=booking.id,
+        actor_user_id=actor.id,
+        actor_role=actor_role,
+        previous_date=previous[0],
+        previous_start=previous[1],
+        previous_end=previous[2],
+        previous_timezone=previous[3],
+        new_date=request.preferred_date,
+        new_start=request.preferred_start,
+        new_end=request.preferred_end,
+        new_timezone=request.timezone_name,
+        reason=request.reason,
+    )
+    session.add(reschedule)
+    booking.preferred_date = request.preferred_date
+    booking.preferred_start = request.preferred_start
+    booking.preferred_end = request.preferred_end
+    booking.timezone_name = request.timezone_name
+    if visit is not None and visit.status == "scheduled":
+        # A stale ETA must not be presented as a fresh estimate after a reschedule.
+        visit.status = "scheduled"
+        visit.eta_at = None
+        visit.eta_source = None
+        visit.eta_updated_at = None
+        visit.updated_by_user_id = actor.id
+    _withdraw_matching_offers(session, booking)
+    _event(
+        session,
+        booking=booking,
+        actor_id=actor.id,
+        target_user_id=booking.assigned_technician_user_id,
+        event_type="booking.rescheduled",
+        from_status=booking.status,
+        to_status=booking.status,
+        reference_id=reschedule.id,
+        note=(
+            f"Preferred window changed from {previous[0].isoformat()} "
+            f"{previous[1].isoformat()}-{previous[2].isoformat()} {previous[3]} "
+            f"to {request.preferred_date.isoformat()} "
+            f"{request.preferred_start.isoformat()}-{request.preferred_end.isoformat()} "
+            f"{request.timezone_name}. Reason: {request.reason}"
+        )[:1000],
+    )
+    session.flush()
     return booking.id
 
 
@@ -845,6 +1306,7 @@ def update_booking_visit(
         raise _not_found()
     if booking.status not in {
         "accepted",
+        "preparing",
         "inspection_pending",
         "quote_pending",
         "quote_rejected",
@@ -941,7 +1403,9 @@ def cancel_booking(
     previous = booking.status
     booking.cancellation_reason = request.reason
     booking.cancelled_by_user_id = actor.id
+    booking.cancelled_by_role = actor_kind
     booking.cancelled_at = datetime.now(UTC)
+    _withdraw_matching_offers(session, booking)
     _event(
         session,
         booking=booking,
@@ -1016,6 +1480,7 @@ def create_booking_quote(
             raise _error(
                 "booking_unavailable",
                 "Only the assigned technician or an admin may prepare a quote.",
+                status.HTTP_404_NOT_FOUND,
             )
         if (
             _eligible_coverage(session, technician_user_id=actor.id, booking=booking)
@@ -1230,6 +1695,7 @@ def _summary_payload(
         "service_title": booking.service_title_snapshot,
         "appliance_id": booking.appliance_id,
         "status": booking.status,
+        "completion_state": booking.completion_state,
         "preferred_date": booking.preferred_date,
         "preferred_start": booking.preferred_start,
         "preferred_end": booking.preferred_end,
@@ -1261,6 +1727,147 @@ def _visit_payload(visit: BookingVisit | None) -> dict[str, Any] | None:
         "updated_at": visit.updated_at,
         "live_tracking_status": "unavailable",
     }
+
+
+def _evidence_payload(attachment: BookingAttachment) -> dict[str, Any]:
+    return {
+        "attachment_id": attachment.id,
+        "original_filename": attachment.original_filename,
+        "content_type": attachment.content_type,
+        "size_bytes": attachment.size_bytes,
+        "status": attachment.status,
+    }
+
+
+def _completion_payload(
+    session: Session, booking: Booking
+) -> dict[str, Any] | None:
+    completion = session.scalar(
+        select(BookingCompletion).where(BookingCompletion.booking_id == booking.id)
+    )
+    if completion is None:
+        return None
+    evidence = session.scalars(
+        select(BookingAttachment)
+        .join(
+            BookingCompletionEvidence,
+            BookingCompletionEvidence.attachment_id == BookingAttachment.id,
+        )
+        .where(BookingCompletionEvidence.completion_id == completion.id)
+        .order_by(BookingAttachment.created_at)
+    ).all()
+    issue = session.scalar(
+        select(BookingIssueReport)
+        .where(BookingIssueReport.completion_id == completion.id)
+        .order_by(BookingIssueReport.created_at.desc())
+        .limit(1)
+    )
+    technician = session.get(TechnicianProfile, completion.submitted_by_user_id)
+    return {
+        "id": completion.id,
+        "state": completion.state,
+        "note": completion.note,
+        "submitted_by_user_id": completion.submitted_by_user_id,
+        "submitted_by_name": technician.display_name if technician else None,
+        "submitted_at": completion.submitted_at,
+        "reviewed_by_user_id": completion.reviewed_by_user_id,
+        "reviewed_at": completion.reviewed_at,
+        "review_note": completion.review_note,
+        "evidence": [_evidence_payload(item) for item in evidence],
+        "issue": (
+            {
+                "id": issue.id,
+                "category": issue.category,
+                "details": issue.details,
+                "state": issue.state,
+                "created_at": issue.created_at,
+            }
+            if issue is not None
+            else None
+        ),
+    }
+
+
+def _progress_payloads(
+    session: Session, booking: Booking
+) -> list[dict[str, Any]]:
+    rows = list(
+        session.scalars(
+            select(BookingProgressUpdate)
+            .where(BookingProgressUpdate.booking_id == booking.id)
+            .order_by(
+                BookingProgressUpdate.created_at.desc(),
+                BookingProgressUpdate.id,
+            )
+            .limit(100)
+        ).all()
+    )
+    if not rows:
+        return []
+    progress_ids = [row.id for row in rows]
+    evidence_rows = session.execute(
+        select(BookingProgressEvidence, BookingAttachment)
+        .join(
+            BookingAttachment,
+            BookingAttachment.id == BookingProgressEvidence.attachment_id,
+        )
+        .where(BookingProgressEvidence.progress_id.in_(progress_ids))
+        .order_by(BookingProgressEvidence.created_at)
+    ).all()
+    evidence_by_progress: dict[UUID, list[dict[str, Any]]] = {
+        progress_id: [] for progress_id in progress_ids
+    }
+    for link, attachment in evidence_rows:
+        evidence_by_progress[link.progress_id].append(_evidence_payload(attachment))
+    author_ids = {row.author_user_id for row in rows}
+    authors = {
+        profile.user_id: profile.display_name
+        for profile in session.scalars(
+            select(TechnicianProfile).where(
+                TechnicianProfile.user_id.in_(author_ids)
+            )
+        ).all()
+    }
+    return [
+        {
+            "id": row.id,
+            "note": row.note,
+            "author_user_id": row.author_user_id,
+            "author_name": authors.get(row.author_user_id),
+            "created_at": row.created_at,
+            "evidence": evidence_by_progress[row.id],
+        }
+        for row in rows
+    ]
+
+
+def _reschedule_payloads(
+    session: Session, booking: Booking
+) -> list[dict[str, Any]]:
+    rows = session.scalars(
+        select(BookingReschedule)
+        .where(BookingReschedule.booking_id == booking.id)
+        .order_by(BookingReschedule.created_at.desc(), BookingReschedule.id)
+        .limit(100)
+    ).all()
+    return [
+        {
+            "id": row.id,
+            "actor_user_id": row.actor_user_id,
+            "actor_role": row.actor_role,
+            "previous_date": row.previous_date,
+            "previous_start": row.previous_start,
+            "previous_end": row.previous_end,
+            "previous_timezone": row.previous_timezone,
+            "new_date": row.new_date,
+            "new_start": row.new_start,
+            "new_end": row.new_end,
+            "new_timezone": row.new_timezone,
+            "reason": row.reason,
+            "created_at": row.created_at,
+        }
+        for row in rows
+    ]
 
 
 def read_booking_detail(
@@ -1306,6 +1913,15 @@ def read_booking_detail(
     customer = session.get(CustomerProfile, booking.customer_user_id)
     appliance = session.scalar(select(Appliance).where(Appliance.id == booking.appliance_id,
         Appliance.customer_user_id == booking.customer_user_id)) if booking.appliance_id and can_view_exact_location else None
+    pre_acceptance = viewer == 'technician' and booking.status == 'assigned'
+    completion = _completion_payload(session, booking)
+    progress_updates = _progress_payloads(session, booking)
+    reschedules = _reschedule_payloads(session, booking)
+    service_history = session.scalar(
+        select(ApplianceServiceHistory).where(
+            ApplianceServiceHistory.booking_id == booking.id
+        )
+    )
     return {
         **_summary_payload(
             session,
@@ -1326,7 +1942,9 @@ def read_booking_detail(
                 "city": booking.city,
                 "state": booking.state,
                 "postal_code": booking.postal_code,
-                "contact_phone": booking.contact_phone,
+                # Phase14: a blocked calling integration must not reveal a
+                # customer's personal number through the legacy detail path.
+                "contact_phone": None if viewer == "technician" else booking.contact_phone,
                 "latitude": booking.latitude,
                 "longitude": booking.longitude,
                 "location_accuracy_meters": booking.location_accuracy_meters,
@@ -1336,11 +1954,25 @@ def read_booking_detail(
         ),
         "location_access_limited": viewer == "technician"
         and not can_view_exact_location,
-        "problem_description": booking.problem_description,
+        "problem_description": booking.problem_description if can_view_exact_location else "Customer issue details become available after accepting this assignment.",
         "cancellation_reason": booking.cancellation_reason,
+        "cancelled_at": booking.cancelled_at,
+        "cancelled_by_user_id": booking.cancelled_by_user_id,
+        "cancelled_by_role": booking.cancelled_by_role,
         "escalation_reason": booking.escalation_reason if viewer == "admin" else None,
         "visit": _visit_payload(visit) if can_view_exact_location else None,
-        "quotes": [_quote_payload(quote) for quote in quotes],
+        "quotes": [] if pre_acceptance else [_quote_payload(quote) for quote in quotes],
+        "completion": completion,
+        "progress_updates": [] if pre_acceptance else progress_updates,
+        "reschedules": [] if pre_acceptance else reschedules,
+        "service_record": (
+            {
+                "appliance_id": service_history.appliance_id,
+                "service_history_id": service_history.id,
+            }
+            if service_history is not None
+            else None
+        ),
         "events": [
             {
                 "id": event.id,
@@ -1352,7 +1984,7 @@ def read_booking_detail(
                 "to_status": event.to_status,
                 "reference_id": event.reference_id,
                 "note": event.note
-                if viewer == "admin" or not event.is_internal
+                if not pre_acceptance and (viewer == "admin" or not event.is_internal)
                 else None,
                 "is_internal": event.is_internal if viewer == "admin" else False,
                 "created_at": event.created_at,
@@ -1479,20 +2111,16 @@ def list_admin_bookings(
     return _list_response(session, bookings, total, viewer="admin")
 
 
-def create_booking_attachment_intent(
+def _create_attachment_intent(
     session: Session,
     *,
     actor: AppUser,
-    booking_id: UUID,
+    booking: Booking,
     original_filename: str,
     content_type: str,
     size_bytes: int,
     storage: BookingAttachmentStorage | None,
 ) -> dict[str, Any]:
-    """Check owner access and delegate signed-upload creation to an injected adapter."""
-
-    booking = _get_booking(session, booking_id)
-    _check_access(booking, actor, "customer")
     if storage is None:
         raise _error(
             "attachment_storage_unavailable",
@@ -1537,3 +2165,62 @@ def create_booking_attachment_intent(
         "headers": intent.headers,
         "expires_at": intent.expires_at,
     }
+
+
+def create_booking_attachment_intent(
+    session: Session,
+    *,
+    actor: AppUser,
+    booking_id: UUID,
+    original_filename: str,
+    content_type: str,
+    size_bytes: int,
+    storage: BookingAttachmentStorage | None,
+) -> dict[str, Any]:
+    """Customer-owned booking attachment intent."""
+
+    booking = _get_booking(session, booking_id)
+    _check_access(booking, actor, "customer")
+    return _create_attachment_intent(
+        session,
+        actor=actor,
+        booking=booking,
+        original_filename=original_filename,
+        content_type=content_type,
+        size_bytes=size_bytes,
+        storage=storage,
+    )
+
+
+def create_technician_attachment_intent(
+    session: Session,
+    *,
+    actor: AppUser,
+    booking_id: UUID,
+    original_filename: str,
+    content_type: str,
+    size_bytes: int,
+    storage: BookingAttachmentStorage | None,
+) -> dict[str, Any]:
+    """Assigned-technician evidence upload intent for active work only."""
+
+    booking = _get_booking(session, booking_id)
+    if (
+        "technician" not in _roles(actor)
+        or booking.assigned_technician_user_id != actor.id
+    ):
+        raise _not_found()
+    if booking.status not in PROGRESS_RECORDABLE:
+        raise _error(
+            "attachment_not_available",
+            "Evidence can be added only while the booking is active.",
+        )
+    return _create_attachment_intent(
+        session,
+        actor=actor,
+        booking=booking,
+        original_filename=original_filename,
+        content_type=content_type,
+        size_bytes=size_bytes,
+        storage=storage,
+    )

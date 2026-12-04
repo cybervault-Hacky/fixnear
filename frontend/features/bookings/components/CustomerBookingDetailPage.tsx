@@ -1,5 +1,7 @@
 'use client';
 
+import { useRealtimeRefresh } from '@/features/notifications/useRealtimeRefresh';
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { ArrowLeft, CalendarDays, MapPin, RefreshCw, ShieldCheck } from 'lucide-react';
@@ -14,20 +16,27 @@ import { BookingFrame } from '@/features/bookings/components/BookingFrame';
 import {
   BookingStatusPill,
   BookingTimeline,
+  completionStateLabels,
+  CompletionPanel,
   formatBookingDate,
   formatWindow,
   LoadingNotice,
   messageForBookingError,
   Notice,
   PriceLockQuoteCard,
+  ProgressUpdatesList,
+  RescheduleHistoryList,
+  issueCategoryLabels,
 } from '@/features/bookings/components/booking-ui';
 import {
   cancelCustomerBooking,
   decideCustomerQuote,
   getCustomerBooking,
   newIdempotencyKey,
+  rescheduleCustomerBooking,
+  reviewCustomerCompletion,
 } from '@/lib/api/bookings';
-import type { BookingDetail, BookingStatus } from '@/lib/api/bookings';
+import type { BookingDetail, BookingStatus, IssueCategory } from '@/lib/api/bookings';
 
 type CustomerBookingDetailPageProps = { bookingId: string };
 
@@ -35,16 +44,38 @@ const customerCancellableStatuses: BookingStatus[] = [
   'requested',
   'assigned',
   'accepted',
+  'preparing',
   'inspection_pending',
   'quote_pending',
   'quote_rejected',
   'approved',
 ];
 
+const customerReschedulableStatuses: BookingStatus[] = [
+  'requested',
+  'assigned',
+  'accepted',
+  'preparing',
+  'inspection_pending',
+  'quote_pending',
+  'quote_rejected',
+  'approved',
+];
+
+const issueCategories: IssueCategory[] = [
+  'incomplete_work',
+  'quality_concern',
+  'damage_or_safety',
+  'other',
+];
+
 export function CustomerBookingDetailPage({ bookingId }: CustomerBookingDetailPageProps) {
   const refreshAccepted = useCallback(() => {
-    setLoadAttempt((value) => value + 1);
-  }, []);
+    // Keep the matching result and drafts mounted when acceptance arrives.
+    void getCustomerBooking(bookingId)
+      .then(setBooking)
+      .catch((error: unknown) => setLoadError(messageForBookingError(error)));
+  }, [bookingId]);
   const [booking, setBooking] = useState<BookingDetail | null>(null);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -53,10 +84,38 @@ export function CustomerBookingDetailPage({ bookingId }: CustomerBookingDetailPa
   const [feedback, setFeedback] = useState('');
   const [cancelReason, setCancelReason] = useState('');
   const [decisionNote, setDecisionNote] = useState('');
+  const [reviewNote, setReviewNote] = useState('');
+  const [issueCategory, setIssueCategory] = useState<IssueCategory>('incomplete_work');
+  const [rescheduleDate, setRescheduleDate] = useState('');
+  const [rescheduleStart, setRescheduleStart] = useState('');
+  const [rescheduleEnd, setRescheduleEnd] = useState('');
+  const [rescheduleReason, setRescheduleReason] = useState('');
   const [busy, setBusy] = useState(false);
   const cancelKey = useRef<string | null>(null);
   const quoteDecisionKey = useRef<string | null>(null);
   const quoteDecisionAction = useRef<'approved' | 'rejected' | null>(null);
+  const reviewKey = useRef<string | null>(null);
+  const reviewAction = useRef<'confirm' | 'report_issue' | null>(null);
+  const rescheduleKey = useRef<string | null>(null);
+
+  const refreshLiveBooking = useCallback(
+    async (isCurrent: () => boolean) => {
+      try {
+        const updated = await getCustomerBooking(bookingId);
+        if (isCurrent()) {
+          setBooking(updated);
+          setLoadError('');
+        }
+      } catch (error) {
+        if (isCurrent()) {
+          setBooking(null);
+          setLoadError(messageForBookingError(error));
+        }
+      }
+    },
+    [bookingId],
+  );
+  const liveConnection = useRealtimeRefresh(refreshLiveBooking, !busy);
 
   useEffect(() => {
     setBooking(null);
@@ -64,9 +123,18 @@ export function CustomerBookingDetailPage({ bookingId }: CustomerBookingDetailPa
     setFeedback('');
     setCancelReason('');
     setDecisionNote('');
+    setReviewNote('');
+    setIssueCategory('incomplete_work');
+    setRescheduleDate('');
+    setRescheduleStart('');
+    setRescheduleEnd('');
+    setRescheduleReason('');
     cancelKey.current = null;
     quoteDecisionKey.current = null;
     quoteDecisionAction.current = null;
+    reviewKey.current = null;
+    reviewAction.current = null;
+    rescheduleKey.current = null;
   }, [bookingId]);
 
   useEffect(() => {
@@ -109,6 +177,80 @@ export function CustomerBookingDetailPage({ bookingId }: CustomerBookingDetailPa
       setFeedback(
         'Your service request was cancelled. The cancellation is recorded in its history.',
       );
+    } catch (error) {
+      setActionError(messageForBookingError(error));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const reviewCompletion = async (decision: 'confirm' | 'report_issue') => {
+    const note = reviewNote.trim();
+    if (decision === 'report_issue' && note.length < 10) {
+      setActionError('Describe the unresolved issue in at least 10 characters.');
+      return;
+    }
+    if (reviewAction.current !== decision || !reviewKey.current) {
+      reviewKey.current = newIdempotencyKey();
+      reviewAction.current = decision;
+    }
+    setBusy(true);
+    setActionError('');
+    setFeedback('');
+    try {
+      const updated = await reviewCustomerCompletion(
+        bookingId,
+        decision === 'confirm'
+          ? { decision, note: note || null }
+          : { decision, note, category: issueCategory },
+        reviewKey.current,
+      );
+      reviewKey.current = null;
+      reviewAction.current = null;
+      setBooking(updated);
+      setReviewNote('');
+      setFeedback(
+        decision === 'confirm'
+          ? 'You confirmed the completed work. Thank you.'
+          : 'Your issue report is recorded. FixNear support will review it; the job is not closed as confirmed.',
+      );
+    } catch (error) {
+      setActionError(messageForBookingError(error));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const reschedule = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const reason = rescheduleReason.trim();
+    if (reason.length < 5) {
+      setActionError('Add a short reason of at least five characters for the new window.');
+      return;
+    }
+    rescheduleKey.current ??= newIdempotencyKey();
+    setBusy(true);
+    setActionError('');
+    setFeedback('');
+    try {
+      const updated = await rescheduleCustomerBooking(
+        bookingId,
+        {
+          preferred_date: rescheduleDate,
+          preferred_start: rescheduleStart,
+          preferred_end: rescheduleEnd,
+          timezone_name: booking?.timezone_name ?? 'Asia/Kolkata',
+          reason,
+        },
+        rescheduleKey.current,
+      );
+      rescheduleKey.current = null;
+      setBooking(updated);
+      setRescheduleDate('');
+      setRescheduleStart('');
+      setRescheduleEnd('');
+      setRescheduleReason('');
+      setFeedback('The preferred window changed. The change is recorded in the request history.');
     } catch (error) {
       setActionError(messageForBookingError(error));
     } finally {
@@ -159,6 +301,7 @@ export function CustomerBookingDetailPage({ bookingId }: CustomerBookingDetailPa
   if (loading) {
     return (
       <BookingFrame>
+        <h1 className="sr-only">Service request details</h1>
         <LoadingNotice label="Loading your private service request…" />
       </BookingFrame>
     );
@@ -195,6 +338,9 @@ export function CustomerBookingDetailPage({ bookingId }: CustomerBookingDetailPa
   }
 
   const canCancel = customerCancellableStatuses.includes(booking.status);
+  const canReschedule = customerReschedulableStatuses.includes(booking.status);
+  const completion = booking.completion ?? null;
+  const completionState = booking.completion_state;
   const currentQuote = booking.quotes.find((quote) => quote.is_current) ?? null;
   const canDecideQuote =
     booking.status === 'quote_pending' &&
@@ -235,7 +381,7 @@ export function CustomerBookingDetailPage({ bookingId }: CustomerBookingDetailPa
       ) : null}
 
       <div className="mt-5 grid gap-5">
-        {booking.status === 'requested' ? (
+        {['requested', 'accepted'].includes(booking.status) ? (
           <BookingMatchingPanel bookingId={bookingId} onAccepted={refreshAccepted} />
         ) : null}
         <DashboardCard
@@ -245,6 +391,9 @@ export function CustomerBookingDetailPage({ bookingId }: CustomerBookingDetailPa
         >
           <div className="flex flex-wrap items-center gap-3">
             <BookingStatusPill status={booking.status} />
+            <span className="rounded-full bg-[#f1f3f5] px-3 py-1 text-xs font-semibold text-midnight/70">
+              {completionStateLabels[completionState]}
+            </span>
             {booking.escalation_status === 'escalated' ? (
               <span className="rounded-full bg-[#fff3f1] px-3 py-1 text-xs font-semibold text-[#8d3028]">
                 Being reviewed by FixNear support
@@ -286,8 +435,129 @@ export function CustomerBookingDetailPage({ bookingId }: CustomerBookingDetailPa
           ) : null}
         </DashboardCard>
 
+        {completion ? (
+          <DashboardCard
+            title="Technician completion"
+            description="The technician marked the work complete. Review what was submitted before confirming."
+            icon={ShieldCheck}
+          >
+            <CompletionPanel completion={completion} reviewer="customer" />
+            {completion.state === 'pending_customer' ? (
+              <div className="mt-5 border-t border-midnight/8 pt-5">
+                <label
+                  htmlFor="completion-review-note"
+                  className="grid gap-1.5 text-sm font-semibold text-midnight"
+                >
+                  Note for the technician · optional when confirming, required when reporting an
+                  issue
+                  <textarea
+                    id="completion-review-note"
+                    value={reviewNote}
+                    maxLength={2000}
+                    onChange={(event) => {
+                      reviewKey.current = null;
+                      reviewAction.current = null;
+                      setReviewNote(event.currentTarget.value);
+                    }}
+                    rows={3}
+                    className="w-full resize-y rounded-xl border border-midnight/15 bg-white px-3.5 py-3 text-sm font-normal leading-6 text-midnight outline-none focus:border-midnight/50 focus:ring-2 focus:ring-lime/55"
+                  />
+                </label>
+                <fieldset className="mt-4 grid gap-1.5">
+                  <legend className="text-sm font-semibold text-midnight">
+                    Kind of unresolved issue · used only when reporting
+                  </legend>
+                  {issueCategories.map((category) => (
+                    <label
+                      key={category}
+                      htmlFor={`issue-category-${category}`}
+                      className="flex min-h-11 items-center gap-3 rounded-xl border border-midnight/10 bg-white px-3 text-sm text-midnight/80"
+                    >
+                      <input
+                        id={`issue-category-${category}`}
+                        type="radio"
+                        name="issue-category"
+                        value={category}
+                        checked={issueCategory === category}
+                        onChange={() => {
+                          reviewKey.current = null;
+                          reviewAction.current = null;
+                          setIssueCategory(category);
+                        }}
+                        className="size-4 shrink-0"
+                      />
+                      {issueCategoryLabels[category]}
+                    </label>
+                  ))}
+                </fieldset>
+                <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void reviewCompletion('report_issue')}
+                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#d99b93] px-4 text-sm font-semibold text-[#8d3028] disabled:opacity-50"
+                  >
+                    Report unresolved issue
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void reviewCompletion('confirm')}
+                    className="inline-flex min-h-11 items-center justify-center rounded-xl bg-midnight px-4 text-sm font-semibold text-white disabled:opacity-50"
+                  >
+                    {busy ? 'Recording…' : 'Confirm completed work'}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <p className="mt-4 rounded-xl border border-midnight/10 bg-[#f8faf7] p-3 text-xs leading-5 text-muted">
+                {completion.state === 'confirmed'
+                  ? 'You confirmed this work. The record is kept in the service history.'
+                  : 'You reported an unresolved issue. FixNear support will review it. The booking is not silently closed.'}
+              </p>
+            )}
+          </DashboardCard>
+        ) : null}
+
+        {booking.service_record ? (
+          <DashboardCard
+            title="HomePassport service record"
+            description="A verified repair record was added to the linked appliance’s HomePassport history."
+            icon={ShieldCheck}
+          >
+            <a
+              href={`/dashboard/homepassport/${booking.service_record.appliance_id}`}
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-midnight/15 bg-white px-4 text-sm font-semibold text-midnight hover:bg-[#f4f6f8]"
+            >
+              View appliance service history
+            </a>
+          </DashboardCard>
+        ) : null}
+
+        <DashboardCard
+          title="Technician progress updates"
+          description="Updates recorded by the assigned technician. They are manual notes, not live tracking."
+          icon={CalendarDays}
+        >
+          <ProgressUpdatesList updates={booking.progress_updates} />
+        </DashboardCard>
+
         <BookingMedia bookingId={bookingId} canUpload />
-        <BookingLocationSharing bookingId={bookingId} viewer="customer" />
+        <a
+          className="inline-flex min-h-12 items-center underline"
+          href={`/bookings/${bookingId}/communication`}
+        >
+          Booking communication and contact safety
+        </a>
+        <BookingLocationSharing
+          bookingId={bookingId}
+          viewer="customer"
+          customerLocation={
+            booking.address?.latitude != null && booking.address.longitude != null
+              ? { latitude: booking.address.latitude, longitude: booking.address.longitude }
+              : null
+          }
+        />
 
         <DashboardCard
           title="Technician visit status and ETA"
@@ -432,11 +702,113 @@ export function CustomerBookingDetailPage({ bookingId }: CustomerBookingDetailPa
           ) : null}
         </DashboardCard>
 
+        {canReschedule ? (
+          <DashboardCard
+            title="Reschedule preferred window"
+            description="Choose a future window. The previous and new windows are kept in the request history."
+            icon={CalendarDays}
+          >
+            <form onSubmit={reschedule} className="grid gap-4 sm:grid-cols-2" noValidate>
+              <label
+                htmlFor="reschedule-date"
+                className="grid gap-1.5 text-sm font-semibold text-midnight"
+              >
+                Date
+                <input
+                  id="reschedule-date"
+                  type="date"
+                  required
+                  value={rescheduleDate}
+                  onChange={(event) => {
+                    rescheduleKey.current = null;
+                    setRescheduleDate(event.currentTarget.value);
+                  }}
+                  className="min-h-11 rounded-xl border border-midnight/15 bg-white px-3 text-sm font-normal text-midnight outline-none focus:border-midnight/50 focus:ring-2 focus:ring-lime/55"
+                />
+              </label>
+              <div className="grid grid-cols-2 gap-3">
+                <label
+                  htmlFor="reschedule-start"
+                  className="grid gap-1.5 text-sm font-semibold text-midnight"
+                >
+                  From
+                  <input
+                    id="reschedule-start"
+                    type="time"
+                    required
+                    value={rescheduleStart}
+                    onChange={(event) => {
+                      rescheduleKey.current = null;
+                      setRescheduleStart(event.currentTarget.value);
+                    }}
+                    className="min-h-11 rounded-xl border border-midnight/15 bg-white px-3 text-sm font-normal text-midnight outline-none focus:border-midnight/50 focus:ring-2 focus:ring-lime/55"
+                  />
+                </label>
+                <label
+                  htmlFor="reschedule-end"
+                  className="grid gap-1.5 text-sm font-semibold text-midnight"
+                >
+                  Until
+                  <input
+                    id="reschedule-end"
+                    type="time"
+                    required
+                    value={rescheduleEnd}
+                    onChange={(event) => {
+                      rescheduleKey.current = null;
+                      setRescheduleEnd(event.currentTarget.value);
+                    }}
+                    className="min-h-11 rounded-xl border border-midnight/15 bg-white px-3 text-sm font-normal text-midnight outline-none focus:border-midnight/50 focus:ring-2 focus:ring-lime/55"
+                  />
+                </label>
+              </div>
+              <label
+                htmlFor="reschedule-reason"
+                className="grid gap-1.5 text-sm font-semibold text-midnight sm:col-span-2"
+              >
+                Reason
+                <textarea
+                  id="reschedule-reason"
+                  required
+                  minLength={5}
+                  maxLength={1000}
+                  value={rescheduleReason}
+                  onChange={(event) => {
+                    rescheduleKey.current = null;
+                    setRescheduleReason(event.currentTarget.value);
+                  }}
+                  rows={2}
+                  className="w-full resize-y rounded-xl border border-midnight/15 bg-white px-3.5 py-3 text-sm font-normal leading-6 text-midnight outline-none focus:border-midnight/50 focus:ring-2 focus:ring-lime/55"
+                />
+              </label>
+              <div className="flex sm:col-span-2 sm:justify-end">
+                <button
+                  type="submit"
+                  disabled={busy}
+                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-midnight/15 bg-white px-4 text-sm font-semibold text-midnight disabled:opacity-50"
+                >
+                  {busy ? 'Saving…' : 'Save new preferred window'}
+                </button>
+              </div>
+            </form>
+            <RescheduleHistoryList reschedules={booking.reschedules} />
+          </DashboardCard>
+        ) : booking.reschedules.length > 0 ? (
+          <DashboardCard
+            title="Reschedule history"
+            description="Recorded preferred-window changes for this request."
+            icon={CalendarDays}
+          >
+            <RescheduleHistoryList reschedules={booking.reschedules} />
+          </DashboardCard>
+        ) : null}
+
         <DashboardCard
           title="Request history"
           description="Events are shown in recorded sequence. Notes are limited to information visible to you."
           icon={CalendarDays}
         >
+          <p className="text-sm text-midnight/65">{liveConnection}</p>
           <BookingTimeline events={booking.events} />
         </DashboardCard>
 

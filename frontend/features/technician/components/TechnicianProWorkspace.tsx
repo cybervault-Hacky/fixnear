@@ -1,5 +1,7 @@
 'use client';
 
+import { UnreadNotifications } from '@/features/notifications/components/UnreadNotifications';
+
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -24,6 +26,7 @@ const links = [
   ['My skills', '/technician#skills'],
   ['Service areas', '/technician#coverage'],
   ['Availability', '/technician#availability'],
+  ['Online / offline', '/technician/presence'],
   ['Account & help', '/technician#help'],
 ] as const;
 const statuses = {
@@ -46,6 +49,7 @@ export function TechnicianProWorkspace({ children }: { children: ReactNode }) {
     ![
       '/technician',
       '/technician/manage',
+      '/technician/presence',
       '/technician/notifications',
       '/technician/reviews',
     ].includes(path) && !path.startsWith('/technician/bookings');
@@ -124,6 +128,7 @@ function ProFrame({ children }: { children: ReactNode }) {
           </div>
         </aside>
         <main id="pro-main" className="min-w-0 flex-1 space-y-6 p-4 pb-12 sm:p-8">
+          <UnreadNotifications href="/technician/notifications" />
           {children}
         </main>
       </div>

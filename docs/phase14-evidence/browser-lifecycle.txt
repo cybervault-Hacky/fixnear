@@ -1,0 +1,11 @@
+
+Running 4 tests using 1 worker
+
+  ✓  1 e2e/phase10-lifecycle.spec.ts:146:3 › real lifecycle, security, concurrency and full axe 320px (2.0m)
+  ✓  2 e2e/phase10-lifecycle.spec.ts:146:3 › real lifecycle, security, concurrency and full axe 390px (1.9m)
+  ✓  3 e2e/phase10-lifecycle.spec.ts:146:3 › real lifecycle, security, concurrency and full axe 768px (2.0m)
+  ✓  4 e2e/phase10-lifecycle.spec.ts:146:3 › real lifecycle, security, concurrency and full axe 1440px (2.0m)
+
+  Slow test file: e2e/phase10-lifecycle.spec.ts (7.9m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  4 passed (8.0m)

@@ -1,0 +1,1702 @@
+[
+  {
+    "file": "phase10-lifecycle.spec.ts",
+    "line": 146,
+    "title": "real lifecycle, security, concurrency and full axe 320px",
+    "annotations": [
+      {
+        "type": "serial",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase10-lifecycle.spec.ts",
+          "line": 0,
+          "column": 0
+        }
+      },
+      {
+        "type": "skip",
+        "description": "Requires disposable real-local Phase 10 harness",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase10-lifecycle.spec.ts",
+          "line": 16,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "lifecycle",
+    "evidence": "lifecycle.json"
+  },
+  {
+    "file": "phase10-lifecycle.spec.ts",
+    "line": 146,
+    "title": "real lifecycle, security, concurrency and full axe 390px",
+    "annotations": [
+      {
+        "type": "serial",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase10-lifecycle.spec.ts",
+          "line": 0,
+          "column": 0
+        }
+      },
+      {
+        "type": "skip",
+        "description": "Requires disposable real-local Phase 10 harness",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase10-lifecycle.spec.ts",
+          "line": 16,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "lifecycle",
+    "evidence": "lifecycle.json"
+  },
+  {
+    "file": "phase10-lifecycle.spec.ts",
+    "line": 146,
+    "title": "real lifecycle, security, concurrency and full axe 768px",
+    "annotations": [
+      {
+        "type": "serial",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase10-lifecycle.spec.ts",
+          "line": 0,
+          "column": 0
+        }
+      },
+      {
+        "type": "skip",
+        "description": "Requires disposable real-local Phase 10 harness",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase10-lifecycle.spec.ts",
+          "line": 16,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "lifecycle",
+    "evidence": "lifecycle.json"
+  },
+  {
+    "file": "phase10-lifecycle.spec.ts",
+    "line": 146,
+    "title": "real lifecycle, security, concurrency and full axe 1440px",
+    "annotations": [
+      {
+        "type": "serial",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase10-lifecycle.spec.ts",
+          "line": 0,
+          "column": 0
+        }
+      },
+      {
+        "type": "skip",
+        "description": "Requires disposable real-local Phase 10 harness",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase10-lifecycle.spec.ts",
+          "line": 16,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "lifecycle",
+    "evidence": "lifecycle.json"
+  },
+  {
+    "file": "phase11-notifications.spec.ts",
+    "line": 83,
+    "title": "real persisted live notifications, read state, reconnect and all-role accessibility at 320",
+    "annotations": [
+      {
+        "type": "serial",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase11-notifications.spec.ts",
+          "line": 0,
+          "column": 0
+        }
+      },
+      {
+        "type": "skip",
+        "description": "Requires disposable real-local Phase 11 harness",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase11-notifications.spec.ts",
+          "line": 11,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "notifications",
+    "evidence": "notifications.json"
+  },
+  {
+    "file": "phase11-notifications.spec.ts",
+    "line": 83,
+    "title": "real persisted live notifications, read state, reconnect and all-role accessibility at 390",
+    "annotations": [
+      {
+        "type": "serial",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase11-notifications.spec.ts",
+          "line": 0,
+          "column": 0
+        }
+      },
+      {
+        "type": "skip",
+        "description": "Requires disposable real-local Phase 11 harness",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase11-notifications.spec.ts",
+          "line": 11,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "notifications",
+    "evidence": "notifications.json"
+  },
+  {
+    "file": "phase11-notifications.spec.ts",
+    "line": 83,
+    "title": "real persisted live notifications, read state, reconnect and all-role accessibility at 768",
+    "annotations": [
+      {
+        "type": "serial",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase11-notifications.spec.ts",
+          "line": 0,
+          "column": 0
+        }
+      },
+      {
+        "type": "skip",
+        "description": "Requires disposable real-local Phase 11 harness",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase11-notifications.spec.ts",
+          "line": 11,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "notifications",
+    "evidence": "notifications.json"
+  },
+  {
+    "file": "phase11-notifications.spec.ts",
+    "line": 83,
+    "title": "real persisted live notifications, read state, reconnect and all-role accessibility at 1440",
+    "annotations": [
+      {
+        "type": "serial",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase11-notifications.spec.ts",
+          "line": 0,
+          "column": 0
+        }
+      },
+      {
+        "type": "skip",
+        "description": "Requires disposable real-local Phase 11 harness",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase11-notifications.spec.ts",
+          "line": 11,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "notifications",
+    "evidence": "notifications.json"
+  },
+  {
+    "file": "phase11-notifications.spec.ts",
+    "line": 172,
+    "title": "periodic refresh recovers committed updates when EventSource is unavailable",
+    "annotations": [
+      {
+        "type": "serial",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase11-notifications.spec.ts",
+          "line": 0,
+          "column": 0
+        }
+      },
+      {
+        "type": "skip",
+        "description": "Requires disposable real-local Phase 11 harness",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase11-notifications.spec.ts",
+          "line": 11,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "notifications",
+    "evidence": "notifications.json"
+  },
+  {
+    "file": "phase12-technician-jobs.spec.ts",
+    "line": 100,
+    "title": "Phase12 real operational requests review reschedule reassignment privacy and axe 320",
+    "annotations": [
+      {
+        "type": "serial",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase12-technician-jobs.spec.ts",
+          "line": 0,
+          "column": 0
+        }
+      },
+      {
+        "type": "skip",
+        "description": "Requires disposable real-local Phase 12 harness",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase12-technician-jobs.spec.ts",
+          "line": 13,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "acceptance",
+    "evidence": "acceptance.json"
+  },
+  {
+    "file": "phase12-technician-jobs.spec.ts",
+    "line": 100,
+    "title": "Phase12 real operational requests review reschedule reassignment privacy and axe 390",
+    "annotations": [
+      {
+        "type": "serial",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase12-technician-jobs.spec.ts",
+          "line": 0,
+          "column": 0
+        }
+      },
+      {
+        "type": "skip",
+        "description": "Requires disposable real-local Phase 12 harness",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase12-technician-jobs.spec.ts",
+          "line": 13,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "acceptance",
+    "evidence": "acceptance.json"
+  },
+  {
+    "file": "phase12-technician-jobs.spec.ts",
+    "line": 100,
+    "title": "Phase12 real operational requests review reschedule reassignment privacy and axe 768",
+    "annotations": [
+      {
+        "type": "serial",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase12-technician-jobs.spec.ts",
+          "line": 0,
+          "column": 0
+        }
+      },
+      {
+        "type": "skip",
+        "description": "Requires disposable real-local Phase 12 harness",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase12-technician-jobs.spec.ts",
+          "line": 13,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "acceptance",
+    "evidence": "acceptance.json"
+  },
+  {
+    "file": "phase12-technician-jobs.spec.ts",
+    "line": 100,
+    "title": "Phase12 real operational requests review reschedule reassignment privacy and axe 1440",
+    "annotations": [
+      {
+        "type": "serial",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase12-technician-jobs.spec.ts",
+          "line": 0,
+          "column": 0
+        }
+      },
+      {
+        "type": "skip",
+        "description": "Requires disposable real-local Phase 12 harness",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase12-technician-jobs.spec.ts",
+          "line": 13,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "acceptance",
+    "evidence": "acceptance.json"
+  },
+  {
+    "file": "phase12-technician-jobs.spec.ts",
+    "line": 263,
+    "title": "Phase12 structured invitation rejection history idempotency and notification privacy",
+    "annotations": [
+      {
+        "type": "serial",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase12-technician-jobs.spec.ts",
+          "line": 0,
+          "column": 0
+        }
+      },
+      {
+        "type": "skip",
+        "description": "Requires disposable real-local Phase 12 harness",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase12-technician-jobs.spec.ts",
+          "line": 13,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "acceptance",
+    "evidence": "acceptance.json"
+  },
+  {
+    "file": "phase12-technician-jobs.spec.ts",
+    "line": 317,
+    "title": "Phase12 expired invitation cannot be accepted through BFF and history stays private",
+    "annotations": [
+      {
+        "type": "serial",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase12-technician-jobs.spec.ts",
+          "line": 0,
+          "column": 0
+        }
+      },
+      {
+        "type": "skip",
+        "description": "Requires disposable real-local Phase 12 harness",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase12-technician-jobs.spec.ts",
+          "line": 13,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "acceptance",
+    "evidence": "acceptance.json"
+  },
+  {
+    "file": "phase13-location.spec.ts",
+    "line": 59,
+    "title": "Phase13 real scoped consent stale fixes privacy health stop and terminal cleanup",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires explicitly isolated real-local Phase13 harness",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase13-location.spec.ts",
+          "line": 9,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "strict-tls-phase13",
+    "evidence": "phase13-final.json"
+  },
+  {
+    "file": "phase2-homepage.spec.ts",
+    "line": 133,
+    "title": "actual local BFF reaches FastAPI catalog and search without interception",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires an explicitly configured disposable local catalog backend",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase2-homepage.spec.ts",
+          "line": 136,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy27",
+    "evidence": "legacy27.json"
+  },
+  {
+    "file": "phase4-dashboard.spec.ts",
+    "line": 29,
+    "title": "real isolated customer dashboard at 320px",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires explicitly enabled disposable local JWT/PostgreSQL fixture server",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase4-dashboard.spec.ts",
+          "line": 23,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy45",
+    "evidence": "legacy45.json"
+  },
+  {
+    "file": "phase4-dashboard.spec.ts",
+    "line": 29,
+    "title": "real isolated customer dashboard at 360px",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires explicitly enabled disposable local JWT/PostgreSQL fixture server",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase4-dashboard.spec.ts",
+          "line": 23,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy45",
+    "evidence": "legacy45.json"
+  },
+  {
+    "file": "phase4-dashboard.spec.ts",
+    "line": 29,
+    "title": "real isolated customer dashboard at 390px",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires explicitly enabled disposable local JWT/PostgreSQL fixture server",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase4-dashboard.spec.ts",
+          "line": 23,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy45",
+    "evidence": "legacy45.json"
+  },
+  {
+    "file": "phase4-dashboard.spec.ts",
+    "line": 29,
+    "title": "real isolated customer dashboard at 430px",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires explicitly enabled disposable local JWT/PostgreSQL fixture server",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase4-dashboard.spec.ts",
+          "line": 23,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy45",
+    "evidence": "legacy45.json"
+  },
+  {
+    "file": "phase4-dashboard.spec.ts",
+    "line": 29,
+    "title": "real isolated customer dashboard at 768px",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires explicitly enabled disposable local JWT/PostgreSQL fixture server",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase4-dashboard.spec.ts",
+          "line": 23,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy45",
+    "evidence": "legacy45.json"
+  },
+  {
+    "file": "phase4-dashboard.spec.ts",
+    "line": 29,
+    "title": "real isolated customer dashboard at 1024px",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires explicitly enabled disposable local JWT/PostgreSQL fixture server",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase4-dashboard.spec.ts",
+          "line": 23,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy45",
+    "evidence": "legacy45.json"
+  },
+  {
+    "file": "phase4-dashboard.spec.ts",
+    "line": 29,
+    "title": "real isolated customer dashboard at 1440px",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires explicitly enabled disposable local JWT/PostgreSQL fixture server",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase4-dashboard.spec.ts",
+          "line": 23,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy45",
+    "evidence": "legacy45.json"
+  },
+  {
+    "file": "phase4-dashboard.spec.ts",
+    "line": 71,
+    "title": "real anonymous, invalid and expired sessions cannot read dashboard data",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires explicitly enabled disposable local JWT/PostgreSQL fixture server",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase4-dashboard.spec.ts",
+          "line": 23,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy45",
+    "evidence": "legacy45.json"
+  },
+  {
+    "file": "phase4-dashboard.spec.ts",
+    "line": 88,
+    "title": "real technician session cannot read customer workspace",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires explicitly enabled disposable local JWT/PostgreSQL fixture server",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase4-dashboard.spec.ts",
+          "line": 23,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy45",
+    "evidence": "legacy45.json"
+  },
+  {
+    "file": "phase4-dashboard.spec.ts",
+    "line": 88,
+    "title": "real admin session cannot read customer workspace",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires explicitly enabled disposable local JWT/PostgreSQL fixture server",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase4-dashboard.spec.ts",
+          "line": 23,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy45",
+    "evidence": "legacy45.json"
+  },
+  {
+    "file": "phase4-dashboard.spec.ts",
+    "line": 88,
+    "title": "real mixed session cannot read customer workspace",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires explicitly enabled disposable local JWT/PostgreSQL fixture server",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase4-dashboard.spec.ts",
+          "line": 23,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy45",
+    "evidence": "legacy45.json"
+  },
+  {
+    "file": "phase4-dashboard.spec.ts",
+    "line": 99,
+    "title": "real cross-customer isolation ignores browser customer IDs and hides sensitive fields",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires explicitly enabled disposable local JWT/PostgreSQL fixture server",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase4-dashboard.spec.ts",
+          "line": 23,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy45",
+    "evidence": "legacy45.json"
+  },
+  {
+    "file": "phase4-dashboard.spec.ts",
+    "line": 126,
+    "title": "real empty customer has honest zeroes and registration navigation",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires explicitly enabled disposable local JWT/PostgreSQL fixture server",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase4-dashboard.spec.ts",
+          "line": 23,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy45",
+    "evidence": "legacy45.json"
+  },
+  {
+    "file": "phase4-dashboard.spec.ts",
+    "line": 148,
+    "title": "real customer navigation reaches existing bookings, records, account and catalog",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires explicitly enabled disposable local JWT/PostgreSQL fixture server",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase4-dashboard.spec.ts",
+          "line": 23,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy45",
+    "evidence": "legacy45.json"
+  },
+  {
+    "file": "phase5-technician.spec.ts",
+    "line": 29,
+    "title": "real professional workspace at 320px",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires isolated JWT and disposable PostgreSQL integration server",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase5-technician.spec.ts",
+          "line": 23,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy45",
+    "evidence": "legacy45.json"
+  },
+  {
+    "file": "phase5-technician.spec.ts",
+    "line": 29,
+    "title": "real professional workspace at 360px",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires isolated JWT and disposable PostgreSQL integration server",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase5-technician.spec.ts",
+          "line": 23,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy45",
+    "evidence": "legacy45.json"
+  },
+  {
+    "file": "phase5-technician.spec.ts",
+    "line": 29,
+    "title": "real professional workspace at 390px",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires isolated JWT and disposable PostgreSQL integration server",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase5-technician.spec.ts",
+          "line": 23,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy45",
+    "evidence": "legacy45.json"
+  },
+  {
+    "file": "phase5-technician.spec.ts",
+    "line": 29,
+    "title": "real professional workspace at 430px",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires isolated JWT and disposable PostgreSQL integration server",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase5-technician.spec.ts",
+          "line": 23,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy45",
+    "evidence": "legacy45.json"
+  },
+  {
+    "file": "phase5-technician.spec.ts",
+    "line": 29,
+    "title": "real professional workspace at 768px",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires isolated JWT and disposable PostgreSQL integration server",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase5-technician.spec.ts",
+          "line": 23,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy45",
+    "evidence": "legacy45.json"
+  },
+  {
+    "file": "phase5-technician.spec.ts",
+    "line": 29,
+    "title": "real professional workspace at 1024px",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires isolated JWT and disposable PostgreSQL integration server",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase5-technician.spec.ts",
+          "line": 23,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy45",
+    "evidence": "legacy45.json"
+  },
+  {
+    "file": "phase5-technician.spec.ts",
+    "line": 29,
+    "title": "real professional workspace at 1440px",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires isolated JWT and disposable PostgreSQL integration server",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase5-technician.spec.ts",
+          "line": 23,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy45",
+    "evidence": "legacy45.json"
+  },
+  {
+    "file": "phase5-technician.spec.ts",
+    "line": 81,
+    "title": "anonymous access safely redirects to login",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires isolated JWT and disposable PostgreSQL integration server",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase5-technician.spec.ts",
+          "line": 23,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy45",
+    "evidence": "legacy45.json"
+  },
+  {
+    "file": "phase5-technician.spec.ts",
+    "line": 86,
+    "title": "customer cannot read professional records",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires isolated JWT and disposable PostgreSQL integration server",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase5-technician.spec.ts",
+          "line": 23,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy45",
+    "evidence": "legacy45.json"
+  },
+  {
+    "file": "phase5-technician.spec.ts",
+    "line": 86,
+    "title": "admin cannot read professional records",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires isolated JWT and disposable PostgreSQL integration server",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase5-technician.spec.ts",
+          "line": 23,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy45",
+    "evidence": "legacy45.json"
+  },
+  {
+    "file": "phase5-technician.spec.ts",
+    "line": 86,
+    "title": "mixed cannot read professional records",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires isolated JWT and disposable PostgreSQL integration server",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase5-technician.spec.ts",
+          "line": 23,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy45",
+    "evidence": "legacy45.json"
+  },
+  {
+    "file": "phase5-technician.spec.ts",
+    "line": 86,
+    "title": "technician_inactive cannot read professional records",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires isolated JWT and disposable PostgreSQL integration server",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase5-technician.spec.ts",
+          "line": 23,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy45",
+    "evidence": "legacy45.json"
+  },
+  {
+    "file": "phase5-technician.spec.ts",
+    "line": 86,
+    "title": "invalid cannot read professional records",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires isolated JWT and disposable PostgreSQL integration server",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase5-technician.spec.ts",
+          "line": 23,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy45",
+    "evidence": "legacy45.json"
+  },
+  {
+    "file": "phase5-technician.spec.ts",
+    "line": 86,
+    "title": "expired cannot read professional records",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires isolated JWT and disposable PostgreSQL integration server",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase5-technician.spec.ts",
+          "line": 23,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy45",
+    "evidence": "legacy45.json"
+  },
+  {
+    "file": "phase5-technician.spec.ts",
+    "line": 97,
+    "title": "explicit mixed technician grant follows authoritative membership policy",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires isolated JWT and disposable PostgreSQL integration server",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase5-technician.spec.ts",
+          "line": 23,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy45",
+    "evidence": "legacy45.json"
+  },
+  {
+    "file": "phase5-technician.spec.ts",
+    "line": 108,
+    "title": "second professional sees only own incomplete and empty profile",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires isolated JWT and disposable PostgreSQL integration server",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase5-technician.spec.ts",
+          "line": 23,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy45",
+    "evidence": "legacy45.json"
+  },
+  {
+    "file": "phase5-technician.spec.ts",
+    "line": 137,
+    "title": "retry after server failure never substitutes samples",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires isolated JWT and disposable PostgreSQL integration server",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase5-technician.spec.ts",
+          "line": 23,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy45",
+    "evidence": "legacy45.json"
+  },
+  {
+    "file": "phase5-technician.spec.ts",
+    "line": 154,
+    "title": "malformed response is rejected at the API boundary",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires isolated JWT and disposable PostgreSQL integration server",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase5-technician.spec.ts",
+          "line": 23,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy45",
+    "evidence": "legacy45.json"
+  },
+  {
+    "file": "phase5-technician.spec.ts",
+    "line": 165,
+    "title": "loading state waits for real records",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires isolated JWT and disposable PostgreSQL integration server",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase5-technician.spec.ts",
+          "line": 23,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy45",
+    "evidence": "legacy45.json"
+  },
+  {
+    "file": "phase5-technician.spec.ts",
+    "line": 182,
+    "title": "real management mutations persist and refresh the professional home",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires isolated JWT and disposable PostgreSQL integration server",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase5-technician.spec.ts",
+          "line": 23,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy45",
+    "evidence": "legacy45.json"
+  },
+  {
+    "file": "phase6-auth.spec.ts",
+    "line": 60,
+    "title": "unconfigured provider never reports login or recovery success",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires explicit provider-unconfigured local TLS environment",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase6-auth.spec.ts",
+          "line": 61,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "provider-unconfigured-auth",
+    "evidence": "auth.json"
+  },
+  {
+    "file": "phase6-auth.spec.ts",
+    "line": 92,
+    "title": "real TLS customer logout clears cookies and blocks bearer replay despite absent provider",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires local TLS proxy and real isolated auth database",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase6-auth.spec.ts",
+          "line": 95,
+          "column": 10
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "provider-unconfigured-auth",
+    "evidence": "auth.json"
+  },
+  {
+    "file": "phase6-auth.spec.ts",
+    "line": 92,
+    "title": "real TLS technician logout clears cookies and blocks bearer replay despite absent provider",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires local TLS proxy and real isolated auth database",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase6-auth.spec.ts",
+          "line": 95,
+          "column": 10
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "provider-unconfigured-auth",
+    "evidence": "auth.json"
+  },
+  {
+    "file": "phase7-management.spec.ts",
+    "line": 49,
+    "title": "@phase7 admin catalog and queue fit 320px with accessible controls",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires guarded disposable Phase 7 API/JWT harness",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase7-management.spec.ts",
+          "line": 9,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy27",
+    "evidence": "legacy27.json"
+  },
+  {
+    "file": "phase7-management.spec.ts",
+    "line": 49,
+    "title": "@phase7 admin catalog and queue fit 390px with accessible controls",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires guarded disposable Phase 7 API/JWT harness",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase7-management.spec.ts",
+          "line": 9,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy27",
+    "evidence": "legacy27.json"
+  },
+  {
+    "file": "phase7-management.spec.ts",
+    "line": 49,
+    "title": "@phase7 admin catalog and queue fit 768px with accessible controls",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires guarded disposable Phase 7 API/JWT harness",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase7-management.spec.ts",
+          "line": 9,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy27",
+    "evidence": "legacy27.json"
+  },
+  {
+    "file": "phase7-management.spec.ts",
+    "line": 49,
+    "title": "@phase7 admin catalog and queue fit 1440px with accessible controls",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires guarded disposable Phase 7 API/JWT harness",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase7-management.spec.ts",
+          "line": 9,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy27",
+    "evidence": "legacy27.json"
+  },
+  {
+    "file": "phase7-management.spec.ts",
+    "line": 79,
+    "title": "@phase7 admin creates edits activates and deactivates real catalog records with audit",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires guarded disposable Phase 7 API/JWT harness",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase7-management.spec.ts",
+          "line": 9,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy27",
+    "evidence": "legacy27.json"
+  },
+  {
+    "file": "phase7-management.spec.ts",
+    "line": 144,
+    "title": "@phase7 unavailable catalog and queue retry without substituting fixtures",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires guarded disposable Phase 7 API/JWT harness",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase7-management.spec.ts",
+          "line": 9,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy27",
+    "evidence": "legacy27.json"
+  },
+  {
+    "file": "phase7-management.spec.ts",
+    "line": 170,
+    "title": "@phase7 customer cannot modify the catalog or read admin dossiers",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires guarded disposable Phase 7 API/JWT harness",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase7-management.spec.ts",
+          "line": 9,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy27",
+    "evidence": "legacy27.json"
+  },
+  {
+    "file": "phase7-management.spec.ts",
+    "line": 170,
+    "title": "@phase7 technician cannot modify the catalog or read admin dossiers",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires guarded disposable Phase 7 API/JWT harness",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase7-management.spec.ts",
+          "line": 9,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy27",
+    "evidence": "legacy27.json"
+  },
+  {
+    "file": "phase7-management.spec.ts",
+    "line": 170,
+    "title": "@phase7 technician_inactive cannot modify the catalog or read admin dossiers",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires guarded disposable Phase 7 API/JWT harness",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase7-management.spec.ts",
+          "line": 9,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy27",
+    "evidence": "legacy27.json"
+  },
+  {
+    "file": "phase7-management.spec.ts",
+    "line": 188,
+    "title": "@phase7 real applicant submission admin review suspension and reactivation",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires guarded disposable Phase 7 API/JWT harness",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase7-management.spec.ts",
+          "line": 9,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy27",
+    "evidence": "legacy27.json"
+  },
+  {
+    "file": "phase7-management.spec.ts",
+    "line": 275,
+    "title": "@phase7 queue pagination and review history controls request bounded pages",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires guarded disposable Phase 7 API/JWT harness",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase7-management.spec.ts",
+          "line": 9,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "legacy27",
+    "evidence": "legacy27.json"
+  },
+  {
+    "file": "phase8-real-matching.spec.ts",
+    "line": 129,
+    "title": "@phase8 real booking review matching decline accept privacy and axe at 320px",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires disposable migrated Phase8 harness",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase8-real-matching.spec.ts",
+          "line": 12,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "matching",
+    "evidence": "matching.json"
+  },
+  {
+    "file": "phase8-real-matching.spec.ts",
+    "line": 129,
+    "title": "@phase8 real booking review matching decline accept privacy and axe at 390px",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires disposable migrated Phase8 harness",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase8-real-matching.spec.ts",
+          "line": 12,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "matching",
+    "evidence": "matching.json"
+  },
+  {
+    "file": "phase8-real-matching.spec.ts",
+    "line": 129,
+    "title": "@phase8 real booking review matching decline accept privacy and axe at 768px",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires disposable migrated Phase8 harness",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase8-real-matching.spec.ts",
+          "line": 12,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "matching",
+    "evidence": "matching.json"
+  },
+  {
+    "file": "phase8-real-matching.spec.ts",
+    "line": 129,
+    "title": "@phase8 real booking review matching decline accept privacy and axe at 1440px",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires disposable migrated Phase8 harness",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase8-real-matching.spec.ts",
+          "line": 12,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "matching",
+    "evidence": "matching.json"
+  },
+  {
+    "file": "phase8-real-matching.spec.ts",
+    "line": 275,
+    "title": "@phase8 real concurrent BFF accepts same booking",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires disposable migrated Phase8 harness",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase8-real-matching.spec.ts",
+          "line": 12,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "matching",
+    "evidence": "matching.json"
+  },
+  {
+    "file": "phase8-real-matching.spec.ts",
+    "line": 275,
+    "title": "@phase8 real concurrent BFF accepts overlapping bookings",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires disposable migrated Phase8 harness",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase8-real-matching.spec.ts",
+          "line": 12,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "matching",
+    "evidence": "matching.json"
+  },
+  {
+    "file": "phase9-acceptance.spec.ts",
+    "line": 70,
+    "title": "@phase9 closure real booking repair private filesystem documents and selectors 320px",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires guarded real local DB and filesystem storage",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase9-acceptance.spec.ts",
+          "line": 11,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "media",
+    "evidence": "media.json"
+  },
+  {
+    "file": "phase9-acceptance.spec.ts",
+    "line": 70,
+    "title": "@phase9 closure real booking repair private filesystem documents and selectors 390px",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires guarded real local DB and filesystem storage",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase9-acceptance.spec.ts",
+          "line": 11,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "media",
+    "evidence": "media.json"
+  },
+  {
+    "file": "phase9-acceptance.spec.ts",
+    "line": 70,
+    "title": "@phase9 closure real booking repair private filesystem documents and selectors 768px",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires guarded real local DB and filesystem storage",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase9-acceptance.spec.ts",
+          "line": 11,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "media",
+    "evidence": "media.json"
+  },
+  {
+    "file": "phase9-acceptance.spec.ts",
+    "line": 70,
+    "title": "@phase9 closure real booking repair private filesystem documents and selectors 1440px",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires guarded real local DB and filesystem storage",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase9-acceptance.spec.ts",
+          "line": 11,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "media",
+    "evidence": "media.json"
+  },
+  {
+    "file": "phase9-homepassport.spec.ts",
+    "line": 14,
+    "title": "@phase9 real household appliance seller warranty and private history at 320px",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires guarded migrated disposable local API",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase9-homepassport.spec.ts",
+          "line": 7,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "matching",
+    "evidence": "matching.json"
+  },
+  {
+    "file": "phase9-homepassport.spec.ts",
+    "line": 14,
+    "title": "@phase9 real household appliance seller warranty and private history at 390px",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires guarded migrated disposable local API",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase9-homepassport.spec.ts",
+          "line": 7,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "matching",
+    "evidence": "matching.json"
+  },
+  {
+    "file": "phase9-homepassport.spec.ts",
+    "line": 14,
+    "title": "@phase9 real household appliance seller warranty and private history at 768px",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires guarded migrated disposable local API",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase9-homepassport.spec.ts",
+          "line": 7,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "matching",
+    "evidence": "matching.json"
+  },
+  {
+    "file": "phase9-homepassport.spec.ts",
+    "line": 14,
+    "title": "@phase9 real household appliance seller warranty and private history at 1440px",
+    "annotations": [
+      {
+        "type": "skip",
+        "description": "Requires guarded migrated disposable local API",
+        "location": {
+          "file": "/home/user/fixnear/frontend/e2e/phase9-homepassport.spec.ts",
+          "line": 7,
+          "column": 8
+        }
+      }
+    ],
+    "classification": "APPLICABLE: isolated real-local profile required; not an external-provider skip",
+    "closure_execution": "PASS",
+    "profile": "matching",
+    "evidence": "matching.json"
+  }
+]

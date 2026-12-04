@@ -103,9 +103,20 @@ class Booking(Base):
     __tablename__ = "bookings"
     __table_args__ = (
         CheckConstraint(
-            "status IN ('requested', 'assigned', 'accepted', 'inspection_pending', "
-            "'quote_pending', 'quote_rejected', 'approved', 'in_progress', 'completed', 'cancelled')",
+            "status IN ('requested', 'assigned', 'accepted', 'preparing', "
+            "'inspection_pending', 'quote_pending', 'quote_rejected', 'approved', "
+            "'in_progress', 'completed', 'cancelled')",
             name="ck_bookings_status",
+        ),
+        CheckConstraint(
+            "completion_state IN ('not_submitted', 'pending_confirmation', "
+            "'confirmed', 'issue_reported')",
+            name="ck_bookings_completion_state",
+        ),
+        CheckConstraint(
+            "cancelled_by_role IS NULL OR cancelled_by_role IN "
+            "('customer', 'technician', 'admin')",
+            name="ck_bookings_cancelled_by_role",
         ),
         CheckConstraint(
             "escalation_status IN ('normal', 'escalated', 'resolved')",
@@ -141,6 +152,9 @@ class Booking(Base):
         Index("ix_bookings_service_status", "service_id", "status"),
         Index("ix_bookings_escalation_created", "escalation_status", "created_at"),
         Index("ix_bookings_appliance", "appliance_id"),
+        Index(
+            "ix_bookings_completion_state", "completion_state", "created_at"
+        ),
     )
 
     id: Mapped[UUID] = mapped_column(
@@ -190,6 +204,8 @@ class Booking(Base):
     status: Mapped[str] = mapped_column(
         String(32), nullable=False, server_default=text("'requested'")
     )
+    communication_epoch: Mapped[int] = mapped_column(Integer, nullable=False, default=1, server_default="1")
+
     assigned_technician_user_id: Mapped[UUID | None] = mapped_column(
         Uuid(as_uuid=True),
         ForeignKey("technician_profiles.user_id", ondelete="SET NULL"),
@@ -215,6 +231,12 @@ class Booking(Base):
     )
     cancelled_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
+    )
+    cancelled_by_role: Mapped[str | None] = mapped_column(
+        String(16), nullable=True
+    )
+    completion_state: Mapped[str] = mapped_column(
+        String(24), nullable=False, server_default=text("'not_submitted'")
     )
     version: Mapped[int] = mapped_column(
         Integer, nullable=False, default=1, server_default=text("1")
@@ -384,6 +406,261 @@ class BookingEvent(Base):
     is_internal: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False, server_default=false()
     )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
+class BookingProgressUpdate(Base):
+    """Technician-authored, customer-visible job progress; never a GPS trace."""
+
+    __tablename__ = "booking_progress_updates"
+    __table_args__ = (
+        Index(
+            "ix_booking_progress_booking_created",
+            "booking_id",
+            "created_at",
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True), primary_key=True, default=uuid4
+    )
+    booking_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("bookings.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    author_user_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("app_users.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    note: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
+class BookingProgressEvidence(Base):
+    """Private attachment linked to one technician progress update."""
+
+    __tablename__ = "booking_progress_evidence"
+    __table_args__ = (
+        UniqueConstraint(
+            "progress_id",
+            "attachment_id",
+            name="uq_booking_progress_evidence_attachment",
+        ),
+        Index(
+            "ix_booking_progress_evidence_progress",
+            "progress_id",
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True), primary_key=True, default=uuid4
+    )
+    progress_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("booking_progress_updates.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    attachment_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("booking_attachments.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
+class BookingCompletion(Base):
+    """Technician completion submission and its customer review outcome."""
+
+    __tablename__ = "booking_completions"
+    __table_args__ = (
+        UniqueConstraint("booking_id", name="uq_booking_completions_booking"),
+        CheckConstraint(
+            "state IN ('pending_customer', 'confirmed', 'issue_reported')",
+            name="ck_booking_completions_state",
+        ),
+        Index("ix_booking_completions_state_submitted", "state", "submitted_at"),
+    )
+
+    id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True), primary_key=True, default=uuid4
+    )
+    booking_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("bookings.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    submitted_by_user_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("app_users.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    state: Mapped[str] = mapped_column(
+        String(24), nullable=False, server_default=text("'pending_customer'")
+    )
+    submitted_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    reviewed_by_user_id: Mapped[UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("app_users.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    reviewed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    review_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+
+
+class BookingCompletionEvidence(Base):
+    """Private attachment linked to the technician's completion submission."""
+
+    __tablename__ = "booking_completion_evidence"
+    __table_args__ = (
+        UniqueConstraint(
+            "completion_id",
+            "attachment_id",
+            name="uq_booking_completion_evidence_attachment",
+        ),
+        Index(
+            "ix_booking_completion_evidence_completion",
+            "completion_id",
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True), primary_key=True, default=uuid4
+    )
+    completion_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("booking_completions.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    attachment_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("booking_attachments.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
+class BookingIssueReport(Base):
+    """Customer-reported unresolved completion issue; no automatic fault decision."""
+
+    __tablename__ = "booking_issue_reports"
+    __table_args__ = (
+        CheckConstraint(
+            "category IN ('incomplete_work', 'quality_concern', "
+            "'damage_or_safety', 'other')",
+            name="ck_booking_issue_reports_category",
+        ),
+        CheckConstraint(
+            "state IN ('open', 'resolved', 'closed')",
+            name="ck_booking_issue_reports_state",
+        ),
+        Index(
+            "ix_booking_issue_reports_booking_created",
+            "booking_id",
+            "created_at",
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True), primary_key=True, default=uuid4
+    )
+    booking_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("bookings.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    completion_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("booking_completions.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    reported_by_user_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("app_users.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    category: Mapped[str] = mapped_column(String(32), nullable=False)
+    details: Mapped[str] = mapped_column(Text, nullable=False)
+    state: Mapped[str] = mapped_column(
+        String(16), nullable=False, server_default=text("'open'")
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+
+
+class BookingReschedule(Base):
+    """Append-only old/new preferred-window history for a rescheduled booking."""
+
+    __tablename__ = "booking_reschedules"
+    __table_args__ = (
+        CheckConstraint(
+            "actor_role IN ('customer', 'technician', 'admin')",
+            name="ck_booking_reschedules_actor_role",
+        ),
+        CheckConstraint(
+            "previous_start < previous_end and new_start < new_end",
+            name="ck_booking_reschedules_windows",
+        ),
+        Index(
+            "ix_booking_reschedules_booking_created",
+            "booking_id",
+            "created_at",
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True), primary_key=True, default=uuid4
+    )
+    booking_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("bookings.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    actor_user_id: Mapped[UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("app_users.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    actor_role: Mapped[str] = mapped_column(String(16), nullable=False)
+    previous_date: Mapped[date] = mapped_column(Date, nullable=False)
+    previous_start: Mapped[time] = mapped_column(Time(), nullable=False)
+    previous_end: Mapped[time] = mapped_column(Time(), nullable=False)
+    previous_timezone: Mapped[str] = mapped_column(String(64), nullable=False)
+    new_date: Mapped[date] = mapped_column(Date, nullable=False)
+    new_start: Mapped[time] = mapped_column(Time(), nullable=False)
+    new_end: Mapped[time] = mapped_column(Time(), nullable=False)
+    new_timezone: Mapped[str] = mapped_column(String(64), nullable=False)
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )

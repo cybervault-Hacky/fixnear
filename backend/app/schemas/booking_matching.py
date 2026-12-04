@@ -3,7 +3,7 @@
 from datetime import date, datetime, time
 from typing import Literal
 from uuid import UUID
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class MatchingRequest(BaseModel):
@@ -38,11 +38,41 @@ class OfferResponse(BaseModel):
     timezone_name: str
     expires_at: datetime
     explanation: str
+    category: str = ""
+    service_description: str = ""
+    area: str = ""
+    state: Literal["pending", "accepted", "declined", "expired", "withdrawn"] = (
+        "pending"
+    )
+    rejection_reason: str | None = None
+    rejection_note: str | None = None
 
 
 class OfferDecisionRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     decision: Literal["accept", "decline"]
+    rejection_reason: (
+        Literal[
+            "schedule_conflict",
+            "outside_expertise",
+            "travel_constraints",
+            "equipment",
+            "other",
+            "not_specified",
+        ]
+        | None
+    ) = None
+    rejection_note: str | None = Field(default=None, max_length=500)
+
+    @model_validator(mode="after")
+    def rejection_only(self):
+        if self.decision == "accept" and (
+            self.rejection_reason is not None or self.rejection_note is not None
+        ):
+            raise ValueError("Rejection details cannot accompany acceptance.")
+        if self.rejection_note is not None:
+            self.rejection_note = self.rejection_note.strip() or None
+        return self
 
 
 class OfferDecisionResponse(BaseModel):

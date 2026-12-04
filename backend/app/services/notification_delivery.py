@@ -139,7 +139,15 @@ def finish(
         session.rollback()
         return False
     # Do not persist provider-supplied free text or exception messages.
-    reason = None if result.success else "simulated_failure"
+    reason = (
+        None
+        if result.success
+        else (
+            "in_app_unavailable"
+            if item.channel == "in_app" and result.reason == "in_app_unavailable"
+            else "simulated_failure"
+        )
+    )
     state = (
         "delivered"
         if result.success
@@ -181,7 +189,7 @@ def finish(
     attempt.outcome = (
         "simulated_success"
         if result.success and item.channel != "in_app"
-        else ("delivered" if result.success else "simulated_failure")
+        else ("delivered" if result.success else reason)
     )
     attempt.failure_reason = reason
     attempt.finished_at = now
@@ -189,13 +197,16 @@ def finish(
     return True
 
 
-def recover_expired(session: Session, now: datetime | None = None) -> int:
+def recover_expired(
+    session: Session, now: datetime | None = None, *, channel: str | None = None
+) -> int:
     now = now or datetime.now(UTC)
     ids = list(
         session.scalars(
             select(NotificationDelivery.id).where(
                 NotificationDelivery.state == "processing",
                 NotificationDelivery.lease_expires_at <= now,
+                *([NotificationDelivery.channel == channel] if channel else []),
             )
         )
     )
@@ -256,3 +267,33 @@ def process_one(session: Session, delivery_id: UUID, adapter: DeliveryAdapter) -
     except Exception:  # noqa: BLE001 - contain adapter errors without leaking details
         result = DeliveryResult(False, "simulated_failure")
     return finish(session, delivery_id, token, result)
+
+
+def process_in_app(session: Session, delivery_id: UUID) -> bool:
+    """Record durable inbox availability, NOT browser receipt or user reading.
+
+    Uses the real persisted notification and refuses external-channel work. The
+    same lease fencing/attempt log used by the outbox remains authoritative.
+    """
+    from app.models import InAppNotification
+
+    item = session.get(NotificationDelivery, delivery_id)
+    if item is None or item.channel != "in_app":
+        return False
+    token = claim(session, delivery_id)
+    if token is None:
+        return False
+    available = (
+        session.scalar(
+            select(InAppNotification.id).where(
+                InAppNotification.id == item.notification_id
+            )
+        )
+        is not None
+    )
+    return finish(
+        session,
+        delivery_id,
+        token,
+        DeliveryResult(available, None if available else "in_app_unavailable"),
+    )

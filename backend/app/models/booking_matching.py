@@ -55,6 +55,7 @@ class BookingMatchOffer(Base):
             name="ck_booking_offer_state",
         ),
         CheckConstraint("attempt >= 1", name="ck_booking_offer_attempt"),
+        CheckConstraint("rejection_reason IS NULL OR rejection_reason IN ('schedule_conflict', 'outside_expertise', 'travel_constraints', 'equipment', 'other', 'not_specified')", name="ck_offer_rejection_reason"),
         Index("ix_booking_offer_inbox", "technician_user_id", "state", "expires_at"),
         Index("ix_booking_offer_round", "booking_id", "attempt", "state"),
     )
@@ -78,3 +79,6 @@ class BookingMatchOffer(Base):
     responded_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
+
+    rejection_reason: Mapped[str | None] = mapped_column(String(32))
+    rejection_note: Mapped[str | None] = mapped_column(String(500))

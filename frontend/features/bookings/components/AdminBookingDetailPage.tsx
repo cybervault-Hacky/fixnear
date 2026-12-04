@@ -1,6 +1,11 @@
 'use client';
+import { AdminLocationControls } from './AdminLocationControls';
 
-import { useEffect, useRef, useState } from 'react';
+import { TechnicianJobReports } from './TechnicianJobReports';
+
+import { useRealtimeRefresh } from '@/features/notifications/useRealtimeRefresh';
+
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import Link from 'next/link';
 import {
@@ -21,6 +26,9 @@ import { AdminShell } from '@/features/admin/components/AdminShell';
 import {
   BookingStatusPill,
   BookingTimeline,
+  CompletionPanel,
+  ProgressUpdatesList,
+  RescheduleHistoryList,
   formatBookingDate,
   formatPaise,
   formatWindow,
@@ -32,6 +40,7 @@ import {
 import {
   assignAdminBooking,
   cancelAdminBooking,
+  rescheduleAdminBooking,
   getAdminBooking,
   listEligibleTechnicians,
   newIdempotencyKey,
@@ -68,7 +77,27 @@ export function AdminBookingDetailPage({ bookingId }: AdminBookingDetailPageProp
   const assignKey = useRef<string | null>(null);
   const cancelKey = useRef<string | null>(null);
   const escalationKey = useRef<string | null>(null);
+  const rescheduleKey = useRef<string | null>(null);
   const visitKey = useRef<string | null>(null);
+
+  const refreshLiveBooking = useCallback(
+    async (isCurrent: () => boolean) => {
+      try {
+        const updated = await getAdminBooking(bookingId);
+        if (isCurrent()) {
+          setBooking(updated);
+          setLoadError('');
+        }
+      } catch (error) {
+        if (isCurrent()) {
+          setBooking(null);
+          setLoadError(messageForBookingError(error));
+        }
+      }
+    },
+    [bookingId],
+  );
+  const liveConnection = useRealtimeRefresh(refreshLiveBooking, !busy);
 
   useEffect(() => {
     setBooking(null);
@@ -103,7 +132,7 @@ export function AdminBookingDetailPage({ bookingId }: AdminBookingDetailPageProp
         );
         setEligibleTechnicians([]);
         setEligibleError('');
-        if (result.status === 'requested' || result.status === 'assigned') {
+        if (['requested', 'assigned', 'accepted', 'preparing'].includes(result.status)) {
           setEligibleLoading(true);
           void listEligibleTechnicians(bookingId)
             .then((technicians) => {
@@ -135,6 +164,37 @@ export function AdminBookingDetailPage({ bookingId }: AdminBookingDetailPageProp
   useEffect(() => {
     setLocalTimezone(Intl.DateTimeFormat().resolvedOptions().timeZone || 'device local time');
   }, []);
+
+  const reschedule = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    rescheduleKey.current ??= newIdempotencyKey();
+    setBusy(true);
+    setActionError('');
+    setFeedback('');
+    try {
+      const updated = await rescheduleAdminBooking(
+        bookingId,
+        {
+          preferred_date: String(data.get('date')),
+          preferred_start: String(data.get('start')),
+          preferred_end: String(data.get('end')),
+          timezone_name: booking?.timezone_name ?? 'Asia/Kolkata',
+          reason: String(data.get('reason')).trim(),
+        },
+        rescheduleKey.current,
+      );
+      rescheduleKey.current = null;
+      setBooking(updated);
+      form.reset();
+      setFeedback('Preferred window updated; the previous window remains in history.');
+    } catch (error) {
+      setActionError(messageForBookingError(error));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const assign = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -273,6 +333,7 @@ export function AdminBookingDetailPage({ bookingId }: AdminBookingDetailPageProp
   if (loading) {
     return (
       <AdminShell>
+        <h1 className="sr-only">Booking details</h1>
         <LoadingNotice label="Loading private booking and audit data…" />
       </AdminShell>
     );
@@ -309,10 +370,11 @@ export function AdminBookingDetailPage({ bookingId }: AdminBookingDetailPageProp
     );
   }
 
-  const canAssign = booking.status === 'requested' || booking.status === 'assigned';
+  const canAssign = ['requested', 'assigned', 'accepted', 'preparing'].includes(booking.status);
   const canCancel = booking.status !== 'completed' && booking.status !== 'cancelled';
   const canUpdateVisit = [
     'accepted',
+    'preparing',
     'inspection_pending',
     'quote_pending',
     'quote_rejected',
@@ -364,7 +426,7 @@ export function AdminBookingDetailPage({ bookingId }: AdminBookingDetailPageProp
           <div className="flex flex-wrap items-center gap-2">
             <BookingStatusPill status={booking.status} />
             <span
-              className={`rounded-full px-3 py-1 text-xs font-semibold ${booking.escalation_status === 'escalated' ? 'bg-[#fff3f1] text-[#8d3028]' : 'bg-[#f1f3f5] text-midnight/60'}`}
+              className={`rounded-full px-3 py-1 text-xs font-semibold ${booking.escalation_status === 'escalated' ? 'bg-[#fff3f1] text-[#8d3028]' : 'bg-[#f1f3f5] text-midnight/75'}`}
             >
               Escalation · {booking.escalation_status}
             </span>
@@ -769,12 +831,79 @@ export function AdminBookingDetailPage({ bookingId }: AdminBookingDetailPageProp
         ) : null}
 
         <DashboardCard
+          title="Completion and progress"
+          description="Customer confirmation and unresolved issues remain separate from technician completion."
+          icon={ClipboardList}
+        >
+          {booking.completion ? (
+            <CompletionPanel completion={booking.completion} reviewer="admin" />
+          ) : (
+            <p className="text-sm text-muted">Completion has not been submitted.</p>
+          )}
+          <ProgressUpdatesList updates={booking.progress_updates} />
+          {booking.cancelled_at ? (
+            <p className="text-sm text-muted">
+              Cancelled by {booking.cancelled_by_role ?? 'unknown role'} ·{' '}
+              {booking.cancelled_by_user_id ?? 'unavailable actor'} · {booking.cancelled_at}
+            </p>
+          ) : null}
+        </DashboardCard>
+        <DashboardCard
+          title="Reschedule history"
+          description={`Preferred windows use ${booking.timezone_name}. Server eligibility and conflict checks apply.`}
+          icon={CalendarDays}
+        >
+          {!['in_progress', 'completed', 'cancelled'].includes(booking.status) ? (
+            <form
+              onSubmit={reschedule}
+              onChange={() => {
+                rescheduleKey.current = null;
+              }}
+              className="grid gap-3 sm:grid-cols-2"
+            >
+              <label className="grid gap-1 text-sm">
+                New date
+                <input required type="date" name="date" className="rounded-lg border p-3" />
+              </label>
+              <label className="grid gap-1 text-sm">
+                Start time
+                <input required type="time" name="start" className="rounded-lg border p-3" />
+              </label>
+              <label className="grid gap-1 text-sm">
+                End time
+                <input required type="time" name="end" className="rounded-lg border p-3" />
+              </label>
+              <label className="grid gap-1 text-sm">
+                Reason
+                <textarea
+                  required
+                  minLength={5}
+                  maxLength={1000}
+                  name="reason"
+                  className="rounded-lg border p-3"
+                />
+              </label>
+              <button
+                disabled={busy}
+                className="min-h-11 rounded-xl bg-midnight px-4 py-3 text-white"
+              >
+                {busy ? 'Saving…' : 'Reschedule preferred window'}
+              </button>
+            </form>
+          ) : null}
+          <RescheduleHistoryList reschedules={booking.reschedules} />
+        </DashboardCard>
+
+        <DashboardCard
           title="Ordered audit history"
           description="The sequence is assigned by the booking record and includes sensitive administrative events for authorized admins."
           icon={CalendarDays}
         >
           <BookingOperationsTools bookingId={bookingId} />
           <BookingMedia bookingId={bookingId} />
+          <p className="text-sm text-midnight/65">{liveConnection}</p>
+          <AdminLocationControls bookingId={bookingId} />
+          <TechnicianJobReports bookingId={bookingId} admin />
           <BookingTimeline events={booking.events} showActors />
         </DashboardCard>
       </div>

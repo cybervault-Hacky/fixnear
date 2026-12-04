@@ -1,0 +1,39 @@
+
+Running 6 tests using 1 worker
+
+  ✘  1 e2e/phase12-technician-jobs.spec.ts:100:3 › Phase12 real operational requests review reschedule reassignment privacy and axe 320 (1.1m)
+  -  2 e2e/phase12-technician-jobs.spec.ts:100:3 › Phase12 real operational requests review reschedule reassignment privacy and axe 390
+  -  3 e2e/phase12-technician-jobs.spec.ts:100:3 › Phase12 real operational requests review reschedule reassignment privacy and axe 768
+  -  4 e2e/phase12-technician-jobs.spec.ts:100:3 › Phase12 real operational requests review reschedule reassignment privacy and axe 1440
+  -  5 e2e/phase12-technician-jobs.spec.ts:264:1 › Phase12 structured invitation rejection history idempotency and notification privacy
+  -  6 e2e/phase12-technician-jobs.spec.ts:318:1 › Phase12 expired invitation cannot be accepted through BFF and history stays private
+
+
+  1) e2e/phase12-technician-jobs.spec.ts:100:3 › Phase12 real operational requests review reschedule reassignment privacy and axe 320 
+
+    Error: expect(received).toBeNull()
+
+    Received: undefined
+
+      130 |       ).toBe(200);
+      131 |       const hidden = await api(tech.page, `technician/bookings/${bid}`);
+    > 132 |       expect(hidden.body.address).toBeNull();
+          |                                   ^
+      133 |       expect(JSON.stringify(hidden.body)).not.toContain('Disposable Acceptance Road');
+      134 |       await tech.page.goto(`/technician/bookings/${bid}`);
+      135 |       await tech.page.getByRole('button', { name: 'Accept assignment', exact: true }).click();
+        at /home/user/fixnear/frontend/e2e/phase12-technician-jobs.spec.ts:132:35
+
+    Error Context: ../../../../tmp/fixnear-phase13-closure/results-acceptance/phase12-technician-jobs-Ph-88fac-ignment-privacy-and-axe-320/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/fixnear-phase13-closure/results-acceptance/phase12-technician-jobs-Ph-88fac-ignment-privacy-and-axe-320/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/fixnear-phase13-closure/results-acceptance/phase12-technician-jobs-Ph-88fac-ignment-privacy-and-axe-320/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    e2e/phase12-technician-jobs.spec.ts:100:3 › Phase12 real operational requests review reschedule reassignment privacy and axe 320 
+  5 did not run

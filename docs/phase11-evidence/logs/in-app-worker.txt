@@ -1,0 +1,1 @@
+Verified 100 persisted in-app inbox records; no external delivery attempted.

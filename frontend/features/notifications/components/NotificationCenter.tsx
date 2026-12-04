@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRealtimeRefresh } from '../useRealtimeRefresh';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/Feedback';
 import { Toast } from '@/components/ui/Toast';
 import { Badge } from '@/components/ui/Badge';
@@ -40,27 +41,31 @@ export function NotificationCenter() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [confirmation, setConfirmation] = useState('');
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError('');
-    try {
-      const query = new URLSearchParams({ limit: '25', offset: String(offset) });
-      if (category !== 'all') query.set('category', category);
-      const [list, preferences] = await Promise.all([
-        apiRequest<Page>(`notifications?${query}`),
-        apiRequest<Preferences>('notifications/preferences'),
-      ]);
-      setPage(list);
-      setPrefs(preferences);
-    } catch {
-      setError('Notifications could not be loaded. Please retry.');
-    } finally {
-      setLoading(false);
-    }
-  }, [category, offset]);
+  const load = useCallback(
+    async (background = false) => {
+      if (!background) setLoading(true);
+      setError('');
+      try {
+        const query = new URLSearchParams({ limit: '25', offset: String(offset) });
+        if (category !== 'all') query.set('category', category);
+        const [list, preferences] = await Promise.all([
+          apiRequest<Page>(`notifications?${query}`),
+          apiRequest<Preferences>('notifications/preferences'),
+        ]);
+        setPage(list);
+        setPrefs(preferences);
+      } catch {
+        setError('Notifications could not be loaded. Please retry.');
+      } finally {
+        setLoading(false);
+      }
+    },
+    [category, offset],
+  );
   useEffect(() => {
     void load();
   }, [load]);
+  const connection = useRealtimeRefresh(() => load(true), !busy);
   const run = async (operation: () => Promise<unknown>) => {
     setBusy(true);
     setError('');
@@ -89,6 +94,7 @@ export function NotificationCenter() {
           enabled.
         </p>
       </header>
+      <p className="text-sm text-midnight/65">{connection}</p>
       <Toast message={confirmation} onDismiss={() => setConfirmation('')} />
       {error && <ErrorState message={error} onRetry={() => void load()} />}
       {loading && <LoadingState label="Loading notifications…" />}
@@ -151,12 +157,15 @@ export function NotificationCenter() {
                 <p className="text-sm">{item.message}</p>
                 <p className="text-xs text-muted">{new Date(item.created_at).toLocaleString()}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  {(/^\/(?:bookings|technician\/bookings)\/[0-9a-f-]{36}$/i.test(
+                  {(/^\/(?:bookings|technician\/bookings|admin\/bookings)\/[0-9a-f-]{36}$/i.test(
                     item.action_path,
                   ) ||
-                    ['/dashboard/support', '/dashboard/claims', '/dashboard/warranties'].includes(
-                      item.action_path,
-                    )) && (
+                    [
+                      '/technician/bookings',
+                      '/dashboard/support',
+                      '/dashboard/claims',
+                      '/dashboard/warranties',
+                    ].includes(item.action_path)) && (
                     <Link
                       className={`${buttonBase} ${buttonSizes.small} ${buttonVariants.secondary}`}
                       href={item.action_path}

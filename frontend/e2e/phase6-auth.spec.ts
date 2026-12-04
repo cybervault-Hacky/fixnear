@@ -64,7 +64,7 @@ test('unconfigured provider never reports login or recovery success', async ({ b
   );
   const context = await browser.newContext({
     baseURL: 'https://localhost:3443',
-    ignoreHTTPSErrors: true,
+    ignoreHTTPSErrors: false,
   });
   const page = await context.newPage();
   try {
@@ -99,10 +99,10 @@ for (const role of ['customer', 'technician']) {
     const tokens = JSON.parse(
       readFileSync(process.env.FIXNEAR_PHASE6_TOKEN_FILE!, 'utf8'),
     ) as Record<string, string>;
-    // Trust exemption is confined to this local self-signed test context, not app configuration.
+    // Local certificate is trusted by the disposable environment; TLS validation stays enabled.
     const context = await browser.newContext({
       baseURL: 'https://localhost:3443',
-      ignoreHTTPSErrors: true,
+      ignoreHTTPSErrors: false,
     });
     const token = tokens[`logout_${role}`];
     await context.addCookies([
