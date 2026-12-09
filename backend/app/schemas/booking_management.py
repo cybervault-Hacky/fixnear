@@ -7,6 +7,12 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.schemas.booking_pricing import (
+    BookingInvoiceResponse,
+    QuoteLineSource,
+    QuoteLineTypeDisplay,
+)
+
 BookingStatus = Literal[
     "requested",
     "assigned",
@@ -295,6 +301,25 @@ class QuoteLineItemInput(BaseModel):
     description: Annotated[str, Field(min_length=1, max_length=240)]
     quantity: Annotated[int, Field(ge=1, le=10_000)] = 1
     unit_amount_paise: Annotated[int, Field(ge=0, le=10_000_000_000)]
+    # Phase15 seller disclosures; recorded only for technician-supplied parts.
+    # The seller identity itself is always set server-side to the responsible
+    # technician and is never accepted from the client.
+    warranty_note: Annotated[str, Field(min_length=1, max_length=240)] | None = None
+    return_note: Annotated[str, Field(min_length=1, max_length=240)] | None = None
+    availability_note: Annotated[str, Field(min_length=1, max_length=240)] | None = None
+
+    @model_validator(mode="after")
+    def validate_seller_disclosures(self):
+        if self.line_type != "part" and (
+            self.warranty_note is not None
+            or self.return_note is not None
+            or self.availability_note is not None
+        ):
+            raise ValueError(
+                "Warranty, return, and availability disclosures are recorded "
+                "only for technician-supplied parts lines."
+            )
+        return self
 
 
 class BookingQuoteCreateRequest(BaseModel):
@@ -303,6 +328,9 @@ class BookingQuoteCreateRequest(BaseModel):
     items: Annotated[list[QuoteLineItemInput], Field(min_length=1, max_length=40)]
     expires_at: datetime
     technician_notes: Annotated[str, Field(max_length=2000)] | None = None
+    # Phase15: required by the service whenever this replaces an existing
+    # quote version, so every price change carries a recorded reason.
+    revision_reason: Annotated[str, Field(min_length=10, max_length=1000)] | None = None
 
     @model_validator(mode="after")
     def validate_quote(self):
@@ -317,6 +345,11 @@ class BookingQuoteCreateRequest(BaseModel):
         total = sum(item.quantity * item.unit_amount_paise for item in self.items)
         if total > 1_000_000_000_000:
             raise ValueError("The calculated quotation exceeds the supported amount.")
+        if (
+            self.revision_reason is not None
+            and len(self.revision_reason.strip()) < 10
+        ):
+            raise ValueError("A revision reason needs at least 10 characters.")
         return self
 
 
@@ -358,11 +391,17 @@ class BookingEventResponse(BaseModel):
 class BookingQuoteLineItemResponse(BaseModel):
     id: UUID
     position: int
-    line_type: QuoteLineType
+    line_type: QuoteLineTypeDisplay
+    line_source: QuoteLineSource
     description: str
     quantity: int
     unit_amount_paise: int
     line_total_paise: int
+    seller_user_id: UUID | None = None
+    seller_name: str | None = None
+    warranty_note: str | None = None
+    return_note: str | None = None
+    availability_note: str | None = None
 
 
 class BookingQuoteResponse(BaseModel):
@@ -373,6 +412,7 @@ class BookingQuoteResponse(BaseModel):
     currency: str
     total_paise: int
     technician_notes: str | None
+    revision_reason: str | None = None
     issued_at: datetime
     expires_at: datetime
     is_expired: bool
@@ -547,6 +587,7 @@ class BookingDetailResponse(BookingSummaryResponse):
     escalation_reason: str | None
     visit: BookingVisitResponse | None
     quotes: list[BookingQuoteResponse]
+    invoices: list[BookingInvoiceResponse] = []
     events: list[BookingEventResponse]
     completion: BookingCompletionResponse | None = None
     progress_updates: list[BookingProgressResponse] = []

@@ -1,0 +1,24 @@
+# Frontend production build — 2026-12-04T21:21:47Z
+
+$ FIXNEAR_ALLOWED_HOSTS=localhost:3000,127.0.0.1:3000 NEXT_TELEMETRY_DISABLED=1 npm run build
+✓ Running next.config.ts took 25ms
+✓ Compiled successfully in 355ms
+✓ Generating static pages using 1 worker (62/62) in 901ms
+├ ○ /admin
+├ ○ /admin/audit
+├ ○ /admin/bookings
+├ ƒ /admin/bookings/[bookingId]
+├ ○ /admin/communication-reports
+├ ○ /admin/customers
+├ ○ /admin/homepassport
+├ ○ /admin/invoices
+├ ○ /admin/notification-deliveries
+├ ○ /admin/notifications
+├ ○ /admin/operations
+├ ○ /admin/pricing
+├ ○ /admin/reviews
+├ ○ /admin/service-catalog
+├ ○ /admin/support
+├ ○ /admin/technician-job-management
+├ ○ /admin/technicians
+build exit: 0

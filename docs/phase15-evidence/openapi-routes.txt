@@ -1,0 +1,16 @@
+# Phase15 OpenAPI route registration — 2026-12-04T21:22:46Z
+
+# Probe: app.openapi() from app.main (fastapi 0.165 lazily wraps included routers, so the schema is authoritative)
+
+POST   /api/v1/admin/bookings/{booking_id}/invoice
+GET    /api/v1/admin/bookings/{booking_id}/price-breakdown
+GET    /api/v1/admin/invoices
+GET    /api/v1/admin/invoices/{invoice_id}
+POST   /api/v1/admin/invoices/{invoice_id}/credit-notes
+GET    /api/v1/admin/pricing/overview
+POST   /api/v1/admin/pricing/rules/{rule_key}
+POST   /api/v1/admin/pricing/service-base-prices/{service_id}
+GET    /api/v1/customer/bookings/{booking_id}/price-breakdown
+GET    /api/v1/technician/bookings/{booking_id}/price-breakdown
+
+Total Phase 15 route operations: 10

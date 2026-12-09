@@ -1,0 +1,4 @@
+# Frontend TypeScript check — 2026-12-04T21:21:38Z
+
+$ npx tsc --noEmit
+tsc exit: 0

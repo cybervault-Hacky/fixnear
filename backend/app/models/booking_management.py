@@ -310,6 +310,11 @@ class BookingQuote(Base):
         ForeignKey("app_users.id", ondelete="RESTRICT"),
         nullable=False,
     )
+    # Phase15: every revision of an existing quotation must record why. The
+    # first version of a quote does not require a revision reason.
+    revision_reason: Mapped[str | None] = mapped_column(
+        String(1000), nullable=True
+    )
     decision_by_user_id: Mapped[UUID | None] = mapped_column(
         Uuid(as_uuid=True),
         ForeignKey("app_users.id", ondelete="SET NULL"),
@@ -329,13 +334,24 @@ class BookingQuote(Base):
 
 
 class BookingQuoteLineItem(Base):
-    """Immutable, explicitly-priced line in one quote version; amounts use paise."""
+    """Immutable, explicitly-priced line in one quote version; amounts use paise.
+
+    Phase15: lines record who authored them (``line_source``). Technician lines
+    carry optional seller disclosures for technician-supplied parts; platform
+    lines (platform fee, reserved discount/credit categories) are created only
+    by the server from audited pricing rules and never by a technician.
+    """
 
     __tablename__ = "booking_quote_line_items"
     __table_args__ = (
         CheckConstraint(
-            "line_type IN ('inspection', 'labour', 'part', 'additional_fee', 'tax')",
+            "line_type IN ('inspection', 'labour', 'part', 'additional_fee', 'tax', "
+            "'platform_fee', 'discount', 'wallet_credit')",
             name="ck_booking_quote_line_items_type",
+        ),
+        CheckConstraint(
+            "line_source IN ('technician', 'platform')",
+            name="ck_booking_quote_line_items_source",
         ),
         CheckConstraint(
             "quantity BETWEEN 1 AND 10000", name="ck_booking_quote_line_items_quantity"
@@ -347,6 +363,11 @@ class BookingQuoteLineItem(Base):
         CheckConstraint(
             "line_total_paise >= 0",
             name="ck_booking_quote_line_items_total_nonnegative",
+        ),
+        CheckConstraint(
+            "(line_type = 'part' AND seller_user_id IS NOT NULL) OR "
+            "(line_type <> 'part' AND seller_user_id IS NULL)",
+            name="ck_booking_quote_line_items_seller_scope",
         ),
         Index("ix_booking_quote_line_items_quote_position", "quote_id", "position"),
     )
@@ -361,10 +382,22 @@ class BookingQuoteLineItem(Base):
     )
     position: Mapped[int] = mapped_column(Integer, nullable=False)
     line_type: Mapped[str] = mapped_column(String(24), nullable=False)
+    line_source: Mapped[str] = mapped_column(
+        String(16), nullable=False, default="technician", server_default=text("'technician'")
+    )
     description: Mapped[str] = mapped_column(String(240), nullable=False)
     quantity: Mapped[int] = mapped_column(Integer, nullable=False)
     unit_amount_paise: Mapped[int] = mapped_column(BigInteger, nullable=False)
     line_total_paise: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    # Phase15 seller disclosures; only technician-supplied part lines carry them.
+    seller_user_id: Mapped[UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("app_users.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    warranty_note: Mapped[str | None] = mapped_column(String(240), nullable=True)
+    return_note: Mapped[str | None] = mapped_column(String(240), nullable=True)
+    availability_note: Mapped[str | None] = mapped_column(String(240), nullable=True)
 
     quote: Mapped[BookingQuote] = relationship(back_populates="line_items")
 

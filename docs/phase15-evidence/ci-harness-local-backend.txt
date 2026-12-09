@@ -1,0 +1,44 @@
+........................................................................ [ 12%]
+........................................................................ [ 25%]
+........................................................................ [ 37%]
+........................ssss..........................................ss [ 50%]
+....................ss......................sss...............ssssssssss [ 62%]
+sssssssssssssss......................................................... [ 75%]
+........................................................................ [ 87%]
+.......................................................................  [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.11/site-packages/fastapi/testclient.py:1
+  /home/user/fixnear/backend/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_phase11_postgresql.py:25: Disposable Unix-socket FIXNEAR_TEST_POSTGRES_URL required
+SKIPPED [1] tests/test_phase11_postgresql.py:96: Disposable Unix-socket FIXNEAR_TEST_POSTGRES_URL required
+SKIPPED [1] tests/test_phase12_postgresql.py:36: Disposable Unix-socket FIXNEAR_TEST_POSTGRES_URL required
+SKIPPED [1] tests/test_phase12_postgresql.py:110: Disposable Unix-socket FIXNEAR_TEST_POSTGRES_URL required
+SKIPPED [1] tests/test_phase14_postgresql.py:26: Disposable Unix-socket FIXNEAR_TEST_POSTGRES_URL required
+SKIPPED [1] tests/test_phase14_postgresql.py:70: Disposable Unix-socket FIXNEAR_TEST_POSTGRES_URL required
+SKIPPED [2] tests/test_phase7_postgresql.py:32: Disposable Unix-socket FIXNEAR_TEST_POSTGRES_URL required
+SKIPPED [2] tests/test_phase8_postgresql.py:33: Disposable Unix-socket FIXNEAR_TEST_POSTGRES_URL required
+SKIPPED [1] tests/test_phase8_postgresql.py:145: Disposable Unix-socket FIXNEAR_TEST_POSTGRES_URL required
+SKIPPED [1] tests/test_phase9_postgresql.py:17: Disposable Unix-socket FIXNEAR_TEST_POSTGRES_URL required
+SKIPPED [1] tests/test_postgresql_backup_restore.py:89: Disposable PostgreSQL URL and pg_dump/pg_restore directory required
+SKIPPED [7] tests/test_postgresql_migrations.py:119: Disposable Unix-socket FIXNEAR_TEST_POSTGRES_URL required
+SKIPPED [1] tests/test_postgresql_migrations.py:235: Disposable Unix-socket FIXNEAR_TEST_POSTGRES_URL required
+SKIPPED [1] tests/test_postgresql_migrations.py:272: Disposable Unix-socket FIXNEAR_TEST_POSTGRES_URL required
+SKIPPED [1] tests/test_postgresql_migrations.py:284: Disposable Unix-socket FIXNEAR_TEST_POSTGRES_URL required
+SKIPPED [1] tests/test_postgresql_migrations.py:333: Disposable Unix-socket FIXNEAR_TEST_POSTGRES_URL required
+SKIPPED [1] tests/test_postgresql_migrations.py:378: Disposable Unix-socket FIXNEAR_TEST_POSTGRES_URL required
+SKIPPED [1] tests/test_postgresql_migrations.py:384: Disposable Unix-socket FIXNEAR_TEST_POSTGRES_URL required
+SKIPPED [1] tests/test_postgresql_migrations.py:390: Disposable Unix-socket FIXNEAR_TEST_POSTGRES_URL required
+SKIPPED [1] tests/test_postgresql_migrations.py:431: Disposable Unix-socket FIXNEAR_TEST_POSTGRES_URL required
+SKIPPED [1] tests/test_postgresql_migrations.py:457: Disposable Unix-socket FIXNEAR_TEST_POSTGRES_URL required
+SKIPPED [1] tests/test_postgresql_migrations.py:523: Disposable Unix-socket FIXNEAR_TEST_POSTGRES_URL required
+SKIPPED [1] tests/test_postgresql_migrations.py:550: Disposable Unix-socket FIXNEAR_TEST_POSTGRES_URL required
+SKIPPED [1] tests/test_postgresql_migrations.py:579: Disposable Unix-socket FIXNEAR_TEST_POSTGRES_URL required
+SKIPPED [1] tests/test_postgresql_readiness.py:103: Set FIXNEAR_TEST_POSTGRES_URL for disposable Unix-socket PostgreSQL
+SKIPPED [1] tests/test_postgresql_readiness.py:136: Set FIXNEAR_TEST_POSTGRES_URL for disposable Unix-socket PostgreSQL
+SKIPPED [1] tests/test_postgresql_readiness.py:193: Set FIXNEAR_TEST_POSTGRES_URL for disposable Unix-socket PostgreSQL
+SKIPPED [1] tests/test_postgresql_readiness.py:217: Set FIXNEAR_TEST_POSTGRES_URL for disposable Unix-socket PostgreSQL
+539 passed, 36 skipped, 1 warning in 129.38s (0:02:09)

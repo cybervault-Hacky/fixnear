@@ -1,0 +1,8 @@
+# Frontend ESLint — 2026-12-04T21:21:38Z
+
+$ npm run lint
+
+> @fixnear/frontend@0.1.0 lint
+> eslint .
+
+eslint exit: 0

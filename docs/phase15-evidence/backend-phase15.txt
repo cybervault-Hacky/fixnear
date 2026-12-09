@@ -1,0 +1,19 @@
+# Phase15 PriceLock test run — 2026-12-04T21:23:47Z
+# Host: Linux 6.1.158+ x86_64 · Python: Python 3.11.2 · TZ=UTC
+
+tests/test_phase15_pricelock.py::test_breakdown_itemizes_estimates_and_confirmed_quotes PASSED [  6%]
+tests/test_phase15_pricelock.py::test_base_price_changes_are_admin_only_audited_estimates PASSED [ 13%]
+tests/test_phase15_pricelock.py::test_quote_revision_requires_reason_and_preserves_history PASSED [ 20%]
+tests/test_phase15_pricelock.py::test_accepted_quote_is_immutable_and_reacceptance_conflicts PASSED [ 26%]
+tests/test_phase15_pricelock.py::test_parts_lines_record_seller_identity_and_disclosures PASSED [ 33%]
+tests/test_phase15_pricelock.py::test_non_part_lines_reject_seller_data_and_platform_types PASSED [ 40%]
+tests/test_phase15_pricelock.py::test_platform_fee_policy_is_audited_and_applies_to_new_quotes_only PASSED [ 46%]
+tests/test_phase15_pricelock.py::test_discount_rule_is_reserved_and_cannot_be_activated PASSED [ 53%]
+tests/test_phase15_pricelock.py::test_tax_policy_requires_recorded_legal_basis_and_applies_configured_rate PASSED [ 60%]
+tests/test_phase15_pricelock.py::test_invoice_requires_accepted_quote_and_reconciles_with_it PASSED [ 66%]
+tests/test_phase15_pricelock.py::test_credit_note_workflow_corrects_without_editing_the_invoice PASSED [ 73%]
+tests/test_phase15_pricelock.py::test_additional_work_gets_its_own_invoice_and_history_survives PASSED [ 80%]
+tests/test_phase15_pricelock.py::test_admin_pricing_and_invoice_oversight_are_scoped PASSED [ 86%]
+tests/test_phase15_pricelock.py::test_cancelled_bookings_are_never_invoiced PASSED [ 93%]
+tests/test_phase15_pricelock.py::test_breakdown_before_any_quote_is_estimate_only PASSED [100%]
+======================== 15 passed, 1 warning in 3.26s =========================

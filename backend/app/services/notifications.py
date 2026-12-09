@@ -161,6 +161,19 @@ COPY = {
         "The customer declined the quote.",
         "technician",
     ),
+    # Phase15 invoice lifecycle events reuse the booking-event notification path.
+    "invoice.issued": (
+        "quote",
+        "Invoice issued",
+        "An invoice was issued for this booking from the accepted quote.",
+        "both",
+    ),
+    "invoice.credit_noted": (
+        "quote",
+        "Invoice credit note",
+        "A correction credit note was recorded against this booking's invoice.",
+        "both",
+    ),
 }
 # Matching uses the same committed event as the source for invitation recipients.
 COPY.update(

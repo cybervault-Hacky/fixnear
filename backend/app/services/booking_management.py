@@ -1496,8 +1496,40 @@ def create_booking_quote(
             "A quotation can be created after inspection and revised only before work begins.",
         )
 
+    latest_version = (
+        session.scalar(
+            select(func.max(BookingQuote.version)).where(
+                BookingQuote.booking_id == booking.id
+            )
+        )
+        or 0
+    )
+    revision_reason = (
+        request.revision_reason.strip() if request.revision_reason else None
+    )
+    if latest_version and (revision_reason is None or len(revision_reason) < 10):
+        # Phase15: every revision of an existing quotation must carry a
+        # recorded reason; the audit event and quote row keep it permanently.
+        raise _error(
+            "quote_revision_reason_required",
+            "Revising an existing quotation requires a reason of at least 10 "
+            "characters so the customer and auditors can see why the price "
+            "changed.",
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+        )
+
     items_total = sum(item.quantity * item.unit_amount_paise for item in request.items)
-    if items_total > MAX_QUOTE_TOTAL_PAISE:
+
+    # Phase15: platform-managed lines come only from enabled, audited pricing
+    # rules; technicians can never author them. Phase 15 emits no discount or
+    # wallet-credit lines (reserved Phase 49 decision).
+    from app.services import pricing as pricing_service
+
+    platform_lines = pricing_service.configured_platform_lines(
+        session, technician_total_paise=items_total
+    )
+    platform_total = sum(line["line_total_paise"] for line in platform_lines)
+    if items_total + platform_total > MAX_QUOTE_TOTAL_PAISE:
         raise _error(
             "quote_total_too_large",
             "The quotation exceeds the supported amount.",
@@ -1510,14 +1542,6 @@ def create_booking_quote(
             BookingQuote.is_current.is_(True),
         )
     )
-    latest_version = (
-        session.scalar(
-            select(func.max(BookingQuote.version)).where(
-                BookingQuote.booking_id == booking.id
-            )
-        )
-        or 0
-    )
     if current_quote is not None:
         if current_quote.status == "pending" and _utc(
             current_quote.expires_at
@@ -1527,6 +1551,14 @@ def create_booking_quote(
             current_quote.status = "superseded"
         current_quote.is_current = False
 
+    # Technician-supplied parts always name their seller. A technician quotes
+    # as themselves; an admin-issued quote names the responsible assigned
+    # technician, because FixNear never sells parts.
+    if "technician" in actor_roles and booking.assigned_technician_user_id == actor.id:
+        parts_seller_user_id = actor.id
+    else:
+        parts_seller_user_id = booking.assigned_technician_user_id or actor.id
+
     quote = BookingQuote(
         id=uuid4(),
         booking_id=booking.id,
@@ -1534,8 +1566,9 @@ def create_booking_quote(
         status="pending",
         is_current=True,
         currency="INR",
-        total_paise=items_total,
+        total_paise=items_total + platform_total,
         technician_notes=request.technician_notes,
+        revision_reason=revision_reason,
         expires_at=request.expires_at,
         created_by_user_id=actor.id,
     )
@@ -1543,12 +1576,34 @@ def create_booking_quote(
         BookingQuoteLineItem(
             position=position,
             line_type=item.line_type,
+            line_source="technician",
             description=item.description,
             quantity=item.quantity,
             unit_amount_paise=item.unit_amount_paise,
             line_total_paise=item.quantity * item.unit_amount_paise,
+            seller_user_id=(
+                parts_seller_user_id if item.line_type == "part" else None
+            ),
+            warranty_note=(
+                item.warranty_note if item.line_type == "part" else None
+            ),
+            return_note=item.return_note if item.line_type == "part" else None,
+            availability_note=(
+                item.availability_note if item.line_type == "part" else None
+            ),
         )
         for position, item in enumerate(request.items)
+    ] + [
+        BookingQuoteLineItem(
+            position=len(request.items) + offset,
+            line_type=line["line_type"],
+            line_source="platform",
+            description=line["description"],
+            quantity=line["quantity"],
+            unit_amount_paise=line["unit_amount_paise"],
+            line_total_paise=line["line_total_paise"],
+        )
+        for offset, line in enumerate(platform_lines)
     ]
     session.add(quote)
     session.flush()
@@ -1562,6 +1617,9 @@ def create_booking_quote(
         reference_id=quote.id,
         from_status=old_status if old_status != "quote_pending" else None,
         to_status="quote_pending" if old_status != "quote_pending" else None,
+        note=(
+            f"Revision reason: {revision_reason}" if latest_version and revision_reason else None
+        ),
     )
     return quote.id
 
@@ -1637,8 +1695,18 @@ def _check_access(
         raise _not_found()
 
 
-def _quote_payload(quote: BookingQuote) -> dict[str, Any]:
+def _quote_payload(
+    quote: BookingQuote, session: Session | None = None
+) -> dict[str, Any]:
     expired = quote.status == "pending" and _utc(quote.expires_at) <= datetime.now(UTC)
+    seller_names: dict[UUID, str | None] = {}
+    if session is not None:
+        for item in quote.line_items:
+            if item.seller_user_id is not None and item.seller_user_id not in seller_names:
+                profile = session.get(TechnicianProfile, item.seller_user_id)
+                seller_names[item.seller_user_id] = (
+                    profile.display_name if profile else None
+                )
     return {
         "id": quote.id,
         "version": quote.version,
@@ -1647,6 +1715,7 @@ def _quote_payload(quote: BookingQuote) -> dict[str, Any]:
         "currency": quote.currency,
         "total_paise": quote.total_paise,
         "technician_notes": quote.technician_notes,
+        "revision_reason": quote.revision_reason,
         "issued_at": quote.issued_at,
         "expires_at": quote.expires_at,
         "is_expired": expired,
@@ -1659,10 +1728,20 @@ def _quote_payload(quote: BookingQuote) -> dict[str, Any]:
                 "id": item.id,
                 "position": item.position,
                 "line_type": item.line_type,
+                "line_source": item.line_source,
                 "description": item.description,
                 "quantity": item.quantity,
                 "unit_amount_paise": item.unit_amount_paise,
                 "line_total_paise": item.line_total_paise,
+                "seller_user_id": item.seller_user_id,
+                "seller_name": (
+                    seller_names.get(item.seller_user_id)
+                    if item.seller_user_id is not None
+                    else None
+                ),
+                "warranty_note": item.warranty_note,
+                "return_note": item.return_note,
+                "availability_note": item.availability_note,
             }
             for item in quote.line_items
         ],
@@ -1687,7 +1766,7 @@ def _summary_payload(
         assigned_name = profile.display_name if profile else None
     quote_status = None
     if quote:
-        quote_status = _quote_payload(quote)["status"]
+        quote_status = _quote_payload(quote, session)["status"]
     return {
         "id": booking.id,
         "booking_reference": f"FN-{str(booking.id).upper()}",
@@ -1922,6 +2001,9 @@ def read_booking_detail(
             ApplianceServiceHistory.booking_id == booking.id
         )
     )
+    # Local import breaks the booking_invoices -> booking_management cycle.
+    from app.services.booking_invoices import booking_invoice_payloads
+
     return {
         **_summary_payload(
             session,
@@ -1961,7 +2043,11 @@ def read_booking_detail(
         "cancelled_by_role": booking.cancelled_by_role,
         "escalation_reason": booking.escalation_reason if viewer == "admin" else None,
         "visit": _visit_payload(visit) if can_view_exact_location else None,
-        "quotes": [] if pre_acceptance else [_quote_payload(quote) for quote in quotes],
+        "quotes": [] if pre_acceptance else [_quote_payload(quote, session) for quote in quotes],
+        # Phase15 invoices are authorized through this same participant check.
+        "invoices": (
+            [] if pre_acceptance else booking_invoice_payloads(session, booking.id)
+        ),
         "completion": completion,
         "progress_updates": [] if pre_acceptance else progress_updates,
         "reschedules": [] if pre_acceptance else reschedules,

@@ -28,10 +28,15 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
   ],
-  webServer: {
-    command: `npm run dev -- --hostname 0.0.0.0 --port ${port}`,
-    url: baseURL,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  // The isolated Phase 15 runner starts a production BFF behind verified TLS
+  // itself; do not launch a second HTTP development server over port 3000.
+  webServer:
+    process.env.FIXNEAR_E2E_PHASE15 === '1'
+      ? undefined
+      : {
+          command: `npm run dev -- --hostname 0.0.0.0 --port ${port}`,
+          url: baseURL,
+          reuseExistingServer: !process.env.CI,
+          timeout: 120_000,
+        },
 });

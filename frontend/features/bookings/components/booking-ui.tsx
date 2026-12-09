@@ -249,6 +249,12 @@ export function PriceLockQuoteCard({
           {quote.technician_notes}
         </p>
       ) : null}
+      {quote.revision_reason ? (
+        <p className="mt-3 rounded-xl border border-midnight/10 bg-white p-3 text-xs leading-5 text-midnight/70">
+          <span className="font-semibold text-midnight">Revision reason: </span>
+          {quote.revision_reason}
+        </p>
+      ) : null}
       <div className="mt-4 grid gap-2">
         {quote.line_items.map((item) => (
           <div

@@ -1,0 +1,18 @@
+# Frontend API client tests — 2026-12-04T21:21:46Z
+
+$ npm run test:api
+  ...
+1..109
+# tests 114
+# suites 3
+# pass 114
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1453.443906
+
+# Phase15 pricing API client tests alone:
+# tests 6
+# pass 6
+# fail 0

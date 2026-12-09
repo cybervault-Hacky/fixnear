@@ -48,6 +48,10 @@ import {
   updateAdminBookingVisit,
 } from '@/lib/api/bookings';
 import type { BookingDetail, BookingVisitStatus, EligibleTechnician } from '@/lib/api/bookings';
+import { generateBookingInvoice } from '@/lib/api/pricing';
+import { PriceLockBreakdownPanel } from '@/features/bookings/components/PriceLockBreakdownPanel';
+import { BookingInvoiceList } from '@/features/bookings/components/BookingInvoiceSummary';
+import { adminErrorMessage } from '@/features/admin/components/admin-errors';
 
 function localDateTimeInput(date: Date): string {
   const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
@@ -67,6 +71,7 @@ export function AdminBookingDetailPage({ bookingId }: AdminBookingDetailPageProp
   const [actionError, setActionError] = useState('');
   const [feedback, setFeedback] = useState('');
   const [busy, setBusy] = useState(false);
+  const [invoiceBusy, setInvoiceBusy] = useState(false);
   const [selectedTechnician, setSelectedTechnician] = useState('');
   const [assignmentNote, setAssignmentNote] = useState('');
   const [cancelReason, setCancelReason] = useState('');
@@ -259,6 +264,25 @@ export function AdminBookingDetailPage({ bookingId }: AdminBookingDetailPageProp
       setActionError(messageForBookingError(error));
     } finally {
       setBusy(false);
+    }
+  };
+
+  const issueInvoice = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setInvoiceBusy(true);
+    setActionError('');
+    setFeedback('');
+    try {
+      const invoice = await generateBookingInvoice(bookingId, newIdempotencyKey());
+      setFeedback(
+        `Invoice ${invoice.invoice_number} was generated from accepted quote version ${invoice.quote_version}.`,
+      );
+      const updated = await getAdminBooking(bookingId);
+      setBooking(updated);
+    } catch (error) {
+      setActionError(adminErrorMessage(error, 'The invoice could not be generated.'));
+    } finally {
+      setInvoiceBusy(false);
     }
   };
 
@@ -717,6 +741,38 @@ export function AdminBookingDetailPage({ bookingId }: AdminBookingDetailPageProp
             )}
           </DashboardCard>
         ) : null}
+
+        <PriceLockBreakdownPanel
+          bookingId={bookingId}
+          viewer="admin"
+          refreshKey={booking.updated_at}
+        />
+
+        <DashboardCard
+          title="Invoices and corrections"
+          description="Invoices are generated from the customer-accepted PriceLock quote and always reconcile with it. Finalized invoices are never edited; record corrections as credit notes from the admin invoices page."
+          icon={ShieldCheck}
+        >
+          <BookingInvoiceList invoices={booking.invoices} />
+          {!booking.invoices.length ? (
+            <form
+              onSubmit={issueInvoice}
+              className="mt-4 flex flex-col gap-3 border-t border-midnight/8 pt-4 sm:flex-row sm:items-end"
+            >
+              <p className="flex-1 text-xs leading-5 text-muted">
+                Generate the invoice for this booking&apos;s accepted quote. Re-running returns the
+                same invoice; a separately accepted additional-work quote produces its own invoice.
+              </p>
+              <button
+                type="submit"
+                disabled={invoiceBusy}
+                className="min-h-11 rounded-xl border border-midnight bg-midnight px-4 text-sm font-semibold text-white disabled:cursor-wait disabled:opacity-60"
+              >
+                {invoiceBusy ? 'Generating…' : 'Generate invoice from accepted quote'}
+              </button>
+            </form>
+          ) : null}
+        </DashboardCard>
 
         <DashboardCard
           title="PriceLock quote oversight"

@@ -151,6 +151,7 @@ function makeQuote(
     currency: 'INR',
     total_paise: quantity * unitAmountPaise,
     technician_notes: 'Fixture quotation only; no payment is collected.',
+    revision_reason: null,
     issued_at: nowIso(),
     expires_at: options.expiresAt ?? '2030-01-01T12:00:00.000Z',
     is_expired: false,
@@ -163,10 +164,16 @@ function makeQuote(
         id: `fixture-quote-${version}-line-1`,
         position: 1,
         line_type: options.lineType ?? 'inspection',
+        line_source: 'technician',
         description: options.description ?? 'Fixture inspection line',
         quantity,
         unit_amount_paise: unitAmountPaise,
         line_total_paise: quantity * unitAmountPaise,
+        seller_user_id: null,
+        seller_name: null,
+        warranty_note: null,
+        return_note: null,
+        availability_note: null,
       },
     ],
   };
@@ -223,6 +230,7 @@ function makeBooking(
     cancelled_by_role: null,
     visit: options.visit ?? null,
     quotes,
+    invoices: [],
     events: options.events ?? [makeEvent('booking.created', 1, { actor: CUSTOMER_ID })],
     completion: null,
     progress_updates: [],
@@ -719,6 +727,7 @@ test('customer rejects a quote with a reason, a technician revises it, and appro
         }[];
         expires_at: string;
         technician_notes: string | null;
+        revision_reason?: string | null;
       };
       const oldQuote = current.quotes.find((quote) => quote.is_current)!;
       const supersededQuote: BookingQuote = {
@@ -731,6 +740,12 @@ test('customer rejects a quote with a reason, a technician revises it, and appro
         position: index + 1,
         ...item,
         line_total_paise: item.quantity * item.unit_amount_paise,
+        line_source: 'technician' as const,
+        seller_user_id: null,
+        seller_name: null,
+        warranty_note: null,
+        return_note: null,
+        availability_note: null,
       }));
       const revisedQuote: BookingQuote = {
         id: QUOTE_V2_ID,
@@ -740,6 +755,7 @@ test('customer rejects a quote with a reason, a technician revises it, and appro
         currency: 'INR',
         total_paise: newQuoteItems.reduce((total, item) => total + item.line_total_paise, 0),
         technician_notes: body.technician_notes,
+        revision_reason: body.revision_reason ?? null,
         issued_at: nowIso(),
         expires_at: body.expires_at,
         is_expired: false,
