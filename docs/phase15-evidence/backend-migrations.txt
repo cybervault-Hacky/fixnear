@@ -1,0 +1,13 @@
+# Phase15 migration checks — 2026-12-04T21:23:32Z
+
+tests/test_database_migrations.py::test_full_migration_chain_upgrades_and_downgrades_sqlite PASSED [ 14%]
+tests/test_database_migrations.py::test_phase7_migration_downgrade_preserves_phase6_accounts_and_profiles PASSED [ 28%]
+tests/test_database_migrations.py::test_phase8_migration_downgrade_preserves_phase7_catalog_and_user_rows PASSED [ 42%]
+tests/test_database_migrations.py::test_postgresql_migration_sql_compiles_without_a_database_connection PASSED [ 57%]
+tests/test_database_migrations.py::test_phase16_upgrade_downgrade_preserves_document_rows_and_foreign_keys PASSED [ 71%]
+tests/test_database_migrations.py::test_phase17_preserves_coverage_and_protects_populated_review_downgrade PASSED [ 85%]
+tests/test_database_migrations.py::test_phase15_preserves_legacy_quotes_and_protects_populated_invoice_downgrade PASSED [100%]
+========================= 7 passed, 1 warning in 9.30s =========================
+
+# Alembic heads (single head, 0026 is latest):
+0026_pricelock_invoices (head)

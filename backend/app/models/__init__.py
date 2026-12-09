@@ -1,6 +1,20 @@
 """Application database models."""
 
 from app.models.booking_location_sharing import BookingLocationSharing
+from app.models.booking_pricing import (
+    ALL_QUOTE_LINE_TYPES as ALL_QUOTE_LINE_TYPES,
+    INVOICE_STATUSES as INVOICE_STATUSES,
+    PLATFORM_LINE_TYPES as PLATFORM_LINE_TYPES,
+    RESERVED_LINE_TYPES as RESERVED_LINE_TYPES,
+    TECHNICIAN_LINE_TYPES as TECHNICIAN_LINE_TYPES,
+    BookingInvoice as BookingInvoice,
+    BookingInvoiceCreditNote as BookingInvoiceCreditNote,
+    BookingInvoiceLine as BookingInvoiceLine,
+    InvoiceNumberSequence as InvoiceNumberSequence,
+    PricingRule as PricingRule,
+    PricingRuleAuditEvent as PricingRuleAuditEvent,
+    ServiceBasePrice as ServiceBasePrice,
+)
 from app.models.booking_management import (
     Booking,
     BookingAttachment,

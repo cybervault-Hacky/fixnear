@@ -37,6 +37,8 @@ import {
   reviewCustomerCompletion,
 } from '@/lib/api/bookings';
 import type { BookingDetail, BookingStatus, IssueCategory } from '@/lib/api/bookings';
+import { PriceLockBreakdownPanel } from '@/features/bookings/components/PriceLockBreakdownPanel';
+import { BookingInvoiceList } from '@/features/bookings/components/BookingInvoiceSummary';
 
 type CustomerBookingDetailPageProps = { bookingId: string };
 
@@ -626,6 +628,22 @@ export function CustomerBookingDetailPage({ bookingId }: CustomerBookingDetailPa
             The private service address is unavailable in this booking response.
           </Notice>
         )}
+
+        <PriceLockBreakdownPanel
+          bookingId={bookingId}
+          viewer="customer"
+          refreshKey={booking.updated_at}
+        />
+
+        {booking.invoices.length ? (
+          <DashboardCard
+            title="Invoices"
+            description="Invoices generated from your accepted PriceLock quote. Finalized invoices are never edited; corrections happen through recorded credit notes."
+            icon={ShieldCheck}
+          >
+            <BookingInvoiceList invoices={booking.invoices} />
+          </DashboardCard>
+        ) : null}
 
         <DashboardCard
           title="PriceLock quote history"

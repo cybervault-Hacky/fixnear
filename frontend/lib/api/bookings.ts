@@ -17,7 +17,12 @@ export type CompletionState =
   'not_submitted' | 'pending_confirmation' | 'confirmed' | 'issue_reported';
 export type IssueCategory = 'incomplete_work' | 'quality_concern' | 'damage_or_safety' | 'other';
 export type QuoteStatus = 'pending' | 'approved' | 'rejected' | 'superseded' | 'expired';
+// Categories a technician may author on a quote (Phase 4 contract, unchanged).
 export type QuoteLineType = 'inspection' | 'labour' | 'part' | 'additional_fee' | 'tax';
+// Display categories: technician categories plus the server-managed platform
+// categories introduced by Phase 15 (never authored by a technician).
+export type QuoteLineTypeDisplay = QuoteLineType | 'platform_fee' | 'discount' | 'wallet_credit';
+export type QuoteLineSource = 'technician' | 'platform';
 
 export type CustomerAddress = {
   id: string;
@@ -58,11 +63,17 @@ export type BookingCreateInput = {
 export type QuoteLineItem = {
   id: string;
   position: number;
-  line_type: QuoteLineType;
+  line_type: QuoteLineTypeDisplay;
+  line_source: QuoteLineSource;
   description: string;
   quantity: number;
   unit_amount_paise: number;
   line_total_paise: number;
+  seller_user_id: string | null;
+  seller_name: string | null;
+  warranty_note: string | null;
+  return_note: string | null;
+  availability_note: string | null;
 };
 
 export type BookingQuote = {
@@ -73,6 +84,7 @@ export type BookingQuote = {
   currency: string;
   total_paise: number;
   technician_notes: string | null;
+  revision_reason: string | null;
   issued_at: string;
   expires_at: string;
   is_expired: boolean;
@@ -203,6 +215,7 @@ export type BookingDetail = BookingSummary & {
   escalation_reason: string | null;
   visit: BookingVisit | null;
   quotes: BookingQuote[];
+  invoices: BookingInvoice[];
   events: BookingEvent[];
   completion: BookingCompletion | null;
   progress_updates: BookingProgressUpdate[];
@@ -217,16 +230,170 @@ export type EligibleTechnician = {
   coverage_area: string;
   years_experience: number | null;
 };
+
+export type BookingInvoiceStatus = 'issued' | 'partially_credited' | 'fully_credited';
+
+export type BookingInvoiceLine = {
+  id: string;
+  position: number;
+  line_type: QuoteLineTypeDisplay;
+  line_source: QuoteLineSource;
+  description: string;
+  quantity: number;
+  unit_amount_paise: number;
+  line_total_paise: number;
+  seller_user_id: string | null;
+  seller_name_snapshot: string | null;
+  warranty_note: string | null;
+  return_note: string | null;
+  availability_note: string | null;
+};
+
+export type BookingInvoiceCreditNote = {
+  id: string;
+  credit_number: string;
+  amount_paise: number;
+  reason: string;
+  created_by_user_id: string;
+  created_at: string;
+};
+
+export type BookingInvoice = {
+  id: string;
+  invoice_number: string;
+  booking_id: string;
+  quote_id: string;
+  quote_version: number;
+  currency: string;
+  subtotal_paise: number;
+  platform_fee_paise: number;
+  tax_paise: number;
+  discount_paise: number;
+  total_paise: number;
+  credited_paise: number;
+  net_payable_paise: number;
+  customer_name_snapshot: string | null;
+  technician_user_id: string | null;
+  technician_name_snapshot: string | null;
+  service_slug_snapshot: string;
+  service_title_snapshot: string;
+  status: BookingInvoiceStatus;
+  issued_at: string;
+  created_by_user_id: string;
+  created_at: string;
+  updated_at: string;
+  lines: BookingInvoiceLine[];
+  credit_notes: BookingInvoiceCreditNote[];
+  tax_disclaimer: string;
+  parts_seller_disclaimer: string;
+};
+
+export type PriceBreakdownSectionKey =
+  | 'inspection'
+  | 'labour'
+  | 'parts'
+  | 'additional_fees'
+  | 'declared_taxes'
+  | 'platform_fee'
+  | 'configured_tax'
+  | 'discounts';
+
+export type PriceBreakdownLine = {
+  id: string;
+  position: number;
+  line_type: QuoteLineTypeDisplay;
+  line_source: QuoteLineSource;
+  description: string;
+  quantity: number;
+  unit_amount_paise: number;
+  line_total_paise: number;
+  seller_user_id: string | null;
+  seller_name: string | null;
+  warranty_note: string | null;
+  return_note: string | null;
+  availability_note: string | null;
+};
+
+export type PriceBreakdownSection = {
+  key: PriceBreakdownSectionKey;
+  label: string;
+  total_paise: number;
+  lines: PriceBreakdownLine[];
+};
+
+export type PriceBreakdownQuoteHistoryEntry = {
+  id: string;
+  version: number;
+  status: QuoteStatus;
+  is_current: boolean;
+  is_expired: boolean;
+  currency: string;
+  total_paise: number;
+  revision_reason: string | null;
+  issued_at: string;
+  expires_at: string;
+  created_by_user_id: string;
+  decision_by_user_id: string | null;
+  decided_at: string | null;
+};
+
+export type PriceBreakdown = {
+  booking_id: string;
+  booking_reference: string;
+  currency: string;
+  generated_at: string;
+  price_state: 'no_quote' | 'estimated_quote' | 'confirmed_quote';
+  base_price: {
+    is_configured: boolean;
+    amount_paise: number | null;
+    note: string;
+  };
+  current_quote: {
+    id: string;
+    version: number;
+    status: QuoteStatus;
+    is_current: boolean;
+    is_expired: boolean;
+    currency: string;
+    total_paise: number;
+    revision_reason: string | null;
+    technician_notes: string | null;
+    issued_at: string;
+    expires_at: string;
+    sections: PriceBreakdownSection[];
+    discounts_and_credits_paise: number;
+  } | null;
+  final_payable_paise: number | null;
+  final_payable_state: 'quote_required' | 'estimated' | 'confirmed';
+  final_payable_note: string;
+  accepted_quote: {
+    id: string;
+    version: number;
+    total_paise: number;
+    currency: string;
+    decision_by_user_id: string | null;
+    decided_at: string | null;
+  } | null;
+  quote_history: PriceBreakdownQuoteHistoryEntry[];
+  platform_policies_note: string;
+  disclosures: string[];
+};
 export type QuoteDraft = {
   line_type: QuoteLineType;
   description: string;
   quantity: number;
   unit_amount_paise: number;
+  // Phase15 seller disclosures; sent only for technician-supplied parts.
+  warranty_note?: string | null;
+  return_note?: string | null;
+  availability_note?: string | null;
 };
 export type QuoteCreateInput = {
   items: QuoteDraft[];
   expires_at: string;
   technician_notes?: string | null;
+  // Required by the API whenever this replaces an existing quote version.
+  revision_reason?: string | null;
 };
 
 export function createIdempotentRequest(
@@ -527,4 +694,18 @@ export async function prepareTechnicianBookingAttachmentUpload(
     `technician/bookings/${encodeURIComponent(id)}/attachments/upload-intents`,
     jsonRequest('POST', body),
   );
+}
+
+export async function getCustomerPriceBreakdown(id: string) {
+  return apiRequest<PriceBreakdown>(`customer/bookings/${encodeURIComponent(id)}/price-breakdown`);
+}
+
+export async function getTechnicianPriceBreakdown(id: string) {
+  return apiRequest<PriceBreakdown>(
+    `technician/bookings/${encodeURIComponent(id)}/price-breakdown`,
+  );
+}
+
+export async function getAdminPriceBreakdown(id: string) {
+  return apiRequest<PriceBreakdown>(`admin/bookings/${encodeURIComponent(id)}/price-breakdown`);
 }

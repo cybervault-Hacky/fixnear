@@ -1,0 +1,878 @@
+UTC 2026-12-08T19:07:10Z
+COMMAND npm run test:api
+
+> @fixnear/frontend@0.1.0 test:api
+> node --test tests/*.test.mjs
+
+TAP version 13
+# (node:1534) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/fixnear/frontend/lib/server/auth.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/fixnear/frontend/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: session endpoint returns an anonymous, non-cacheable session and a CSRF token
+ok 1 - session endpoint returns an anonymous, non-cacheable session and a CSRF token
+  ---
+  duration_ms: 37.966672
+  type: 'test'
+  ...
+# Subtest: valid session returns only allowlisted user fields and never returns bearer tokens
+ok 2 - valid session returns only allowlisted user fields and never returns bearer tokens
+  ---
+  duration_ms: 2.49157
+  type: 'test'
+  ...
+# Subtest: expired access token refreshes server-side and rotates secure HttpOnly cookies
+ok 3 - expired access token refreshes server-side and rotates secure HttpOnly cookies
+  ---
+  duration_ms: 2.080355
+  type: 'test'
+  ...
+# Subtest: invalid refresh clears auth cookies without exposing provider errors or tokens
+ok 4 - invalid refresh clears auth cookies without exposing provider errors or tokens
+  ---
+  duration_ms: 2.07505
+  type: 'test'
+  ...
+# Subtest: refresh network failure is generic and does not discard a potentially valid session
+ok 5 - refresh network failure is generic and does not discard a potentially valid session
+  ---
+  duration_ms: 1.455512
+  type: 'test'
+  ...
+# Subtest: logout checks Origin and CSRF, calls provider without returning credentials, and clears cookies
+ok 6 - logout checks Origin and CSRF, calls provider without returning credentials, and clears cookies
+  ---
+  duration_ms: 1.547091
+  type: 'test'
+  ...
+# Subtest: logout rejects cross-origin or missing-CSRF requests before contacting Supabase
+ok 7 - logout rejects cross-origin or missing-CSRF requests before contacting Supabase
+  ---
+  duration_ms: 1.576685
+  type: 'test'
+  ...
+# Subtest: logout reports backend failure but clears cookies
+ok 8 - logout reports backend failure but clears cookies
+  ---
+  duration_ms: 2.791783
+  type: 'test'
+  ...
+# Subtest: logout reports provider failure but clears cookies
+ok 9 - logout reports provider failure but clears cookies
+  ---
+  duration_ms: 1.228959
+  type: 'test'
+  ...
+# Subtest: logout reports network failure but clears cookies
+ok 10 - logout reports network failure but clears cookies
+  ---
+  duration_ms: 1.160229
+  type: 'test'
+  ...
+# Subtest: logout revokes application session before external provider
+ok 11 - logout revokes application session before external provider
+  ---
+  duration_ms: 2.666455
+  type: 'test'
+  ...
+# (node:1542) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/fixnear/frontend/app/api/backend/%5B...path%5D/route.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/fixnear/frontend/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: backend BFF returns a generic 503 when its server-only API URL is absent
+ok 12 - backend BFF returns a generic 503 when its server-only API URL is absent
+  ---
+  duration_ms: 31.676595
+  type: 'test'
+  ...
+# Subtest: backend BFF accepts a local HTTP API URL in development
+ok 13 - backend BFF accepts a local HTTP API URL in development
+  ---
+  duration_ms: 2.639396
+  type: 'test'
+  ...
+# Subtest: backend BFF proxies a public catalog read to the configured API without browser tokens
+ok 14 - backend BFF proxies a public catalog read to the configured API without browser tokens
+  ---
+  duration_ms: 1.859069
+  type: 'test'
+  ...
+# Subtest: backend BFF forwards opt-in nearby coordinates in a body, not the URL or access token
+ok 15 - backend BFF forwards opt-in nearby coordinates in a body, not the URL or access token
+  ---
+  duration_ms: 3.066727
+  type: 'test'
+  ...
+# Subtest: backend BFF forwards only the HttpOnly JWT cookie and validates same-origin CSRF for mutations
+ok 16 - backend BFF forwards only the HttpOnly JWT cookie and validates same-origin CSRF for mutations
+  ---
+  duration_ms: 2.455587
+  type: 'test'
+  ...
+# Subtest: backend BFF forwards a CSRF-protected bodyless soft-delete request
+ok 17 - backend BFF forwards a CSRF-protected bodyless soft-delete request
+  ---
+  duration_ms: 1.181353
+  type: 'test'
+  ...
+# Subtest: backend BFF rejects missing or cross-origin CSRF before making an upstream request
+ok 18 - backend BFF rejects missing or cross-origin CSRF before making an upstream request
+  ---
+  duration_ms: 1.252716
+  type: 'test'
+  ...
+# Subtest: backend BFF rejects non-HTTPS production endpoints, invalid paths, and oversized payloads
+ok 19 - backend BFF rejects non-HTTPS production endpoints, invalid paths, and oversized payloads
+  ---
+  duration_ms: 5.780219
+  type: 'test'
+  ...
+# Subtest: private-media BFF accepts bounded binary only at the controlled upload path
+ok 20 - private-media BFF accepts bounded binary only at the controlled upload path
+  ---
+  duration_ms: 5.284175
+  type: 'test'
+  ...
+# Subtest: private-media BFF still enforces Origin and CSRF on byte uploads
+ok 21 - private-media BFF still enforces Origin and CSRF on byte uploads
+  ---
+  duration_ms: 1.87491
+  type: 'test'
+  ...
+# Subtest: private-media BFF refuses oversized bodies before upstream
+ok 22 - private-media BFF refuses oversized bodies before upstream
+  ---
+  duration_ms: 1.039305
+  type: 'test'
+  ...
+# Subtest: private-media BFF does not enable binary on arbitrary routes
+ok 23 - private-media BFF does not enable binary on arbitrary routes
+  ---
+  duration_ms: 2.055373
+  type: 'test'
+  ...
+# Subtest: private downloads preserve attachment sandbox headers and only forward scoped grant
+ok 24 - private downloads preserve attachment sandbox headers and only forward scoped grant
+  ---
+  duration_ms: 1.815698
+  type: 'test'
+  ...
+# Subtest: private download BFF rejects executable or inline provider responses
+ok 25 - private download BFF rejects executable or inline provider responses
+  ---
+  duration_ms: 1.152986
+  type: 'test'
+  ...
+# Subtest: private media cannot substitute browser bearer credentials for a session
+ok 26 - private media cannot substitute browser bearer credentials for a session
+  ---
+  duration_ms: 0.855455
+  type: 'test'
+  ...
+# Subtest: marketplace mutation preserves idempotency and uses session credentials only
+ok 27 - marketplace mutation preserves idempotency and uses session credentials only
+  ---
+  duration_ms: 2.596018
+  type: 'test'
+  ...
+# Subtest: marketplace administrative requests remain CSRF protected
+ok 28 - marketplace administrative requests remain CSRF protected
+  ---
+  duration_ms: 0.539704
+  type: 'test'
+  ...
+# Subtest: backend BFF preserves only bounded API correlation and retry metadata
+ok 29 - backend BFF preserves only bounded API correlation and retry metadata
+  ---
+  duration_ms: 0.769343
+  type: 'test'
+  ...
+# Subtest: backend BFF drops arbitrary upstream request IDs and retry text
+ok 30 - backend BFF drops arbitrary upstream request IDs and retry text
+  ---
+  duration_ms: 0.710755
+  type: 'test'
+  ...
+# Subtest: notification SSE forwards only the exact authenticated stream without buffering or private headers
+ok 31 - notification SSE forwards only the exact authenticated stream without buffering or private headers
+  ---
+  duration_ms: 1.439907
+  type: 'test'
+  ...
+# Subtest: notification SSE cannot replace authentication or turn arbitrary reads into streams
+ok 32 - notification SSE cannot replace authentication or turn arbitrary reads into streams
+  ---
+  duration_ms: 0.809857
+  type: 'test'
+  ...
+# (node:1550) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: catalog client retrieves later bounded pages and retains search filters
+ok 33 - catalog client retrieves later bounded pages and retains search filters
+  ---
+  duration_ms: 27.538233
+  type: 'test'
+  ...
+# Subtest: a later catalog page failure is an error, never partial success
+ok 34 - a later catalog page failure is an error, never partial success
+  ---
+  duration_ms: 2.118002
+  type: 'test'
+  ...
+# Subtest: catalog pagination propagates cancellation
+ok 35 - catalog pagination propagates cancellation
+  ---
+  duration_ms: 0.900019
+  type: 'test'
+  ...
+# Subtest: empty admin catalogs are empty arrays, not fallback records
+ok 36 - empty admin catalogs are empty arrays, not fallback records
+  ---
+  duration_ms: 9.085377
+  type: 'test'
+  ...
+# (node:1558) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/fixnear/frontend/lib/api/homepassport-utils.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/fixnear/frontend/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: formatPaise renders INR from integer paise
+ok 37 - formatPaise renders INR from integer paise
+  ---
+  duration_ms: 81.420877
+  type: 'test'
+  ...
+# Subtest: rupeesToPaise parses safely and rejects invalid input
+ok 38 - rupeesToPaise parses safely and rejects invalid input
+  ---
+  duration_ms: 0.307917
+  type: 'test'
+  ...
+# Subtest: bytesToHuman formats readable sizes
+ok 39 - bytesToHuman formats readable sizes
+  ---
+  duration_ms: 0.216201
+  type: 'test'
+  ...
+# Subtest: category labels cover every seeded category and warranty/claim labels are complete
+ok 40 - category labels cover every seeded category and warranty/claim labels are complete
+  ---
+  duration_ms: 0.34986
+  type: 'test'
+  ...
+# Subtest: production startup rejects missing, wildcard and malformed configuration
+ok 41 - production startup rejects missing, wildcard and malformed configuration
+  ---
+  duration_ms: 1.452573
+  type: 'test'
+  ...
+# Subtest: exact host and port matching is normalized and enforced
+ok 42 - exact host and port matching is normalized and enforced
+  ---
+  duration_ms: 34.580404
+  type: 'test'
+  ...
+# Subtest: forwarded origin requires opt-in and rejects appended header values
+ok 43 - forwarded origin requires opt-in and rejects appended header values
+  ---
+  duration_ms: 0.670903
+  type: 'test'
+  ...
+# (node:1573) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/fixnear/frontend/lib/location/browser-location.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/fixnear/frontend/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: browser location resolves a foreground geolocation fix after the caller requests it
+ok 44 - browser location resolves a foreground geolocation fix after the caller requests it
+  ---
+  duration_ms: 2.05669
+  type: 'test'
+  ...
+# Subtest: browser location reports explicit permission denial so the UI can offer manual area selection
+ok 45 - browser location reports explicit permission denial so the UI can offer manual area selection
+  ---
+  duration_ms: 0.550102
+  type: 'test'
+  ...
+# Subtest: browser location reports unavailable hardware/data without inventing coordinates
+ok 46 - browser location reports unavailable hardware/data without inventing coordinates
+  ---
+  duration_ms: 0.411249
+  type: 'test'
+  ...
+# Subtest: foreground location preserves the device capture timestamp for server stale-fix validation
+ok 47 - foreground location preserves the device capture timestamp for server stale-fix validation
+  ---
+  duration_ms: 0.225254
+  type: 'test'
+  ...
+# Subtest: foreground location rejects unusable capture timestamp undefined
+ok 48 - foreground location rejects unusable capture timestamp undefined
+  ---
+  duration_ms: 0.206026
+  type: 'test'
+  ...
+# Subtest: foreground location rejects unusable capture timestamp NaN
+ok 49 - foreground location rejects unusable capture timestamp NaN
+  ---
+  duration_ms: 0.12637
+  type: 'test'
+  ...
+# Subtest: foreground location rejects unusable capture timestamp Infinity
+ok 50 - foreground location rejects unusable capture timestamp Infinity
+  ---
+  duration_ms: 0.20229
+  type: 'test'
+  ...
+# Subtest: foreground location rejects unusable capture timestamp 0
+ok 51 - foreground location rejects unusable capture timestamp 0
+  ---
+  duration_ms: 0.128333
+  type: 'test'
+  ...
+# Subtest: foreground location rejects unusable capture timestamp -1
+ok 52 - foreground location rejects unusable capture timestamp -1
+  ---
+  duration_ms: 0.299261
+  type: 'test'
+  ...
+# Subtest: foreground location rejects unusable capture timestamp 1e+100
+ok 53 - foreground location rejects unusable capture timestamp 1e+100
+  ---
+  duration_ms: 0.452343
+  type: 'test'
+  ...
+# (node:1580) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/fixnear/frontend/lib/server/auth.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/fixnear/frontend/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: login rate checks then exchanges credentials without returning tokens
+ok 54 - login rate checks then exchanges credentials without returning tokens
+  ---
+  duration_ms: 37.721965
+  type: 'test'
+  ...
+# Subtest: cross origin, bad csrf, invalid input and client roles are rejected before upstream
+ok 55 - cross origin, bad csrf, invalid input and client roles are rejected before upstream
+  ---
+  duration_ms: 2.137969
+  type: 'test'
+  ...
+# Subtest: gate failure and rate limiting fail closed without provider request
+ok 56 - gate failure and rate limiting fail closed without provider request
+  ---
+  duration_ms: 2.483984
+  type: 'test'
+  ...
+# Subtest: unverified accounts and invalid passwords receive same error, no cookies
+ok 57 - unverified accounts and invalid passwords receive same error, no cookies
+  ---
+  duration_ms: 2.469181
+  type: 'test'
+  ...
+# (node:1588) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: customer, technician, and admin breakdown fetchers target their own authorized routes
+ok 58 - customer, technician, and admin breakdown fetchers target their own authorized routes
+  ---
+  duration_ms: 51.089552
+  type: 'test'
+  ...
+# Subtest: pricing overview loads rules, base prices, and audits with bounded pagination
+ok 59 - pricing overview loads rules, base prices, and audits with bounded pagination
+  ---
+  duration_ms: 0.887449
+  type: 'test'
+  ...
+# Subtest: pricing rule and base price updates POST with idempotency keys and CSRF
+ok 60 - pricing rule and base price updates POST with idempotency keys and CSRF
+  ---
+  duration_ms: 2.41846
+  type: 'test'
+  ...
+# Subtest: admin invoice list filters, detail, generation, and credit notes use the Phase 15 routes
+ok 61 - admin invoice list filters, detail, generation, and credit notes use the Phase 15 routes
+  ---
+  duration_ms: 2.616895
+  type: 'test'
+  ...
+# Subtest: invoice and breakdown API errors surface the backend detail code
+ok 62 - invoice and breakdown API errors surface the backend detail code
+  ---
+  duration_ms: 1.41406
+  type: 'test'
+  ...
+# Subtest: quote creation input carries revision reasons and seller disclosures unchanged
+ok 63 - quote creation input carries revision reasons and seller disclosures unchanged
+  ---
+  duration_ms: 0.761471
+  type: 'test'
+  ...
+# Subtest: production shape gate is deterministic and does not certify connectivity
+ok 64 - production shape gate is deterministic and does not certify connectivity
+  ---
+  duration_ms: 3.957979
+  type: 'test'
+  ...
+# Subtest: production shape gate rejects NODE_ENV without echoing input
+ok 65 - production shape gate rejects NODE_ENV without echoing input
+  ---
+  duration_ms: 0.443051
+  type: 'test'
+  ...
+# Subtest: production shape gate rejects FRONTEND_URL without echoing input
+ok 66 - production shape gate rejects FRONTEND_URL without echoing input
+  ---
+  duration_ms: 0.224309
+  type: 'test'
+  ...
+# Subtest: production shape gate rejects FRONTEND_URL without echoing input
+ok 67 - production shape gate rejects FRONTEND_URL without echoing input
+  ---
+  duration_ms: 0.229769
+  type: 'test'
+  ...
+# Subtest: production shape gate rejects FIXNEAR_API_BASE_URL without echoing input
+ok 68 - production shape gate rejects FIXNEAR_API_BASE_URL without echoing input
+  ---
+  duration_ms: 0.16582
+  type: 'test'
+  ...
+# Subtest: production shape gate rejects FIXNEAR_ALLOWED_HOSTS without echoing input
+ok 69 - production shape gate rejects FIXNEAR_ALLOWED_HOSTS without echoing input
+  ---
+  duration_ms: 0.141237
+  type: 'test'
+  ...
+# Subtest: production shape gate rejects SUPABASE_URL without echoing input
+ok 70 - production shape gate rejects SUPABASE_URL without echoing input
+  ---
+  duration_ms: 0.227874
+  type: 'test'
+  ...
+# Subtest: production shape gate rejects SUPABASE_ANON_KEY without echoing input
+ok 71 - production shape gate rejects SUPABASE_ANON_KEY without echoing input
+  ---
+  duration_ms: 0.182297
+  type: 'test'
+  ...
+# Subtest: production shape gate rejects FIXNEAR_TRUST_PROXY_HEADERS without echoing input
+ok 72 - production shape gate rejects FIXNEAR_TRUST_PROXY_HEADERS without echoing input
+  ---
+  duration_ms: 0.313133
+  type: 'test'
+  ...
+# Subtest: production shape gate rejects NEXT_PUBLIC_DATABASE_URL without echoing input
+ok 73 - production shape gate rejects NEXT_PUBLIC_DATABASE_URL without echoing input
+  ---
+  duration_ms: 0.550517
+  type: 'test'
+  ...
+# Subtest: legacy Supabase JWT must be an anon key, not a service role
+ok 74 - legacy Supabase JWT must be an anon key, not a service role
+  ---
+  duration_ms: 0.447062
+  type: 'test'
+  ...
+# Subtest: production gate reports missing hosts (9 characters) without throwing
+ok 75 - production gate reports missing hosts (9 characters) without throwing
+  ---
+  duration_ms: 0.22025
+  type: 'test'
+  ...
+# Subtest: production gate reports missing hosts (0 characters) without throwing
+ok 76 - production gate reports missing hosts (0 characters) without throwing
+  ---
+  duration_ms: 0.124962
+  type: 'test'
+  ...
+# Subtest: production gate reports missing hosts (3 characters) without throwing
+ok 77 - production gate reports missing hosts (3 characters) without throwing
+  ---
+  duration_ms: 0.106576
+  type: 'test'
+  ...
+# Subtest: production gate rejects legacy service-role JWT configuration without exposing it
+ok 78 - production gate rejects legacy service-role JWT configuration without exposing it
+  ---
+  duration_ms: 0.377259
+  type: 'test'
+  ...
+# (node:1603) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/fixnear/frontend/lib/server/auth.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/fixnear/frontend/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: recovery request is enumeration-resistant for provider 200 and 400
+ok 79 - recovery request is enumeration-resistant for provider 200 and 400
+  ---
+  duration_ms: 38.986386
+  type: 'test'
+  ...
+# Subtest: reset exchanges the OTP and updates password server-side without leaking tokens
+ok 80 - reset exchanges the OTP and updates password server-side without leaking tokens
+  ---
+  duration_ms: 3.407901
+  type: 'test'
+  ...
+# Subtest: invalid or expired OTP is generic and cannot update password
+ok 81 - invalid or expired OTP is generic and cannot update password
+  ---
+  duration_ms: 1.860673
+  type: 'test'
+  ...
+# Subtest: csrf, password mismatch and unsupported fields fail before network
+ok 82 - csrf, password mismatch and unsupported fields fail before network
+  ---
+  duration_ms: 1.740536
+  type: 'test'
+  ...
+# Subtest: rate gate rejects before provider and propagates Retry-After
+ok 83 - rate gate rejects before provider and propagates Retry-After
+  ---
+  duration_ms: 2.260467
+  type: 'test'
+  ...
+# Subtest: provider session is signed out after an update error
+ok 84 - provider session is signed out after an update error
+  ---
+  duration_ms: 1.764644
+  type: 'test'
+  ...
+# Subtest: password update reports recovery-session cleanup failure honestly
+ok 85 - password update reports recovery-session cleanup failure honestly
+  ---
+  duration_ms: 2.705679
+  type: 'test'
+  ...
+# (node:1611) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/fixnear/frontend/app/api/backend/%5B...path%5D/route.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/fixnear/frontend/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: forwarding headers are ignored unless FIXNEAR_TRUST_PROXY_HEADERS=true
+ok 86 - forwarding headers are ignored unless FIXNEAR_TRUST_PROXY_HEADERS=true
+  ---
+  duration_ms: 33.1538
+  type: 'test'
+  ...
+# Subtest: cross-origin requests still fail when forwarding headers are ignored
+ok 87 - cross-origin requests still fail when forwarding headers are ignored
+  ---
+  duration_ms: 1.116827
+  type: 'test'
+  ...
+# Subtest: trusted proxy headers are honored when explicitly enabled
+ok 88 - trusted proxy headers are honored when explicitly enabled
+  ---
+  duration_ms: 2.581864
+  type: 'test'
+  ...
+# Subtest: trusted proxy mode rejects a forwarded proto other than http/https
+ok 89 - trusted proxy mode rejects a forwarded proto other than http/https
+  ---
+  duration_ms: 2.190988
+  type: 'test'
+  ...
+# Subtest: allowed-host list pins the effective hostname when configured
+ok 90 - allowed-host list pins the effective hostname when configured
+  ---
+  duration_ms: 3.605459
+  type: 'test'
+  ...
+# Subtest: wildcard allowed-host entries are rejected
+ok 91 - wildcard allowed-host entries are rejected
+  ---
+  duration_ms: 3.313672
+  type: 'test'
+  ...
+# Subtest: userinfo and out-of-range ports in forwarding headers fail closed
+ok 92 - userinfo and out-of-range ports in forwarding headers fail closed
+  ---
+  duration_ms: 1.927163
+  type: 'test'
+  ...
+# Subtest: a URL with an empty hostname label fails closed
+ok 93 - a URL with an empty hostname label fails closed
+  ---
+  duration_ms: 2.15082
+  type: 'test'
+  ...
+# Subtest: non-ASCII hosts in forwarding headers fail the LDH check
+ok 94 - non-ASCII hosts in forwarding headers fail the LDH check
+  ---
+  duration_ms: 0.674408
+  type: 'test'
+  ...
+# Subtest: multi-valued forwarding headers are rejected
+ok 95 - multi-valued forwarding headers are rejected
+  ---
+  duration_ms: 0.604121
+  type: 'test'
+  ...
+# Subtest: allowed-host matching rejects mismatched ports
+ok 96 - allowed-host matching rejects mismatched ports
+  ---
+  duration_ms: 0.521895
+  type: 'test'
+  ...
+# Subtest: a malformed nonempty allowlist fails closed
+ok 97 - a malformed nonempty allowlist fails closed
+  ---
+  duration_ms: 0.64478
+  type: 'test'
+  ...
+# Subtest: buildSecurityHeaders (production)
+    # Subtest: sends Strict-Transport-Security only in production
+    ok 1 - sends Strict-Transport-Security only in production
+      ---
+      duration_ms: 1.951602
+      type: 'test'
+      ...
+    # Subtest: locks framing, MIME sniffing, and referrer behavior
+    ok 2 - locks framing, MIME sniffing, and referrer behavior
+      ---
+      duration_ms: 0.235918
+      type: 'test'
+      ...
+    # Subtest: disallows unused browser capabilities and self-scopes geolocation
+    ok 3 - disallows unused browser capabilities and self-scopes geolocation
+      ---
+      duration_ms: 0.212371
+      type: 'test'
+      ...
+    # Subtest: frames-ancestors none is present in CSP
+    ok 4 - frames-ancestors none is present in CSP
+      ---
+      duration_ms: 0.182319
+      type: 'test'
+      ...
+    1..4
+ok 98 - buildSecurityHeaders (production)
+  ---
+  duration_ms: 3.550888
+  type: 'suite'
+  ...
+# Subtest: buildSecurityHeaders (development)
+    # Subtest: never sends HSTS outside production
+    ok 1 - never sends HSTS outside production
+      ---
+      duration_ms: 0.226656
+      type: 'test'
+      ...
+    # Subtest: relaxes the CSP for HMR without opening remote origins
+    ok 2 - relaxes the CSP for HMR without opening remote origins
+      ---
+      duration_ms: 0.176293
+      type: 'test'
+      ...
+    1..2
+ok 99 - buildSecurityHeaders (development)
+  ---
+  duration_ms: 0.553929
+  type: 'suite'
+  ...
+# Subtest: buildContentSecurityPolicy
+    # Subtest: production policy has no remote origins and denies object embedding
+    ok 1 - production policy has no remote origins and denies object embedding
+      ---
+      duration_ms: 0.367921
+      type: 'test'
+      ...
+    # Subtest: allows only same-origin XHR/fetch
+    ok 2 - allows only same-origin XHR/fetch
+      ---
+      duration_ms: 0.292671
+      type: 'test'
+      ...
+    1..2
+ok 100 - buildContentSecurityPolicy
+  ---
+  duration_ms: 1.011475
+  type: 'suite'
+  ...
+# Subtest: configured map tiles allow only the exact MapTiler image origin
+ok 101 - configured map tiles allow only the exact MapTiler image origin
+  ---
+  duration_ms: 0.25951
+  type: 'test'
+  ...
+# (node:1626) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/fixnear/frontend/lib/server/auth.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/fixnear/frontend/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: signup normalizes email and returns same response for duplicate provider error
+ok 102 - signup normalizes email and returns same response for duplicate provider error
+  ---
+  duration_ms: 41.144157
+  type: 'test'
+  ...
+# Subtest: signup validation rejects roles, mismatched passwords, missing terms and cross origin before network
+ok 103 - signup validation rejects roles, mismatched passwords, missing terms and cross origin before network
+  ---
+  duration_ms: 4.784456
+  type: 'test'
+  ...
+# Subtest: verified code is exchanged server-side and backend provisions fixed technician role
+ok 104 - verified code is exchanged server-side and backend provisions fixed technician role
+  ---
+  duration_ms: 4.186806
+  type: 'test'
+  ...
+# Subtest: backend provisioning outage preserves verified session for idempotent retry
+ok 105 - backend provisioning outage preserves verified session for idempotent retry
+  ---
+  duration_ms: 1.988087
+  type: 'test'
+  ...
+# Subtest: invalid, expired or mismatched provider identity cannot provision or issue cookies
+ok 106 - invalid, expired or mismatched provider identity cannot provision or issue cookies
+  ---
+  duration_ms: 2.873339
+  type: 'test'
+  ...
+# Subtest: resend uses shared fail-closed rate gate
+ok 107 - resend uses shared fail-closed rate gate
+  ---
+  duration_ms: 2.055925
+  type: 'test'
+  ...
+# Subtest: handleSignup never presents a provider throttle as successful delivery
+ok 108 - handleSignup never presents a provider throttle as successful delivery
+  ---
+  duration_ms: 1.691604
+  type: 'test'
+  ...
+# Subtest: handleSignupResend never presents a provider throttle as successful delivery
+ok 109 - handleSignupResend never presents a provider throttle as successful delivery
+  ---
+  duration_ms: 1.674811
+  type: 'test'
+  ...
+1..109
+# tests 114
+# suites 3
+# pass 114
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2534.244392
+api_tests_exit=0
+COMMAND npx tsc --noEmit
+tsc_exit=0
+COMMAND npm run lint
+
+> @fixnear/frontend@0.1.0 lint
+> eslint .
+
+lint_exit=0
+COMMAND npx prettier --ignore-path ../.prettierignore --check <Phase15 touched paths>
+Checking formatting...
+All matched files use Prettier code style!
+format_exit=0
+COMMAND FIXNEAR_ALLOWED_HOSTS=localhost:3000,127.0.0.1:3000 NEXT_TELEMETRY_DISABLED=1 npm run build
+
+> @fixnear/frontend@0.1.0 build
+> next build
+
+▲ Next.js 16.4.6 (Turbopack)
+✓ Running next.config.ts took 44ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 18.8s
+  Running TypeScript ...
+  Finished TypeScript in 19.8s ...
+  Collecting page data using 1 worker ...
+  Generating static pages using 1 worker (0/62) ...
+  Generating static pages using 1 worker (15/62)
+  Generating static pages using 1 worker (30/62)
+  Generating static pages using 1 worker (46/62)
+✓ Generating static pages using 1 worker (62/62) in 1915ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /admin
+├ ○ /admin/audit
+├ ○ /admin/bookings
+├ ƒ /admin/bookings/[bookingId]
+├ ○ /admin/communication-reports
+├ ○ /admin/customers
+├ ○ /admin/homepassport
+├ ○ /admin/invoices
+├ ○ /admin/notification-deliveries
+├ ○ /admin/notifications
+├ ○ /admin/operations
+├ ○ /admin/pricing
+├ ○ /admin/reviews
+├ ○ /admin/service-catalog
+├ ○ /admin/support
+├ ○ /admin/technician-job-management
+├ ○ /admin/technicians
+├ ƒ /api/auth/login
+├ ƒ /api/auth/logout
+├ ƒ /api/auth/recover
+├ ƒ /api/auth/resend
+├ ƒ /api/auth/reset-password
+├ ƒ /api/auth/session
+├ ƒ /api/auth/signup
+├ ƒ /api/auth/verify/customer
+├ ƒ /api/auth/verify/technician
+├ ƒ /api/backend/[...path]
+├ ○ /bookings
+├ ƒ /bookings/[bookingId]
+├ ƒ /bookings/[bookingId]/communication
+├ ƒ /bookings/new
+├ ○ /dashboard
+├ ○ /dashboard/account
+├ ○ /dashboard/activity
+├ ○ /dashboard/addresses
+├ ○ /dashboard/claims
+├ ○ /dashboard/documents
+├ ○ /dashboard/history
+├ ○ /dashboard/homepassport
+├ ƒ /dashboard/homepassport/[applianceId]
+├ ○ /dashboard/notifications
+├ ○ /dashboard/profile
+├ ○ /dashboard/reviews
+├ ○ /dashboard/simulated-payments
+├ ○ /dashboard/support
+├ ○ /dashboard/warranties
+├ ƒ /dashboard/warranties/[warrantyId]
+├ ○ /forgot-password
+├ ○ /login
+├ ○ /reset-password
+├ ○ /services
+├   /services/[slug]
+│ ├ ● /services/ac-repair
+│ ├ ● /services/refrigerator-repair
+│ ├ ● /services/washing-machine-repair
+│ └ ● [+3 more paths]
+├ ○ /signup
+├ ○ /signup/technician
+├ ○ /technician
+├ ○ /technician/availability
+├ ○ /technician/bookings
+├ ƒ /technician/bookings/[bookingId]
+├ ƒ /technician/bookings/[bookingId]/communication
+├ ○ /technician/coverage
+├ ○ /technician/earnings
+├ ○ /technician/jobs
+├ ○ /technician/manage
+├ ○ /technician/notifications
+├ ○ /technician/presence
+├ ○ /technician/preview
+├ ○ /technician/profile
+├ ○ /technician/reviews
+├ ○ /technician/services
+├ ○ /technician/verification
+├ ƒ /technicians/[technicianId]/services/[serviceSlug]
+└ ○ /verify-email
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand
+
+build_exit=0

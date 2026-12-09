@@ -1,0 +1,46 @@
+Checked 2026-12-05T07:05:18Z
+branch=arena/2f45cbf3-fixnear
+head=5d35534e04f3c30a7d2981b5e86c594aa791381b
+staged:
+unstaged:
+M	backend/app/api/v1/__init__.py
+M	backend/app/models/__init__.py
+M	backend/app/models/booking_management.py
+M	backend/app/schemas/booking_management.py
+M	backend/app/services/booking_management.py
+M	backend/app/services/notifications.py
+M	backend/tests/test_booking_management.py
+M	backend/tests/test_database_migrations.py
+M	frontend/e2e/phase8-bookings.spec.ts
+M	frontend/features/admin/components/AdminShell.tsx
+M	frontend/features/bookings/components/AdminBookingDetailPage.tsx
+M	frontend/features/bookings/components/CustomerBookingDetailPage.tsx
+M	frontend/features/bookings/components/TechnicianBookingDetailPage.tsx
+M	frontend/features/bookings/components/booking-ui.tsx
+M	frontend/lib/api/bookings.ts
+tracked deletions:
+diff integrity:
+clean
+postgres/container/browser executables:
+postgres: missing
+initdb: missing
+pg_ctl: missing
+psql: missing
+pg_dump: missing
+pg_restore: missing
+docker: missing
+podman: missing
+chromium: missing
+firefox: missing
+browser system libraries:
+/usr/lib/x86_64-linux-gnu/libnss3.so: missing
+/usr/lib/x86_64-linux-gnu/libgbm.so.1: missing
+apt package index entries:
+0
+apt candidates:
+browser cache:
+missing
+isolated harness settings:
+FIXNEAR_TEST_POSTGRES_URL: unset
+FIXNEAR_PHASE15_TOKEN_FILE: unset
+FIXNEAR_E2E_PHASE15: unset

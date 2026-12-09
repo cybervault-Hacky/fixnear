@@ -45,6 +45,8 @@ import {
   updateTechnicianBookingVisit,
 } from '@/lib/api/bookings';
 import { EvidencePicker } from '@/features/bookings/components/EvidencePicker';
+import { PriceLockBreakdownPanel } from '@/features/bookings/components/PriceLockBreakdownPanel';
+import { BookingInvoiceList } from '@/features/bookings/components/BookingInvoiceSummary';
 import type {
   BookingDetail,
   BookingVisitStatus,
@@ -83,10 +85,23 @@ type QuoteLineDraft = {
   description: string;
   quantity: string;
   amount_rupees: string;
+  // Phase15 seller disclosures; only sent when line_type is 'part'.
+  warranty_note: string;
+  return_note: string;
+  availability_note: string;
 };
 
 function newLineDraft(key: number): QuoteLineDraft {
-  return { key, line_type: 'inspection', description: '', quantity: '1', amount_rupees: '' };
+  return {
+    key,
+    line_type: 'inspection',
+    description: '',
+    quantity: '1',
+    amount_rupees: '',
+    warranty_note: '',
+    return_note: '',
+    availability_note: '',
+  };
 }
 
 function parseRupees(value: string): number | null {
@@ -158,6 +173,7 @@ export function TechnicianBookingDetailPage({ bookingId }: TechnicianBookingDeta
   const [completionEvidence, setCompletionEvidence] = useState<string[]>([]);
   const [localTimezone, setLocalTimezone] = useState('device local time');
   const [technicianNotes, setTechnicianNotes] = useState('');
+  const [revisionReason, setRevisionReason] = useState('');
   const [quoteIdempotencyKey, setQuoteIdempotencyKey] = useState<string | null>(null);
   const assignmentKey = useRef<string | null>(null);
   const assignmentAction = useRef<'accept' | 'decline' | null>(null);
@@ -198,6 +214,7 @@ export function TechnicianBookingDetailPage({ bookingId }: TechnicianBookingDeta
     setAssignmentNote('');
     setTransitionNote('');
     setTechnicianNotes('');
+    setRevisionReason('');
     setQuoteExpiry(defaultQuoteExpiry());
     setQuoteItems([newLineDraft(1)]);
     setQuoteIdempotencyKey(null);
@@ -413,12 +430,36 @@ export function TechnicianBookingDetailPage({ bookingId }: TechnicianBookingDeta
         );
         return;
       }
-      items.push({
-        line_type: item.line_type,
-        description: item.description.trim(),
-        quantity,
-        unit_amount_paise: unitAmountPaise,
-      });
+      if (item.line_type === 'part') {
+        for (const [field, value] of [
+          ['warranty', item.warranty_note],
+          ['return', item.return_note],
+          ['availability', item.availability_note],
+        ] as const) {
+          if (value.trim() && value.trim().length > 500) {
+            setActionError(
+              `Keep the part ${field} note for line ${index + 1} within 500 characters.`,
+            );
+            return;
+          }
+        }
+        items.push({
+          line_type: item.line_type,
+          description: item.description.trim(),
+          quantity,
+          unit_amount_paise: unitAmountPaise,
+          warranty_note: item.warranty_note.trim() || null,
+          return_note: item.return_note.trim() || null,
+          availability_note: item.availability_note.trim() || null,
+        });
+      } else {
+        items.push({
+          line_type: item.line_type,
+          description: item.description.trim(),
+          quantity,
+          unit_amount_paise: unitAmountPaise,
+        });
+      }
     }
     const total = quoteTotal(quoteItems);
     if (total === null) {
@@ -438,6 +479,18 @@ export function TechnicianBookingDetailPage({ bookingId }: TechnicianBookingDeta
       setActionError('Choose an expiry between now and 90 days from now.');
       return;
     }
+    const trimmedRevisionReason = revisionReason.trim();
+    const isRevision = Boolean(currentQuote) || (booking?.quotes.length ?? 0) > 0;
+    if (isRevision && trimmedRevisionReason.length < 10) {
+      setActionError(
+        'Revising a quote requires a reason of at least 10 characters. It is stored with the version history and shown to the customer.',
+      );
+      return;
+    }
+    if (isRevision && trimmedRevisionReason.length > 500) {
+      setActionError('Keep the revision reason within 500 characters.');
+      return;
+    }
     const key = quoteIdempotencyKey ?? newIdempotencyKey();
     setQuoteIdempotencyKey(key);
     setBusy(true);
@@ -448,12 +501,14 @@ export function TechnicianBookingDetailPage({ bookingId }: TechnicianBookingDeta
           items,
           expires_at: expiryDate.toISOString(),
           technician_notes: technicianNotes.trim() || null,
+          revision_reason: isRevision ? trimmedRevisionReason : null,
         },
         key,
       );
       setQuoteIdempotencyKey(null);
       setBooking(updated);
       setTechnicianNotes('');
+      setRevisionReason('');
       setQuoteExpiry(defaultQuoteExpiry());
       lineKey.current += 1;
       setQuoteItems([newLineDraft(lineKey.current)]);
@@ -1035,6 +1090,20 @@ export function TechnicianBookingDetailPage({ bookingId }: TechnicianBookingDeta
         </p>
       </DashboardCard>
 
+      <PriceLockBreakdownPanel
+        bookingId={bookingId}
+        viewer="technician"
+        refreshKey={booking.updated_at}
+      />
+
+      <DashboardCard
+        title="Invoices"
+        description="Invoices issued by FixNear administrators from the accepted PriceLock quote. Invoice totals always reconcile with the accepted version; corrections happen through recorded credit notes."
+        icon={ShieldCheck}
+      >
+        <BookingInvoiceList invoices={booking.invoices} />
+      </DashboardCard>
+
       {canCreateQuote ? (
         <DashboardCard
           title={
@@ -1131,6 +1200,82 @@ export function TechnicianBookingDetailPage({ bookingId }: TechnicianBookingDeta
                       className="min-h-11 rounded-xl border border-midnight/15 bg-white px-3 text-sm text-midnight outline-none placeholder:text-muted focus:border-midnight/50 focus:ring-2 focus:ring-lime/55"
                     />
                   </div>
+                  {item.line_type === 'part' ? (
+                    <div className="grid gap-3 rounded-xl border border-midnight/10 bg-white p-3 sm:col-span-2 sm:p-4">
+                      <p className="text-xs leading-5 text-midnight/65">
+                        Parts are sold by you, the servicing technician. FixNear is not the seller,
+                        does not stock parts, and never fulfills them. Your disclosure below is
+                        shown to the customer on this quote version.
+                      </p>
+                      <label
+                        htmlFor={`quote-warranty-${item.key}`}
+                        className="grid gap-1.5 text-xs font-semibold text-midnight/75"
+                      >
+                        Warranty · optional
+                        <input
+                          id={`quote-warranty-${item.key}`}
+                          maxLength={500}
+                          value={item.warranty_note}
+                          onChange={(event) => {
+                            const warrantyNote = event.currentTarget.value;
+                            changeQuote((items) =>
+                              items.map((line) =>
+                                line.key === item.key
+                                  ? { ...line, warranty_note: warrantyNote }
+                                  : line,
+                              ),
+                            );
+                          }}
+                          placeholder="e.g. 90-day seller warranty on the part itself"
+                          className="min-h-11 rounded-xl border border-midnight/15 bg-white px-3 text-sm font-normal text-midnight outline-none placeholder:text-muted focus:border-midnight/50 focus:ring-2 focus:ring-lime/55"
+                        />
+                      </label>
+                      <label
+                        htmlFor={`quote-return-${item.key}`}
+                        className="grid gap-1.5 text-xs font-semibold text-midnight/75"
+                      >
+                        Return responsibility · optional
+                        <input
+                          id={`quote-return-${item.key}`}
+                          maxLength={500}
+                          value={item.return_note}
+                          onChange={(event) => {
+                            const returnNote = event.currentTarget.value;
+                            changeQuote((items) =>
+                              items.map((line) =>
+                                line.key === item.key ? { ...line, return_note: returnNote } : line,
+                              ),
+                            );
+                          }}
+                          placeholder="e.g. return to the selling technician within 7 days if unopened"
+                          className="min-h-11 rounded-xl border border-midnight/15 bg-white px-3 text-sm font-normal text-midnight outline-none placeholder:text-muted focus:border-midnight/50 focus:ring-2 focus:ring-lime/55"
+                        />
+                      </label>
+                      <label
+                        htmlFor={`quote-availability-${item.key}`}
+                        className="grid gap-1.5 text-xs font-semibold text-midnight/75"
+                      >
+                        Availability · optional
+                        <input
+                          id={`quote-availability-${item.key}`}
+                          maxLength={500}
+                          value={item.availability_note}
+                          onChange={(event) => {
+                            const availabilityNote = event.currentTarget.value;
+                            changeQuote((items) =>
+                              items.map((line) =>
+                                line.key === item.key
+                                  ? { ...line, availability_note: availabilityNote }
+                                  : line,
+                              ),
+                            );
+                          }}
+                          placeholder="e.g. in stock and ready for same-day fitting"
+                          className="min-h-11 rounded-xl border border-midnight/15 bg-white px-3 text-sm font-normal text-midnight outline-none placeholder:text-muted focus:border-midnight/50 focus:ring-2 focus:ring-lime/55"
+                        />
+                      </label>
+                    </div>
+                  ) : null}
                   <div className="grid gap-2">
                     <label
                       htmlFor={`quote-amount-${item.key}`}
@@ -1233,6 +1378,33 @@ export function TechnicianBookingDetailPage({ bookingId }: TechnicianBookingDeta
                 />
               </div>
             </div>
+            {booking.quotes.length > 0 ? (
+              <label
+                htmlFor="quote-revision-reason"
+                className="grid gap-2 text-sm font-semibold text-midnight"
+              >
+                Reason for this revision · required, at least 10 characters
+                <textarea
+                  id="quote-revision-reason"
+                  required
+                  minLength={10}
+                  maxLength={500}
+                  value={revisionReason}
+                  onChange={(event) => {
+                    setQuoteIdempotencyKey(null);
+                    setRevisionReason(event.currentTarget.value);
+                  }}
+                  rows={2}
+                  placeholder="Explain what changed, e.g. deeper inspection found a sealed-system leak repair"
+                  className="w-full resize-y rounded-xl border border-midnight/15 bg-white px-3.5 py-3 text-sm font-normal leading-6 text-midnight outline-none placeholder:text-muted focus:border-midnight/50 focus:ring-2 focus:ring-lime/55"
+                />
+                <span className="text-xs font-normal leading-5 text-muted">
+                  Stored with this quote version and shown to the customer and FixNear admins in the
+                  price-change audit history. Accepted versions are never edited; a revision always
+                  creates a new version for fresh approval.
+                </span>
+              </label>
+            ) : null}
             <div className="flex flex-col gap-3 rounded-xl bg-[#f8faf7] p-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">

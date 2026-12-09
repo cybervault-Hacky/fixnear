@@ -35,12 +35,19 @@ EXPECTED_TABLES = {
     "app_users",
     "booking_attachments",
     "booking_events",
+    "booking_invoices",
+    "booking_invoice_credit_notes",
+    "booking_invoice_lines",
     "booking_location_access_events",
     "booking_location_sharing",
     "in_app_notifications",
+    "invoice_number_sequences",
     "notification_preferences",
     "notification_deliveries",
     "notification_delivery_attempts",
+    "pricing_rules",
+    "pricing_rule_audit_events",
+    "service_base_prices",
     "booking_quote_line_items",
     "booking_quotes",
     "booking_visits",
@@ -622,6 +629,200 @@ def test_phase17_preserves_coverage_and_protects_populated_review_downgrade(
                 == "Kothrud"
             )
         command.upgrade(_alembic_config(), "head")
+    finally:
+        engine.dispose()
+        get_settings.cache_clear()
+
+
+def test_phase15_preserves_legacy_quotes_and_protects_populated_invoice_downgrade(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    """Upgrade keeps pre-Phase15 quotes; populated invoices block lossy rollback."""
+    import pytest
+
+    url = f"sqlite:///{tmp_path / 'phase15.sqlite3'}"
+    monkeypatch.setenv("ALEMBIC_DATABASE_URL", url)
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    get_settings.cache_clear()
+    engine = create_engine(url)
+    customer_id, technician_id, admin_id = uuid4().hex, uuid4().hex, uuid4().hex
+    booking_id, quote_id, line_id = uuid4().hex, uuid4().hex, uuid4().hex
+    invoice_id, credit_id, audit_id = (uuid4().hex for _ in range(3))
+    try:
+        # Start below Phase 15: insert a legacy quote with the pre-Phase15 schema.
+        command.upgrade(_alembic_config(), "0025_booking_communication")
+        with engine.begin() as connection:
+            connection.execute(
+                text(
+                    "INSERT INTO app_users (id, auth_issuer, auth_subject, status) VALUES "
+                    "(:id, 'https://auth.invalid', :id, 'active')"
+                ),
+                {"id": customer_id},
+            )
+            connection.execute(
+                text(
+                    "INSERT INTO app_users (id, auth_issuer, auth_subject, status) VALUES "
+                    "(:id, 'https://auth.invalid', :id, 'active')"
+                ),
+                {"id": technician_id},
+            )
+            connection.execute(
+                text(
+                    "INSERT INTO app_users (id, auth_issuer, auth_subject, status) VALUES "
+                    "(:id, 'https://auth.invalid', :id, 'active')"
+                ),
+                {"id": admin_id},
+            )
+            connection.execute(
+                text(
+                    "INSERT INTO customer_profiles (user_id, display_name) "
+                    "VALUES (:id, 'Phase15 Customer')"
+                ),
+                {"id": customer_id},
+            )
+            service_id = connection.scalar(text("SELECT id FROM services LIMIT 1"))
+            connection.execute(
+                text(
+                    "INSERT INTO bookings (id, customer_user_id, service_id, "
+                    "service_slug_snapshot, service_title_snapshot, address_label, "
+                    "recipient_name, address_line1, locality, city, state, postal_code, "
+                    "problem_description, preferred_date, preferred_start, preferred_end) "
+                    "VALUES (:id, :customer, :service, 'ac-repair', 'AC Repair', 'Home', "
+                    "'Phase15 Customer', '15 Test Layout', 'Kothrud', 'Pune', 'MH', "
+                    "'411038', 'Migration acceptance booking', '2026-12-05', '09:00:00', "
+                    "'12:00:00')"
+                ),
+                {"id": booking_id, "customer": customer_id, "service": service_id},
+            )
+            connection.execute(
+                text(
+                    "INSERT INTO booking_quotes (id, booking_id, version, total_paise, "
+                    "expires_at, created_by_user_id) "
+                    "VALUES (:id, :booking, 1, 245000, '2030-01-01T00:00:00+00:00', :tech)"
+                ),
+                {"id": quote_id, "booking": booking_id, "tech": technician_id},
+            )
+            connection.execute(
+                text(
+                    "INSERT INTO booking_quote_line_items (id, quote_id, position, "
+                    "line_type, description, quantity, unit_amount_paise, line_total_paise) "
+                    "VALUES (:id, :quote, 1, 'inspection', 'Inspection charge', 1, 25000, 25000)"
+                ),
+                {"id": line_id, "quote": quote_id},
+            )
+
+        # Upgrade to head: legacy rows survive and the Phase 15 schema lands.
+        command.upgrade(_alembic_config(), "head")
+        with engine.begin() as connection:
+            assert connection.scalar(
+                text("SELECT total_paise FROM booking_quotes WHERE id=:id"), {"id": quote_id}
+            ) == 245000
+            assert (
+                connection.scalar(
+                    text("SELECT line_source FROM booking_quote_line_items WHERE id=:id"),
+                    {"id": line_id},
+                )
+                == "technician"
+            )
+            assert (
+                connection.scalar(
+                    text("SELECT revision_reason FROM booking_quotes WHERE id=:id"),
+                    {"id": quote_id},
+                )
+                is None
+            )
+            rule_states = dict(
+                connection.execute(
+                    text("SELECT rule_key, is_enabled FROM pricing_rules")
+                ).all()
+            )
+            assert rule_states == {"platform_fee": 0, "tax": 0, "discount": 0}
+
+            # Populate Phase 15 billing records so the guarded downgrade must refuse.
+            connection.execute(
+                text(
+                    "INSERT INTO booking_invoices (id, invoice_number, booking_id, quote_id, "
+                    "quote_version, subtotal_paise, platform_fee_paise, tax_paise, "
+                    "discount_paise, total_paise, service_slug_snapshot, "
+                    "service_title_snapshot, created_by_user_id) "
+                    "VALUES (:id, 'FN-INV-2026-900001', :booking, :quote, 1, 245000, 0, 0, 0, "
+                    "245000, 'ac-repair', 'AC Repair', :admin)"
+                ),
+                {"id": invoice_id, "booking": booking_id, "quote": quote_id, "admin": admin_id},
+            )
+            connection.execute(
+                text(
+                    "INSERT INTO booking_invoice_lines (id, invoice_id, position, line_type, "
+                    "line_source, description, quantity, unit_amount_paise, line_total_paise) "
+                    "VALUES (:id, :invoice, 1, 'inspection', 'technician', 'Inspection charge', "
+                    "1, 25000, 25000)"
+                ),
+                {"id": uuid4().hex, "invoice": invoice_id},
+            )
+            connection.execute(
+                text(
+                    "INSERT INTO booking_invoice_credit_notes (id, credit_number, invoice_id, "
+                    "amount_paise, reason, created_by_user_id) "
+                    "VALUES (:id, 'FN-CN-2026-900001', :invoice, 10000, "
+                    "'Migration acceptance credit fixture', :admin)"
+                ),
+                {"id": credit_id, "invoice": invoice_id, "admin": admin_id},
+            )
+            connection.execute(
+                text(
+                    "INSERT INTO pricing_rule_audit_events (id, entity_type, entity_key, "
+                    "action, reason, actor_user_id) "
+                    "VALUES (:id, 'pricing_rule', 'platform_fee', 'updated', "
+                    "'Migration acceptance audit fixture', :admin)"
+                ),
+                {"id": audit_id, "admin": admin_id},
+            )
+
+        with pytest.raises(RuntimeError, match="Preserve Phase15"):
+            command.downgrade(_alembic_config(), "0025_booking_communication")
+
+        # After removing only the test fixtures, the guarded downgrade succeeds
+        # and the legacy quote survives the round trip.
+        with engine.begin() as connection:
+            connection.execute(
+                text("DELETE FROM booking_invoice_credit_notes WHERE id=:id"),
+                {"id": credit_id},
+            )
+            connection.execute(
+                text("DELETE FROM booking_invoices WHERE id=:id"), {"id": invoice_id}
+            )
+            connection.execute(
+                text("DELETE FROM pricing_rule_audit_events WHERE id=:id"),
+                {"id": audit_id},
+            )
+        command.downgrade(_alembic_config(), "0025_booking_communication")
+        with engine.connect() as connection:
+            tables = set(inspect(connection).get_table_names())
+            assert "booking_invoices" not in tables
+            assert "pricing_rules" not in tables
+            assert (
+                connection.scalar(
+                    text("SELECT total_paise FROM booking_quotes WHERE id=:id"),
+                    {"id": quote_id},
+                )
+                == 245000
+            )
+        command.upgrade(_alembic_config(), "head")
+        with engine.connect() as connection:
+            assert (
+                connection.scalar(
+                    text("SELECT total_paise FROM booking_quotes WHERE id=:id"),
+                    {"id": quote_id},
+                )
+                == 245000
+            )
+            assert (
+                connection.scalar(
+                    text("SELECT COUNT(*) FROM pricing_rules"),
+                )
+                == 3
+            )
     finally:
         engine.dispose()
         get_settings.cache_clear()

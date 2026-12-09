@@ -1,0 +1,11 @@
+# Ruff + compileall + pip check — 2026-12-04T21:21:24Z
+
+$ .venv/bin/ruff check .
+All checks passed!
+ruff exit: 0
+
+$ .venv/bin/python -m compileall -q app tests migrations
+compileall exit: 0
+
+$ .venv/bin/pip check
+No broken requirements found.

@@ -269,9 +269,12 @@ def _admin_assign(
 
 
 def _quote_request(
-    *, description: str = "Approved repair estimate", labor_paise: int = 90_000
+    *,
+    description: str = "Approved repair estimate",
+    labor_paise: int = 90_000,
+    revision_reason: str | None = None,
 ):
-    return {
+    request = {
         "items": [
             {
                 "line_type": "inspection",
@@ -307,6 +310,10 @@ def _quote_request(
         "expires_at": (datetime.now(UTC) + timedelta(days=14)).isoformat(),
         "technician_notes": description,
     }
+    if revision_reason is not None:
+        # Phase15 contract: revising an existing quote requires a reason.
+        request["revision_reason"] = revision_reason
+    return request
 
 
 def _advance_to_inspection(client: TestClient, booking_id: str, tech: AppUser) -> None:
@@ -694,7 +701,9 @@ def test_pricelock_line_totals_revisions_require_fresh_approval_before_work(
     quote2 = client.post(
         f"/api/v1/technician/bookings/{booking_id}/quotes",
         json=_quote_request(
-            description="Revised estimate, pending fresh approval", labor_paise=100_000
+            description="Revised estimate, pending fresh approval",
+            labor_paise=100_000,
+            revision_reason="Parts allowance clarified with the supplier; labor updated.",
         ),
         headers={"Idempotency-Key": str(uuid4())},
     )
@@ -727,7 +736,8 @@ def test_pricelock_line_totals_revisions_require_fresh_approval_before_work(
     revised_after_approval = client.post(
         f"/api/v1/technician/bookings/{booking_id}/quotes",
         json=_quote_request(
-            description="Updated estimate; prior approval is not reused."
+            description="Updated estimate; prior approval is not reused.",
+            revision_reason="Additional approved repair scope found during the visit.",
         ),
         headers={"Idempotency-Key": str(uuid4())},
     )
@@ -994,7 +1004,10 @@ def test_expired_quote_cannot_be_approved_and_revised_version_needs_fresh_decisi
     _set_actor(identity_holder, technician)
     revised = client.post(
         f"/api/v1/technician/bookings/{booking_id}/quotes",
-        json=_quote_request(description="Fresh quote after expiry"),
+        json=_quote_request(
+            description="Fresh quote after expiry",
+            revision_reason="Previous quote expired before the customer decided.",
+        ),
         headers={"Idempotency-Key": str(uuid4())},
     )
     assert revised.status_code == 200, revised.text

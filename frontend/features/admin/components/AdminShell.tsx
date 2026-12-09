@@ -35,6 +35,8 @@ const NAV_SECTIONS: { label: string; href: string; icon: typeof LayoutDashboard 
   },
   { label: 'Marketplace operations', href: '/admin/operations', icon: ClipboardList },
   { label: 'Bookings', href: '/admin/bookings', icon: ClipboardList },
+  { label: 'Invoices', href: '/admin/invoices', icon: ClipboardList },
+  { label: 'Pricing rules', href: '/admin/pricing', icon: ClipboardList },
   { label: 'Customers', href: '/admin/customers', icon: Users },
   { label: 'Technicians', href: '/admin/technicians', icon: Wrench },
   { label: 'Service Catalog', href: '/admin/service-catalog', icon: Store },

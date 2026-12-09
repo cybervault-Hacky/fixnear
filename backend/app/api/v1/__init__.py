@@ -27,6 +27,11 @@ from app.api.v1.marketplace import router as marketplace_router
 from app.api.v1.media import router as media_router
 from app.api.v1.mock_webhook import router as mock_webhook_router
 from app.api.v1.notifications import router as notifications_router
+from app.api.v1.pricing import admin_booking_pricing_router
+from app.api.v1.pricing import admin_invoice_router
+from app.api.v1.pricing import admin_pricing_router
+from app.api.v1.pricing import customer_pricing_router
+from app.api.v1.pricing import technician_pricing_router
 from app.api.v1.public_technicians import router as public_technicians_router
 from app.api.v1.reviews import admin_router as admin_reviews_router
 from app.api.v1.reviews import customer_router as customer_reviews_router
@@ -78,3 +83,9 @@ router.include_router(technician_jobs_router)
 router.include_router(presence_router)
 
 router.include_router(communication_router)
+
+router.include_router(customer_pricing_router)
+router.include_router(technician_pricing_router)
+router.include_router(admin_booking_pricing_router)
+router.include_router(admin_pricing_router)
+router.include_router(admin_invoice_router)

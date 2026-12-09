@@ -1,0 +1,19 @@
+Phase 15 browser acceptance assertion continuation (NOT browser execution)
+
+Changed only frontend/e2e/phase15-pricelock.spec.ts:
+- simultaneous same-quote customer approvals from two independent browser sessions with distinct idempotency keys; exactly [200,409] expected
+- customer/technician/stranger admin route denials and stranger booking denial
+- dedicated admin invoice GET, accepted quote ID/version/amount reconciliation
+- same-key credit-note replay has exactly one credit note; excessive credit returns 422; customer credit route denied
+- post-rule-change confirmed quote total/version unchanged
+- WCAG2 A/AA and WCAG2.1 A/AA axe checks on customer, technician and admin pages at each of 320,390,768,1440 widths
+
+Executed from frontend after npm ci:
+npx prettier --ignore-path ../.prettierignore --check e2e/phase15-pricelock.spec.ts -> exit 0
+npx tsc --noEmit -> exit 0
+npm run lint -- --quiet -> exit 0
+npx playwright test --list phase15-pricelock -> 4 collected (NOT executed)
+
+Browser, BFF, API, PostgreSQL, TLS harness and 36 PG-gated tests: NOT RUN.
+Existing environment blockers documented in acceptance-continuation.md and environment-recheck.txt remain.
+Phase 15 PARTIALLY VERIFIED — ACCEPTANCE BLOCKED.

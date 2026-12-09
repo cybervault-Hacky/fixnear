@@ -49,7 +49,8 @@ from tests.test_postgresql_readiness import (
     test_postgres_queue_competing_claim_and_stale_lease_fencing as assert_queue_fencing,
 )
 
-HEAD = "0025_booking_communication"
+# The real migration head must match the full current chain, including Phase 15.
+HEAD = "0026_pricelock_invoices"
 
 
 @pytest.fixture
