@@ -9,11 +9,10 @@ import time
 from pathlib import Path
 
 import jwt
+from app.models import Role, Service
 from cryptography.hazmat.primitives.asymmetric import rsa
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
-
-from app.models import Role, Service
 from tests.test_booking_management import _add_technician_eligibility, _create_user
 
 
