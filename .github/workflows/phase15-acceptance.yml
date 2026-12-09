@@ -38,27 +38,30 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - name: Install pinned PostgreSQL and certificate utilities
+      - name: Verify preinstalled PostgreSQL 16 binaries without touching system clusters
         run: |
-          # Never use or stop a cluster that existed before this CI job.
-          if pgrep -x postgres >/dev/null; then echo 'Pre-existing PostgreSQL process'; exit 1; fi
-          if command -v pg_lsclusters >/dev/null && pg_lsclusters -h | awk '$1 == "16" && $2 == "main" { found=1 } END { exit !found }'; then
-            echo 'Pre-existing PostgreSQL 16/main cluster'; exit 1
-          fi
-          sudo apt-get update -qq
-          sudo apt-get install -y postgresql-16 postgresql-client-16 libnss3-tools openssl
-          # Debian packaging may auto-start a newly created default cluster.
-          if pg_lsclusters -h | awk '$1 == "16" && $2 == "main" && $4 == "online" { found=1 } END { exit !found }'; then
-            sudo pg_ctlcluster --skip-systemctl-redirect 16 main stop
-          fi
-          if pgrep -x postgres >/dev/null; then echo 'Unmanaged PostgreSQL process'; exit 1; fi
+          # Ubuntu runner's existing 16/main (online or offline) is NEVER a test target.
+          # Do not install/upgrade the server package: its hooks can start that cluster.
+          for binary in initdb pg_ctl createdb psql pg_dump pg_restore pg_isready; do
+            test -x "/usr/lib/postgresql/16/bin/$binary" || {
+              echo "PostgreSQL 16 $binary unavailable; refusing to modify system clusters"; exit 1;
+            }
+          done
+          pg_lsclusters -h > "$RUNNER_TEMP/phase15-preexisting-clusters.txt"
+          python -m unittest discover -s ops/phase15-ci -p 'test_*.py' -v
+          # Installing/upgrading system packages could restart the pre-existing
+          # cluster; require runner-provided tools instead of touching it.
+          for tool in openssl certutil ss; do
+            command -v "$tool" || { echo "Missing runner tool: $tool"; exit 1; }
+          done
       - name: Start isolated local PostgreSQL
         run: bash ops/phase15-ci/start-postgres.sh
       - name: Install backend and frontend dependencies
         run: |
           python -m pip install -r backend/requirements-dev.txt 'opentelemetry-api==1.45.0'
           npm ci --prefix frontend --no-audit --no-fund
-          cd frontend && npx playwright install --with-deps chromium
+          # Do not apt-install libraries while an existing system cluster runs.
+          cd frontend && npx playwright install chromium
       - name: Full backend, PostgreSQL, migration and static checks
         working-directory: backend
         run: |
@@ -131,4 +134,9 @@ jobs:
         run: bash ops/phase15-ci/stop-browser.sh
       - name: Stop and remove isolated database cluster
         if: always()
-        run: bash ops/phase15-ci/stop-postgres.sh
+        run: |
+          bash ops/phase15-ci/stop-postgres.sh
+          if test -f "$RUNNER_TEMP/phase15-preexisting-clusters.txt"; then
+            pg_lsclusters -h | diff -u "$RUNNER_TEMP/phase15-preexisting-clusters.txt" -
+            echo 'Pre-existing distribution PostgreSQL clusters remain unchanged.'
+          fi
